@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vega.local/schemas/shooting-script-v1.json",
+  "title": "VEGA Shooting Script",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "work_revision_id", "episodes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_id": {"type": "string", "format": "uuid"},
+    "work_revision_id": {"type": "string", "format": "uuid"},
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "title", "scenes"],
+        "properties": {
+          "number": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "synopsis": {"type": "string"},
+          "target_duration_seconds": {"type": "number", "minimum": 0},
+          "scenes": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/scene"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "title", "beat", "characters", "shots"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "number": {"type": "string"},
+        "title": {"type": "string", "minLength": 1},
+        "summary": {"type": "string"},
+        "beat": {"type": "string", "minLength": 1},
+        "story_function": {"type": "string"},
+        "time_of_day": {"type": "string"},
+        "environment": {"type": "string"},
+        "story_lines": {"type": "array", "items": {"type": "string"}},
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["entity_id", "name", "function"],
+            "properties": {
+              "entity_id": {"type": "string", "format": "uuid"},
+              "name": {"type": "string"},
+              "function": {"type": "string"}
+            }
+          }
+        },
+        "target_duration_seconds": {"type": "number", "minimum": 0},
+        "shots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/shot"}
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "location", "action", "start_seconds", "end_seconds", "sound_cues"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "number": {"type": "string", "minLength": 1},
+        "location": {"type": "string", "minLength": 1},
+        "background": {"type": "string"},
+        "shot_size": {"type": "string"},
+        "camera": {
+          "type": "object",
+          "properties": {
+            "position": {"type": "string"},
+            "movement": {"type": "string"},
+            "lens": {"type": "string"},
+            "composition": {"type": "string"}
+          }
+        },
+        "action": {"type": "string", "minLength": 1},
+        "start_seconds": {"type": "number", "minimum": 0},
+        "end_seconds": {"type": "number", "minimum": 0},
+        "sound_cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "description"],
+            "properties": {
+              "type": {"type": "string", "enum": ["dialogue", "music", "ambience", "effect", "silence", "edit"]},
+              "description": {"type": "string"}
+            }
+          }
+        },
+        "plot_development": {"type": "string"},
+        "gag": {"type": "string"},
+        "comment": {"type": "string"}
+      }
+    }
+  }
+}

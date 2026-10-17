@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "node": "24.18.0",
+  "python": "3.13.2",
+  "packageManager": "pnpm@10.34.7",
+  "packages": {
+    "pnpm": {
+      "version": "10.34.7",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18.12"
+      },
+      "integrity": "sha512-upirxYVTmTM3W1lx9LxtbHOhtLftxKh559EC/lQj0eAjCdZ8YKEfBJVQk6luUhrZw7E4zdZUylvlY/N4s65IvQ==",
+      "source": "https://registry.npmjs.org/pnpm/10.34.7"
+    },
+    "typescript": {
+      "version": "5.9.3",
+      "license": "Apache-2.0",
+      "engines": {
+        "node": ">=14.17"
+      },
+      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "source": "https://registry.npmjs.org/typescript/5.9.3"
+    },
+    "eslint": {
+      "version": "10.13.0",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || ^22.13.0 || >=24"
+      },
+      "integrity": "sha512-UohDjD4zSzEwhf58M3O7vc/ycc8O1I7dNlhtD0WxE8Px8EHNJKtUwzBqrzeGhisRuv2ag4sAYswszCJRgKXYUg==",
+      "source": "https://registry.npmjs.org/eslint/10.13.0"
+    },
+    "@eslint/js": {
+      "version": "10.0.1",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || ^22.13.0 || >=24"
+      },
+      "integrity": "sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==",
+      "source": "https://registry.npmjs.org/%40eslint%2Fjs/10.0.1"
+    },
+    "typescript-eslint": {
+      "version": "8.71.2",
+      "license": "MIT",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "integrity": "sha512-Rz4effbMy2g9wnvOJZG6SbVavX313Lap1vNEbk1RUochzickvzP8P4HB+bkNg5e50eVz1hQGjh9K1omI1xB4Bw==",
+      "source": "https://registry.npmjs.org/typescript-eslint/8.71.2"
+    },
+    "prettier": {
+      "version": "3.9.10",
+      "license": "MIT",
+      "engines": {
+        "node": ">=14"
+      },
+      "integrity": "sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA==",
+      "source": "https://registry.npmjs.org/prettier/3.9.10"
+    },
+    "eslint-config-prettier": {
+      "version": "10.1.8",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==",
+      "source": "https://registry.npmjs.org/eslint-config-prettier/10.1.8"
+    },
+    "tsx": {
+      "version": "4.23.15",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18.0.0"
+      },
+      "integrity": "sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==",
+      "source": "https://registry.npmjs.org/tsx/4.23.15"
+    },
+    "react": {
+      "version": "19.3.1",
+      "license": "MIT",
+      "engines": {
+        "node": ">=0.10.0"
+      },
+      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "source": "https://registry.npmjs.org/react/19.3.1"
+    },
+    "react-dom": {
+      "version": "19.3.1",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "source": "https://registry.npmjs.org/react-dom/19.3.1"
+    },
+    "@types/react": {
+      "version": "19.3.0",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
+      "source": "https://registry.npmjs.org/%40types%2Freact/19.3.0"
+    },
+    "@types/react-dom": {
+      "version": "19.3.0",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+      "source": "https://registry.npmjs.org/%40types%2Freact-dom/19.3.0"
+    },
+    "@types/node": {
+      "version": "24.19.2",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==",
+      "source": "https://registry.npmjs.org/%40types%2Fnode/24.19.2"
+    },
+    "vite": {
+      "version": "7.3.7",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "integrity": "sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==",
+      "source": "https://registry.npmjs.org/vite/7.3.7"
+    },
+    "@vitejs/plugin-react": {
+      "version": "5.2.0",
+      "license": "MIT",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "integrity": "sha512-YmKkfhOAi3wsB1PhJq5Scj3GXMn3WvtQ/JC0xoopuHoXSdmtdStOpFrYaT1kie2YgFBcIe64ROzMYRjCrYOdYw==",
+      "source": "https://registry.npmjs.org/%40vitejs%2Fplugin-react/5.2.0"
+    },
+    "@nestjs/common": {
+      "version": "11.2.7",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-CGOa0I/5Ac43ydfpjztozOrvgDWYBdY9ktkO0OrRqRo1d8n5cphtrTGYHOwKLMIel0BpSYZoQymJ9Dywv/BzLw==",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fcommon/11.2.7"
+    },
+    "@nestjs/core": {
+      "version": "11.2.7",
+      "license": "MIT",
+      "engines": {
+        "node": ">= 20"
+      },
+      "integrity": "sha512-ynMkVOAEykJMtls1X+MQV3TNY6hrnMkyHowU8XY8R6UqM3tdqT4WNVtemQOmFrqHw3f85lbe765fcpZyjBOcqA==",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fcore/11.2.7"
+    },
+    "@nestjs/platform-fastify": {
+      "version": "11.2.7",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-MdkxncTAQiuw5F9KJKUI1qgBRRGl+WAC+66NlAR63iFXVwH6OzVMlcTXdAB4luelUscpoEPMhB6djrAJ7Jc+Sw==",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fplatform-fastify/11.2.7"
+    },
+    "fastify": {
+      "version": "5.12.7",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-v4pEPsTRPuqlDIYiQFB+BHjVN4SdHX9u0ABk0ZDUKbbdY1vsNryUd1j4Z+jQEZajvYIVk047Kimva9/AJ79GYw==",
+      "source": "https://registry.npmjs.org/fastify/5.12.7"
+    },
+    "reflect-metadata": {
+      "version": "0.2.2",
+      "license": "Apache-2.0",
+      "engines": {},
+      "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
+      "source": "https://registry.npmjs.org/reflect-metadata/0.2.2"
+    },
+    "rxjs": {
+      "version": "7.8.2",
+      "license": "Apache-2.0",
+      "engines": {},
+      "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==",
+      "source": "https://registry.npmjs.org/rxjs/7.8.2"
+    },
+    "pg": {
+      "version": "8.23.1",
+      "license": "MIT",
+      "engines": {
+        "node": ">=16.0.0"
+      },
+      "integrity": "sha512-aL96AHANtWjPLDOLqnhx+ngp9+UK7ETEU8VJrDCGvsSSi/mGLcWYsS6Herg7lmaBJe4uwrfqsa7gTEFaSizDoQ==",
+      "source": "https://registry.npmjs.org/pg/8.23.1"
+    },
+    "@types/pg": {
+      "version": "8.23.1",
+      "license": "MIT",
+      "engines": {},
+      "integrity": "sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==",
+      "source": "https://registry.npmjs.org/%40types%2Fpg/8.23.1"
+    }
+  }
+}

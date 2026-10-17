@@ -1,0 +1,14 @@
+node_modules/
+.tools/
+.pnpm-store/
+dist/
+artifacts/
+var/
+coverage/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+

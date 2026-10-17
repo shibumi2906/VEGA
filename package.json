@@ -1,0 +1,45 @@
+{
+  "name": "vega",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": "24.18.0",
+    "pnpm": "10.34.7"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @vega/web --filter @vega/api dev",
+    "dev:web": "pnpm --filter @vega/web dev",
+    "dev:api": "pnpm --filter @vega/api dev",
+    "lint": "eslint apps packages tools *.mjs",
+    "typecheck": "pnpm --recursive typecheck && tsc -p tools/database/tsconfig.json --noEmit",
+    "build": "pnpm --recursive build",
+    "format:check": "prettier --check apps packages tools/dev tools/database tests/integration/database package.json pnpm-workspace.yaml tsconfig.base.json *.mjs infra/compose/*.yaml",
+    "toolchain:check": "node tools/dev/check-toolchain.mjs",
+    "smoke": "node tools/dev/smoke.mjs",
+    "docs:check": "python -X utf8 tools/docs/check_implementation_plan.py",
+    "docs:test": "python -X utf8 -m unittest discover -s tools/docs -p test_*.py -v",
+    "dev:up": "node tools/dev/services.mjs up",
+    "dev:down": "node tools/dev/services.mjs down",
+    "dev:status": "node tools/dev/services.mjs status",
+    "dev:services:smoke": "node tools/dev/services-smoke.mjs",
+    "trace:check": "python -X utf8 tools/docs/check_traceability.py",
+    "db:bootstrap": "tsx tools/database/bootstrap.ts",
+    "db:migrate": "tsx tools/database/migrate.ts",
+    "test:database": "tsx --test tests/integration/database/migrations.test.ts",
+    "fixtures:check": "python -X utf8 tools/testing/build_corpus.py --check",
+    "fixtures:test": "python -X utf8 -m unittest discover -s tools/testing -v && pnpm --filter @vega/testing build && pnpm --filter @vega/testing test"
+  },
+  "devDependencies": {
+    "pnpm": "10.34.7",
+    "typescript": "5.9.3",
+    "eslint": "10.13.0",
+    "@eslint/js": "10.0.1",
+    "typescript-eslint": "8.71.2",
+    "prettier": "3.9.10",
+    "eslint-config-prettier": "10.1.8",
+    "tsx": "4.23.15",
+    "@types/node": "24.19.2"
+  },
+  "type": "module"
+}

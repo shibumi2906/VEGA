@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vega.local/schemas/game-narrative-v1.json",
+  "title": "VEGA Game Narrative Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "work_revision_id", "entry_node_id", "variables", "nodes", "edges", "endings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_id": {"type": "string", "format": "uuid"},
+    "work_revision_id": {"type": "string", "format": "uuid"},
+    "entry_node_id": {"type": "string", "format": "uuid"},
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "value_type", "initial_value"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "value_type": {"type": "string", "enum": ["boolean", "integer", "number", "string", "enum"]},
+          "initial_value": {},
+          "allowed_values": {"type": "array"}
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "node_type", "title", "content_ref"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "node_type": {"type": "string", "enum": ["scene", "event", "choice", "condition", "ending"]},
+          "title": {"type": "string"},
+          "content_ref": {"type": "object"}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "from": {"type": "string", "format": "uuid"},
+          "to": {"type": "string", "format": "uuid"},
+          "label": {"type": "string"},
+          "condition": {"type": "object"},
+          "effects": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "endings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "ending_code"],
+        "properties": {
+          "node_id": {"type": "string", "format": "uuid"},
+          "ending_code": {"type": "string"},
+          "summary": {"type": "string"}
+        }
+      }
+    }
+  }
+}

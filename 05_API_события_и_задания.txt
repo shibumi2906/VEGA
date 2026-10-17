@@ -1,0 +1,59 @@
+VEGA. КОНТРАКТЫ API, СОБЫТИЙ И ФОНОВЫХ ЗАДАНИЙ
+Версия 0.1, 23 сентября 2026 года
+Статус: проект контрактов для последующего формального OpenAPI 3.1 и JSON Schema. URL и поля ниже — проектные решения, пока не утвержденные стабильным публичным API.
+
+1. Общие правила API
+
+Префикс /v1; JSON UTF-8; идентификаторы UUID. Токен определяет principal и допустимые организации, но не доверяет полю organization_id запроса. Каждый ответ получает request_id/correlation_id. Постраничная выдача использует непрозрачный cursor, limit с серверным максимумом, фильтры и устойчивую сортировку с id как разрешителем равенства. Если ответ чувствителен к версии, возвращается ETag. Мутация с If-Match сравнивается в транзакции; неверная версия — 412 PRECONDITION_FAILED с актуальной версией. 403 не раскрывает существование чужого объекта; для чужого ID допустим 404 по политике.
+
+Создание длительной/затратной операции требует Idempotency-Key. Ключ ограничен организацией, principal, типом операции и нормализованным телом. Повтор с тем же телом возвращает прежний результат, с другим — 409 IDEMPOTENCY_CONFLICT. Время удержания ключа настраивается, но не меньше возможного окна сетевого повтора задания; точное значение утверждается ADR. Ограничиваются частота, размер и сложность запросов. Секреты, системные инструкции и чужие версии в ответ не включаются.
+
+Ошибка: {code, message, correlation_id, target_ref?, field_errors?, retryable, retry_after?}. Внутренний стек не возвращается. Обязательные коды: VALIDATION_FAILED, PERMISSION_DENIED, NOT_FOUND, PRECONDITION_FAILED, IDEMPOTENCY_CONFLICT, POLICY_DENIED, BUDGET_EXCEEDED, RIGHTS_BLOCKED, INPUT_STALE, PREFLIGHT_FAILED, JOB_FAILED, RATE_LIMITED, DEPENDENCY_UNAVAILABLE. Объект ошибки пригоден для объяснения пользователю и машинной реакции клиента.
+
+2. Ресурсы и команды (минимальный проект контрактов)
+
+POST /v1/projects: создать проект. Вход: workspace_id, title, languages, module_set, policy_template_id. Выход 201: project_id, initial_canon_branch_id, version, links. Защита: project.create в организации. Событие ProjectCreated.
+
+GET /v1/projects/{project_id}: обзор, право project.view; агрегированные счетчики не подменяют подробных разрешений. PATCH /v1/projects/{id}: ограниченное редактирование настроек с If-Match; изменение AI-политики — отдельное право и аудит.
+
+POST /v1/uploads: запрос временного права загрузки с назначением, ожидаемым размером и MIME; результат одноразовый и краткоживущий. POST /v1/imports: завершенная загрузка + тип источника + Idempotency-Key; ответ 202 job_id. GET /v1/imports/{id}/review: дерево, низкая уверенность, ссылки на ограниченный просмотр страниц, фрагменты без назначения. POST /v1/imports/{id}/commit: исправления, acknowledged_ambiguities и If-Match; ответ work_revision_id и report_id. Пока review не подтвержден, новая редакция не считается импортированной.
+
+POST /v1/canon/branches: ветка от snapshot_id. POST /v1/canon/facts: предложить утверждение с источником и сюжетным интервалом. GET /v1/canon/conflicts: факты и точные версии двух сторон. POST /v1/canon/conflicts/{id}/resolve: тип решения, reason, If-Match. POST /v1/canon/snapshots: опубликовать конкретный набор версий с правом approve и обязательными проверками; ответ snapshot_id и manifest_hash.
+
+POST /v1/works: создать произведение с kind, branch, language и canon_snapshot_id. GET /v1/works/{id}/tree?revision_id=...: дерево/страница и версия. PATCH /v1/works/{id}/nodes/{node_id}: операция по стабильному UUID, изменение черновика с If-Match. POST /v1/works/{id}/revisions: фиксирует снимок и набор изменений; ответ revision_id и content_hash. POST /v1/works/{id}/merge: parent_revision_ids, разрешения конфликтующих блоков, If-Match; при нерешенном конфликте ответ 409 MERGE_REQUIRED. POST /v1/revisions/{id}/approvals: точная версия и результат проверок, решение, комментарий; изменение после решения создает новую ревизию.
+
+POST /v1/adaptations: source_revision_ids, canon_snapshot_id, mandate_version, target_work_kind, budget_id; результат adaptation_id в состоянии planning. PUT /v1/adaptations/{id}/map и /plan: черновики с If-Match. POST /v1/adaptations/{id}/approve-plan: контрольная точка. POST /v1/adaptations/{id}/steps: ограниченный фрагмент и Idempotency-Key. POST /v1/promotions: предложение изменения канона из версии адаптации. GET /v1/changes/{change_id}/impact: неизменяемый отчет с version_refs, глубиной, исключениями и оценкой стоимости. POST /v1/impact-plans: выборочные решения, предварительный просмотр; POST /v1/impact-plans/{id}/execute запускает явное применение только к черновикам/новым редакциям.
+
+POST /v1/generation-jobs: capability, input_version_refs, scope, policy_context, cost_cap, optional_model_pin, Idempotency-Key. Ответ 202: job_id, accepted_input_manifest_hash, estimated_cost_upper_bound. GET /v1/jobs/{id}: status, stage, progress, input_hash, cost, retryable_error, proposal_refs; доступ только в разрешенной области. POST /v1/jobs/{id}/cancel: прекращает будущие шаги. POST /v1/proposals/{id}/accept: If-Match целевого черновика и актуальность входов; новый версия/фрагмент создается только этой командой. POST /v1/proposals/{id}/reject: причина и видимость в будущем контексте.
+
+POST /v1/release-candidates: work_revision_id, canon_snapshot_id, language, market, profile_version_id, список ресурсов, Idempotency-Key. Ответ: candidate_id, manifest_hash, preflight_job_id. GET /v1/release-candidates/{id}/preflight: правила, ожидаемые/фактические значения, target_ref. POST /v1/release-candidates/{id}/build: только успешный preflight с тем же хешем входов. GET /v1/release-candidates/{id}/preview: ограниченная ссылка на просмотр из конечного файла. POST /v1/releases: candidate_id, artifact_hash, approval, If-Match; ответ release_id и manifest_hash. POST /v1/releases/{id}/revoke: причина и полномочие; исторический файл и аудит сохраняются.
+
+GET /v1/search: query, project/branch/language/status filters и результаты с source_ref; сервер вторично проверяет права на документ. POST /v1/project-packages: job на переносимый архив без секретов; импорт пакета — отдельное карантинное задание с предварительным отчетом исключений и несовместимости.
+
+3. Контракт фонового задания
+
+Job хранит job_id, organization_id, actor/principal, kind, scope, input_manifest_hash, state, stage, progress, checkpoint_ref, attempts, max_attempts, created_at, updated_at, trace_id, usage_total, error_code и output_refs. Исполнитель не доверяет ранее проверенному праву бесконечно: перед внешней передачей и фиксацией результата проверяет актуальную политику и полномочия, когда это применимо. Потеря права после запуска обрабатывается по утвержденной политике, не открывает ссылку на готовый файл.
+
+Шаг задания имеет стабильный step_key. Побочные эффекты разделяются на подготовку, удаленный вызов и фиксацию результата. Повтор после неопределенного исхода удаленного платного вызова не гарантирует отсутствие двойной внешней оплаты; оркестратор использует идемпотентность провайдера, если она поддерживается, либо помечает «исход вызова неизвестен» и сверяет использование перед повтором. Это ограничение нельзя скрывать формулировкой «exactly once». Внутреннее создание предложения/выпуска и списание локального бюджета идемпотентны.
+
+4. Каталог внутренних событий v1
+
+ProjectCreated: производитель Projects; потребители Search/Notifications; ключ агрегата project_id; полезные поля project_id, policy_version_id.
+CanonSnapshotPublished: Canon → Impact/Search; snapshot_id, branch_id, prior_snapshot_id, manifest_hash.
+WorkRevisionApproved: Work → Impact/Production/Search; work_revision_id, canon_snapshot_id, content_hash.
+DependencyBecameStale: Impact → Tasks/Notifications; dependency_id, source_change_id, reason.
+GenerationRequested: AI → Queue/Usage; job_id, capability, input_manifest_hash, approved_route_version_id.
+GenerationCompleted: AI → Notifications/Tasks; job_id, proposal_refs, validation_status, usage_ref.
+AssetApproved: Assets → Production/Search; asset_version_id, rights_decision_version.
+ExportFailed: Production → Notifications/Operations; export_job_id, candidate_id, safe_error_code.
+ReleasePublished: Production → Search/Notifications/Audit; release_id, artifact_hash, manifest_hash.
+
+Каждое событие дополнительно содержит event_id, schema_version, organization_id, aggregate_version, actor_id, correlation_id, occurred_at. Outbox записывается вместе с доменной транзакцией. Публикация может повториться; обработчики дедуплицируют event_id, проверяют версию и не предполагают общего порядка между агрегатами. Несовместимое изменение payload — новая версия схемы события с периодом совместимости.
+
+5. Вебхуки
+
+Подписка ограничена организацией, проектами и типами событий; выдаваемый payload минимален. Отправка подписана HMAC с timestamp, event_id и версией подписи; окно допустимого времени и защита от повтора определены контрактом. Секрет ротируется с перекрытием ключей. Получатель подтверждает 2xx; неуспех ведет к ограниченному экспоненциальному повтору и доступному пользователю журналу доставок. Повторная доставка содержит тот же event_id. Полный объект запрашивается отдельно с текущим правом и не включается в вебхук автоматически.
+
+6. Контрактные тесты перед стабилизацией API
+
+Тестировать каждый ресурс с разрешением/запретом, истекшим грантом, чужим ID, неправильным If-Match, повтором Idempotency-Key, превышением бюджета и отменой задания. Проверять старый клиент при добавлении необязательного поля, неизвестный тип события, дублирование и перестановку событий, просроченную подпись вебхука. До публикации API схемы OpenAPI и JSON Schema должны генерировать примеры из реальных контрактных тестов; приведенный список маршрутов не является окончательной схемой параметров.

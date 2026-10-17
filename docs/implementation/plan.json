@@ -1,0 +1,2886 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "stages": [
+    {
+      "id": 1,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Зафиксировать инструменты и создать workspace",
+      "depends_on": [],
+      "files": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "tsconfig.base.json",
+        "toolchain.lock.json",
+        ".env.example"
+      ],
+      "work": "Проверить доступные Node/pnpm/Python и совместимость выбранного профиля. Зафиксировать точные версии, создать минимальные web/api packages и скрипты lint/typecheck/build; установить и зафиксировать lockfile. Описать запуск на Windows, не запускать облако.",
+      "verification": "Чистая повторная установка по lockfile, typecheck и сборка двух минимальных приложений проходят; .env.example не содержит секретов. Показать фактические версии и команды.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 2,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Создать журнал этапов и проверку документации",
+      "depends_on": [
+        1
+      ],
+      "files": [
+        "docs/implementation/status.json",
+        "tools/docs/check_implementation_plan.py",
+        "reviews/implementation/"
+      ],
+      "work": "Добавить валидатор ID, зависимостей, ссылок, статусов и обязательных полей отчёта. Сохранить уже выполненный этап 1 по его реальным проверкам. Сделать pnpm docs:check, не помечать остальные этапы выполненными.",
+      "verification": "Дубликат ID, несуществующая зависимость и verified без evidence отклоняются; актуальный комплект проходит. Отчёт N не является доказательством выполнения команды без результата.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 3,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сверить исходные требования: доступ и сюжетное ядро",
+      "depends_on": [
+        2
+      ],
+      "files": [
+        "docs/traceability/requirements.csv",
+        "docs/18_Восстановление_исходных_требований.md"
+      ],
+      "work": "Атомарно перенести обязательства исходника разделов 0–4 и соответствующих TXT. Для каждой нормативной фразы сохранить источник, решение, действующий ID и статус; отдельно зафиксировать единственного утверждающего и шесть состояний.",
+      "verification": "Нет необъяснённых исключений выбранных разделов. Каждое изменение объёма имеет явное решение пользователя; исходные цитаты можно найти в файлах.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 4,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сверить исходные требования: студии и адаптации",
+      "depends_on": [
+        3
+      ],
+      "files": [
+        "docs/traceability/requirements.csv",
+        "docs/18_Восстановление_исходных_требований.md"
+      ],
+      "work": "Разобрать разделы 5–6 исходника и соответствующие TXT на самостоятельные обязательства: все режимы редактора, учебные ключи, векторная правка, макеты и медиадорожки. Не заменять ручной редактор экспортом.",
+      "verification": "У каждого подпункта студии есть строки переноса; список утрат из R-23 покрыт. Внешний мониторинг не включён или исключён молча.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 5,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сверить исходные требования: AI, UI, совместная работа и API",
+      "depends_on": [
+        4
+      ],
+      "files": [
+        "docs/traceability/requirements.csv",
+        "docs/contracts/operation-catalog.csv"
+      ],
+      "work": "Сверить разделы 7–12 и TXT: версии контекста, бюджет, конфликты, уведомления, задачи, вебхуки и переносимость. Разделить старые согласования и новое решение одного утверждающего.",
+      "verification": "В каждой норме есть источник и актуальное толкование. Начальный каталог пользовательских действий не ограничен старыми 57 маршрутами.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 6,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сверить исходные требования: безопасность, эксплуатация и приёмка",
+      "depends_on": [
+        5
+      ],
+      "files": [
+        "docs/traceability/requirements.csv",
+        "docs/traceability/acceptance.csv",
+        "docs/traceability/audit.csv"
+      ],
+      "work": "Сверить разделы 13–26, прежние TXT и доступные правки. Сохранить все 50 исходных AC и текущие AC, нагрузочные числа, сроки восстановления и документацию поставки. Недоступный первичный документ отметить как отсутствующий источник.",
+      "verification": "Все исходные разделы имеют итог сверки; unresolved перечислены явно. R-01/R-30 не закрываются при наличии неразобранных обязательств. ID исходных и новых AC не смешаны.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 7,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Согласовать фундаментальные спецификации и миграцию старых планов",
+      "depends_on": [
+        6
+      ],
+      "files": [
+        "docs/02_Требования_и_приемка.md",
+        "docs/03_Пользовательские_процессы.md",
+        "docs/05_Модель_данных.md",
+        "docs/06_API_события_и_интеграции.md",
+        "docs/09_Безопасность_и_права.md",
+        "docs/15_Матрица_трассировки.md"
+      ],
+      "work": "Перенести решения документа 19 об аккаунтах, правах, исключении экстренной блокировки утверждающего, рабочих документах, proposed canon и отдельных автоматах. Заменить неоднозначные ссылки E0–E10 ссылками на новые ID и требования.",
+      "verification": "Для create-project/edit/snapshot/approve описаны входы, права, данные, ошибки и тест. Между нормативными текстами нет прежних противоречий R-02–R-08/R-18/R-31.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 8,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Поднять локальные сервисы и реальную тестовую PostgreSQL",
+      "depends_on": [
+        7
+      ],
+      "files": [
+        "infra/compose/compose.dev.yaml",
+        "tools/dev/",
+        "tools/database/",
+        "database/README.md"
+      ],
+      "work": "Создать локальные PostgreSQL 17, закрытое S3-compatible хранилище и mail catcher, проверив лицензии. Привязать порты к localhost. Добавить dev:up/down и health checks, disposable test DB и конфигурацию без реальных секретов.",
+      "verification": "Сервисы стартуют и проходят read/write smoke. dev:down сохраняет volumes. Если Docker недоступен, подготовка не выдаётся за проверенный запуск; DB-зависимые этапы блокируются до реальной среды.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 9,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сделать запуск миграций и базовую транзакционную инфраструктуру",
+      "depends_on": [
+        8
+      ],
+      "files": [
+        "tools/database/migrate.ts",
+        "packages/persistence/src/unit-of-work.ts",
+        "database/migrations/"
+      ],
+      "work": "Реализовать журнал/checksum миграций, advisory lock, отдельные роли migrator/app/worker. Добавить baseline migration и test harness транзакций. Старый SQL оставить прототипом.",
+      "verification": "Миграции на пустой БД и повторный запуск проходят; изменённый checksum и параллельный migrator обработаны. App-role не может выполнить DDL.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 10,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Подготовить синтетический корпус и общие тестовые фабрики",
+      "depends_on": [
+        9
+      ],
+      "files": [
+        "tests/fixtures/story/",
+        "tests/fixtures/languages/",
+        "packages/testing/",
+        "docs/acceptance/datasets/"
+      ],
+      "work": "Создать мини-вселенную с персонажами, 12 сценами, противоречиями, собственными изображениями и ожидаемыми связями. Добавить строки 19 языков и арабский mixed-text; явные лицензии/хеши.",
+      "verification": "Каждый fixture имеет источник и ожидаемый результат. Корпус содержит positive/negative cases, не копирует коммерческие сценарии; генерация тестовых ID воспроизводима.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 11,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Проверить Carbon и ключевой путь на кликабельном прототипе",
+      "depends_on": [
+        10
+      ],
+      "files": [
+        "prototype/screens/",
+        "docs/adr/ADR-T007-carbon.md",
+        "docs/acceptance/protocols/"
+      ],
+      "work": "Собрать из тестовых данных login→project→seed→editor→director→release, с пустыми/ошибочными состояниями. Проверить клавиатуру, 200% и Arabic. Предоставить локальную команду запуска и чек-лист принимающему.",
+      "verification": "Прототип действительно кликается и запускается; замечания записаны. Собственная проверка интерфейса не обозначается как пользовательская приёмка без ответа пользователя.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 12,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Проверить совместное редактирование и принять ADR",
+      "depends_on": [
+        11
+      ],
+      "files": [
+        "prototype/collaboration/",
+        "docs/adr/ADR-T003-working-documents.md",
+        "docs/adr/legacy-map.csv"
+      ],
+      "work": "Прототип ProseMirror/Yjs: два автора, перенос сцены, комментарий, offline/reconnect и snapshot barrier. Запустить 20 синтетических клиентов; сравнить с серверными последовательными командами для структуры и зафиксировать выбор.",
+      "verification": "Нет потери подтверждённых операций и чужой отмены; anchor сохраняется либо видимо становится historical. Метрики/ограничения приложены. Провал прототипа требует пересмотра ADR до production-редактора.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 13,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Проверить дерево и граф на целевом размере",
+      "depends_on": [
+        12
+      ],
+      "files": [
+        "prototype/tree/",
+        "docs/adr/ADR-T004-tree.md",
+        "tests/performance/tree/"
+      ],
+      "work": "Сгенерировать 100 тыс. узлов, проверить adjacency/recursive CTE, move/split и обход dependency DAG. Подобрать индексы/границы выборок; не передавать всё дерево браузеру.",
+      "verification": "Цикл и межпроектная ссылка запрещены; запросы поддерева измерены, план запроса сохранён. Решение о проекции/closure оформлено только при выявленном пределе.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 14,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Проверить текстовый рендер и выбрать инструменты",
+      "depends_on": [
+        13
+      ],
+      "files": [
+        "prototype/rendering/",
+        "docs/adr/ADR-T006-rendering.md",
+        "docs/compatibility/rendering.md"
+      ],
+      "work": "Собрать небольшой DOCX/PDF/EPUB из единого AST: диалог, таблица кадров, книга, Arabic/CJK/Ethiopic. Проверить библиотеки, шрифты, лицензии и EPUBCheck. Печатный PDF/X пока отдельный будущий профиль.",
+      "verification": "Есть конечные файлы и их визуальный просмотр, а не только команды. Отсутствующий глиф/сломанная таблица фиксируются как failure; pipeline выбран по доказательствам.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 15,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Сделать общий HTTP-каркас и контрактные правила",
+      "depends_on": [
+        14
+      ],
+      "files": [
+        "apps/api/src/http/",
+        "docs/contracts/schemas/common/",
+        "docs/contracts/openapi.yaml",
+        "tools/contracts/"
+      ],
+      "work": "Реализовать correlation, schema validation, единые ошибки, cursor/limit, ETag/If-Match conventions и health/readiness. Подключить contract lint/generation в packages/contracts и api-client.",
+      "verification": "Контрактные тесты проверяют 401/404/409/412/422/428/429, заголовки и стабильные курсоры на тестовом ресурсе. Генерируемый клиент собирается.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 16,
+      "group": "Основание и воспроизводимая разработка",
+      "title": "Добавить локальную проверку качества и CI-конфигурацию",
+      "depends_on": [
+        15
+      ],
+      "files": [
+        "tools/dev/check.ts",
+        "package.json",
+        ".github/workflows/quality.yml",
+        "docs/runbooks/development.md"
+      ],
+      "work": "Собрать lint/typecheck/unit/contracts/docs/build и disposable PostgreSQL integration в один quality pipeline. Workflow только подготовить, не создавать remote и не заявлять о выполнении GitHub CI.",
+      "verification": "Локальный pipeline проходит на фактическом окружении; сбой теста даёт ненулевой exit. Документ отличает локальную проверку от ещё не запущенного удалённого CI.",
+      "references": "R-01, R-09, R-29, R-30, R-31; документы 02, 18, 19"
+    },
+    {
+      "id": 17,
+      "group": "Аккаунты, права и проекты",
+      "title": "Создать таблицы аккаунтов и membership",
+      "depends_on": [
+        16
+      ],
+      "files": [
+        "database/migrations/",
+        "packages/domain/src/identity/",
+        "packages/persistence/src/identity/",
+        "docs/database/entity-map.csv"
+      ],
+      "work": "Добавить users/credentials/memberships и состояния active/blocked/invited, уникальную нормализованную почту. Реализовать password hashing port и правила без публичной регистрации; заполнить карту сущностей.",
+      "verification": "Реальная БД отклоняет дубликат почты и чужую membership-связь; app не читает hash через обычный user query. Hash/verify проверены без логирования пароля.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 18,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать одноразовое приглашение и bootstrap администратора",
+      "depends_on": [
+        17
+      ],
+      "files": [
+        "tools/operator/bootstrap-admin.ts",
+        "packages/application/src/identity/",
+        "apps/api/src/modules/identity/",
+        "docs/contracts/schemas/identity/"
+      ],
+      "work": "Одноразовая bootstrap-команда, invite/create/accept/revoke, подтверждение почты и установка пароля. Токены хешируются, используются транзакционно; письма только через mail adapter.",
+      "verification": "Повтор bootstrap/accept и просроченный/отозванный токен отклоняются. Одновременно принять одно приглашение дважды невозможно; письма видны в локальном mail catcher.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 19,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать вход, выход и отзыв серверных сессий",
+      "depends_on": [
+        18
+      ],
+      "files": [
+        "packages/application/src/identity/",
+        "apps/api/src/http/auth.guard.ts",
+        "database/migrations/",
+        "tests/security/sessions/"
+      ],
+      "work": "Добавить login/logout, secure cookie, CSRF/Origin, idle/absolute expiry, список/отзыв устройств и logout-all. Нейтральные ошибки и rate limits. Block user повышает security version.",
+      "verification": "Неверный пароль, заблокированный аккаунт, CSRF и истёкшая сессия не дают доступ; отзыв действует в следующем API-запросе. Cookie flags проверены в интеграционном HTTPS-тесте.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 20,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать восстановление, смену пароля и почты",
+      "depends_on": [
+        19
+      ],
+      "files": [
+        "packages/application/src/identity/",
+        "apps/api/src/modules/identity/",
+        "tests/security/account-recovery/"
+      ],
+      "work": "Отдельные single-use токены reset/email-change, нейтральный reset response, уведомления и отзыв остальных сессий. Задать конфиг сроков и границы rate limit.",
+      "verification": "Нельзя восстановить по использованному/чужому токену; конкурентный reset проходит один раз. API не раскрывает наличие почты; старые сессии после смены пароля отклоняются.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 21,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать MFA и восстановление второго фактора",
+      "depends_on": [
+        20
+      ],
+      "files": [
+        "packages/application/src/identity/",
+        "packages/platform/src/crypto/",
+        "database/migrations/",
+        "tools/operator/mfa-recovery.ts"
+      ],
+      "work": "TOTP enrolment/confirm/challenge, encrypted secret, hashed recovery codes и step-up для admin. Отдельная аудируемая recovery-процедура без ослабления password reset.",
+      "verification": "Неверный TOTP, повтор recovery code и действие без recent MFA запрещены; секрет не попадает в logs.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 22,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать scoped сервисные аккаунты и ротацию ключей",
+      "depends_on": [
+        21
+      ],
+      "files": [
+        "packages/application/src/identity/",
+        "packages/platform/src/crypto/",
+        "database/migrations/",
+        "tools/operator/mfa-recovery.ts"
+      ],
+      "work": "Отдельные service accounts/scoped keys с хешем, сроком и rotation/revoke; ключ показывается один раз. Service principal не входит в UI и не утверждает.",
+      "verification": "Истёкший/отозванный ключ запрещён, scopes не расширяются через user grants; audit хранит service principal.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 23,
+      "group": "Аккаунты, права и проекты",
+      "title": "Сделать экраны входа и безопасности",
+      "depends_on": [
+        22
+      ],
+      "files": [
+        "apps/web/src/features/auth/",
+        "apps/web/src/features/admin/",
+        "apps/web/src/app/router.tsx"
+      ],
+      "work": "Login/invite/reset/email-change, MFA enrol/challenge/recovery и список устройств. Ввод доступен с клавиатуры, нейтральные ошибки; нет страницы self-signup. Подключить реальный локальный API.",
+      "verification": "Playwright проходит invite→login→MFA→logout-all и reset. Просроченное приглашение даёт понятное действие; пароль/токен не остаются в клиентском логе.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 24,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать grants и серверный алгоритм доступа",
+      "depends_on": [
+        23
+      ],
+      "files": [
+        "packages/domain/src/access/",
+        "packages/application/src/access/",
+        "packages/persistence/src/access/",
+        "docs/adr/ADR-T002-access.md"
+      ],
+      "work": "Ввести action registry, allow/deny, company/project/work/module scopes и сроки. Default deny, deny приоритетнее allow, администратор без content grant не читает текст. Контроллеры используют общий policy port.",
+      "verification": "Матрица положительных/отрицательных тестов включает временного подрядчика, явный deny, сервисный аккаунт и пересечение областей. Неизвестное действие запрещено.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 25,
+      "group": "Аккаунты, права и проекты",
+      "title": "Включить RLS и проверить изоляцию пула",
+      "depends_on": [
+        24
+      ],
+      "files": [
+        "database/policies/",
+        "packages/persistence/src/context.ts",
+        "tests/security/tenancy/"
+      ],
+      "work": "FORCE RLS по компании, SET LOCAL в UnitOfWork, отсутствие owner/BYPASSRLS у app/worker; две синтетические компании. Application ACL проекта дополняет RLS.",
+      "verification": "Чтение/запись чужих строк и утечка контекста после reuse connection запрещены; без context запрос fail-closed. SQL FK error не раскрывает скрытые данные.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 26,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать проект и атомарную замену утверждающего",
+      "depends_on": [
+        25
+      ],
+      "files": [
+        "packages/application/src/projects/",
+        "packages/persistence/src/projects/",
+        "database/migrations/",
+        "apps/api/src/modules/projects/"
+      ],
+      "work": "Создать projects/project_memberships и non-null approver pointer с историей. Транзакции create/replace; запрет отзыва membership без замены; emergency block останавливает утверждения.",
+      "verification": "Создание без назначения и конкурентная замена проверены на реальной БД. После блокировки нет утверждения, после замены только новый человек может принять результат.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 27,
+      "group": "Аккаунты, права и проекты",
+      "title": "Сделать оболочку приложения и управление проектом",
+      "depends_on": [
+        26
+      ],
+      "files": [
+        "apps/web/src/app/",
+        "apps/web/src/features/projects/",
+        "apps/web/src/features/access/",
+        "packages/ui/"
+      ],
+      "work": "Carbon shell, project list/create/settings/members/grants/approver. Видимые scope/version/state, loading/error/no-access. Project rights holder задаётся явно; policy UI умеет только разрешённые изменения.",
+      "verification": "E2E: пригласить подрядчика в один проект, заменить утверждающего с MFA, проверить запрет доступа во второй проект. URL-подмена не открывает данные.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 28,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать аудит и безопасную телеметрию",
+      "depends_on": [
+        27
+      ],
+      "files": [
+        "packages/observability/",
+        "packages/application/src/operations/",
+        "database/migrations/",
+        "infra/monitoring/"
+      ],
+      "work": "Append-only audit API, actor/action/target/outcome/correlation; traces/metrics API. Redaction секретов и контента, ограниченное чтение аудита, query по target/time.",
+      "verification": "Вход, смена grant и approver оставляют события; app-role не обновляет аудит. Тест с контрольным секретом не находит его в logs/traces/errors.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 29,
+      "group": "Аккаунты, права и проекты",
+      "title": "Реализовать административный жизненный цикл проекта",
+      "depends_on": [
+        28
+      ],
+      "files": [
+        "packages/application/src/projects/",
+        "apps/web/src/features/projects/",
+        "tests/integration/projects/"
+      ],
+      "work": "Archive/restore, duplicate structure без лицензируемых байтов, delete-request/cancel без физического удаления. Изменения состояния проекта не используют шесть состояний произведения.",
+      "verification": "active/archived/deleting отделены от work state в API/БД/пакете. Duplicate не переносит закрытую лицензию и service secrets; отмена удаления возвращает прежний статус.",
+      "references": "AUTH-001, ORG-001–007, SEC-001–004; R-02–R-05, R-22"
+    },
+    {
+      "id": 30,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Создать модель произведений и неизменяемых редакций",
+      "depends_on": [
+        29
+      ],
+      "files": [
+        "database/migrations/",
+        "packages/domain/src/works/",
+        "packages/persistence/src/works/",
+        "docs/database/invariants.csv"
+      ],
+      "work": "Work/branch/stable nodes, immutable revision/node/text versions и revision_parents с составными FK. Запрет update/delete для app-role, отдельный HEAD; canonical hash/version schema.",
+      "verification": "Чужая сцена/редакция/родитель и цикл родителей отклоняются; утверждённые bytes не меняются. Проверка trigger/grants выполняется обычной app-role, не superuser.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 31,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать снимок, сравнение и восстановление редакции",
+      "depends_on": [
+        30
+      ],
+      "files": [
+        "packages/application/src/works/",
+        "apps/api/src/modules/works/",
+        "tests/integration/works/"
+      ],
+      "work": "Create revision из валидного AST, typed diff add/delete/move/type-change, restore как новая revision с parent link. ETag для рабочего HEAD; никаких PATCH immutable revision.",
+      "verification": "Перенос сцены сохраняет ID и показан как move; восстановление не меняет исходник. Невалидное дерево не создаёт частичного снимка.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 32,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать шесть состояний и точное утверждение",
+      "depends_on": [
+        31
+      ],
+      "files": [
+        "packages/domain/src/works/lifecycle.ts",
+        "packages/application/src/works/",
+        "docs/contracts/schemas/works/"
+      ],
+      "work": "Переходы working↔editing→approved→release_preparation→released→archived, возврат утверждённого через новый draft, история решений с причиной. Approval привязан к hash/revision и назначенному approver.",
+      "verification": "Неверный переход, stale manifest, другой пользователь и заблокированный approver отклоняются. Возврат released не переписывает выпуск; archived restore сохраняет историю.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 33,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Создать изменяемый рабочий документ и структурные команды",
+      "depends_on": [
+        32
+      ],
+      "files": [
+        "packages/application/src/works/",
+        "packages/persistence/src/collaboration/",
+        "apps/api/src/modules/works/"
+      ],
+      "work": "working_documents/epochs, дерево typed nodes, move/split/merge/update с проверкой ETag/родителей/циклов. Развести working_document_id и revision_id; локальное сохранение на сервер без CRDT пока.",
+      "verification": "Параллельная structural команда получает 412, UUID при move сохраняется. Split/merge сохраняют provenance; нельзя изменить immutable revision через endpoint рабочего документа.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 34,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать staging upload и атомарную финализацию",
+      "depends_on": [
+        33
+      ],
+      "files": [
+        "packages/application/src/assets/",
+        "packages/platform/src/storage/",
+        "apps/api/src/modules/assets/",
+        "database/migrations/"
+      ],
+      "work": "Авторизованный stream upload с лимитами, checksum/MIME, staging object key, одноразовая finalize. Blob states и immutable final key; не выдавать download до проверки.",
+      "verification": "Повтор finalize идемпотентен, другой checksum конфликтует, overwrite чистого blob невозможен. Обрыв загрузки не создаёт доступный asset.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 35,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Изолировать сканирование и конвертер",
+      "depends_on": [
+        34
+      ],
+      "files": [
+        "apps/converter/",
+        "infra/containers/converter.Dockerfile",
+        "infra/containers/sandbox/",
+        "apps/worker/src/handlers/import.handler.ts"
+      ],
+      "work": "Создать Python package/uv.lock и ограниченный протокол задания; антивирусный/scanner port, CPU/RAM/time/network limits, quarantine transitions. Выбирать allowlisted операции вместо произвольной команды.",
+      "verification": "Malformed file, archive bomb fixture и timeout приводят к rejected/failed без падения API; сетевой выход и доступ к постоянным секретам отсутствуют. Непроверенный файл недоступен.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 36,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать gateway скачивания и отзыв файлового доступа",
+      "depends_on": [
+        35
+      ],
+      "files": [
+        "apps/api/src/modules/assets/download.controller.ts",
+        "packages/application/src/assets/",
+        "tests/security/downloads/"
+      ],
+      "work": "Проверять session/grant/blob для GET/Range, stream cancel при revoke, никаких прямых публичных URL. Метаданные filename безопасны; производные ресурсы проходят ту же проверку.",
+      "verification": "Ссылка не открывается другой сессией без grant; после revoke новый Range запрещён, активный поток останавливается в измеренном интервале. Уже переданные байты не объявляются отозванными.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 37,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Создать ресурсы и версионированные основания прав",
+      "depends_on": [
+        36
+      ],
+      "files": [
+        "packages/domain/src/rights/",
+        "packages/application/src/assets/",
+        "packages/application/src/rights/",
+        "database/migrations/"
+      ],
+      "work": "Asset/version/rendition, rights holder person/company, license/evidence/usage links и ограничения территории/срока/канала/AI. Неизвестные права считаются blocker для выпуска.",
+      "verification": "Проект имеет явно выбранного правообладателя. Истёкшая/неподходящая лицензия обнаруживается на конкретном usage; изменение лицензии создаёт версию, не переписывает прошлую.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 38,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Сделать библиотеку файлов и редактор прав",
+      "depends_on": [
+        37
+      ],
+      "files": [
+        "apps/web/src/features/assets/",
+        "apps/web/src/features/rights/",
+        "tests/e2e/assets.spec.ts"
+      ],
+      "work": "Upload progress/quarantine/error, поиск по ресурсам, source/provenance, versions, evidence attach и license form. UI показывает почему файл ещё нельзя использовать.",
+      "verification": "E2E загружает собственный ресурс, дожидается clean, назначает права и получает protected download. Подрядчик не видит чужие assets/evidence через прямой URL.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 39,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать transactional outbox и inbox",
+      "depends_on": [
+        38
+      ],
+      "files": [
+        "packages/application/src/operations/",
+        "packages/persistence/src/operations/",
+        "apps/worker/src/handlers/outbox.handler.ts",
+        "docs/contracts/events/"
+      ],
+      "work": "Полный неизменяемый envelope и payload schemas; транзакция business+audit+outbox, inbox receipt вместе с эффектом. Порядок aggregate version и обработка gap; delivery metrics.",
+      "verification": "Crash до/после publish, duplicate и перестановка событий не теряют изменение и не дублируют эффект. event ID/time/correlation при retry сохраняются.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 40,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать HTTP-идемпотентность",
+      "depends_on": [
+        39
+      ],
+      "files": [
+        "packages/application/src/operations/idempotency.ts",
+        "database/migrations/",
+        "apps/api/src/http/",
+        "tests/integration/idempotency/"
+      ],
+      "work": "Scoped key/request hash/result/status/expiry, атомарная регистрация операции. Ответ повторного запроса стабилен, конфликт тела и in-progress различаются; постоянный business operation ID отдельно.",
+      "verification": "Два параллельных одинаковых POST создают один job/object; другой body с тем же key даёт 409. Timeout после commit не создаёт дубликат.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 41,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать durable job и lease/fencing",
+      "depends_on": [
+        40
+      ],
+      "files": [
+        "apps/worker/src/",
+        "packages/application/src/operations/jobs/",
+        "database/migrations/",
+        "docs/contracts/schemas/jobs/"
+      ],
+      "work": "State machine, transactional claim SKIP LOCKED, heartbeat, lease expiry, fencing token, job steps/attempts/checkpoints. Общий handler пока на безопасной тестовой операции.",
+      "verification": "Два worker не коммитят один результат; старый worker после lease expiry отклоняется. Restart продолжает подтверждённый step, прогресс доступен через API.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 42,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Реализовать retry, отмену и неопределённый внешний исход",
+      "depends_on": [
+        41
+      ],
+      "files": [
+        "packages/application/src/operations/jobs/",
+        "apps/worker/src/",
+        "tests/recovery/jobs/"
+      ],
+      "work": "Классы retry/backoff/jitter/max attempts, dead-letter/review, cancel_requested и late-result guard. provider_requests хранит external ID; reconciliation_required исключает слепой платный retry.",
+      "verification": "Crash до/после внешнего ответа и отмена проверены simulator. Поздний результат не применяется; неизвестный исход оставляет видимую задачу сверки.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 43,
+      "group": "Версии, файлы и надёжные задания",
+      "title": "Сделать центр заданий и уведомления прогресса",
+      "depends_on": [
+        42
+      ],
+      "files": [
+        "apps/web/src/features/jobs/",
+        "apps/api/src/modules/operations/",
+        "docs/contracts/schemas/jobs/"
+      ],
+      "work": "Список и детали job, прогресс шагов, частичный batch, cancel/retry при разрешении. Polling с backoff или авторизованные event updates; реконнект не теряет terminal result.",
+      "verification": "Пользователь видит failed/cancelled/partial/reconciliation с действием, а не вечный spinner. Чужой job недоступен; повтор cancel безопасен.",
+      "references": "VER-001–006, AI-009, SEC-005; R-05–R-08, R-10–R-22"
+    },
+    {
+      "id": 44,
+      "group": "Канон и подготовка замысла",
+      "title": "Создать seed и журнал допущений",
+      "depends_on": [
+        43
+      ],
+      "files": [
+        "packages/application/src/projects/seed/",
+        "database/migrations/",
+        "apps/api/src/modules/projects/",
+        "docs/contracts/schemas/projects/"
+      ],
+      "work": "Seed/input refs и assumptions с источником/автором/решением. Неполные данные допустимы; явный пользовательский факт не сливается с AI-допущением.",
+      "verification": "Создание только из синопсиса проходит; решение принять/изменить/отклонить версионируется. Нельзя незаметно превратить предположение в approved fact.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 45,
+      "group": "Канон и подготовка замысла",
+      "title": "Создать сущности и версии фактов канона",
+      "depends_on": [
+        44
+      ],
+      "files": [
+        "packages/domain/src/canon/",
+        "packages/persistence/src/canon/",
+        "database/migrations/",
+        "apps/api/src/modules/canon/"
+      ],
+      "work": "Персонажи/места/предметы/организации/правила, entity/fact versions, связи и ветки. Subject/predicate/value/источники/time scope типизированы; составные FK project/branch.",
+      "verification": "Факты разных проектов/веток не смешиваются; новая версия не меняет старую. Проверены типы сущностей и ссылки между ними.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 46,
+      "group": "Канон и подготовка замысла",
+      "title": "Реализовать хронологию, знания и конфликты",
+      "depends_on": [
+        45
+      ],
+      "files": [
+        "packages/application/src/canon/",
+        "packages/domain/src/canon/",
+        "tests/integration/canon/"
+      ],
+      "work": "Story-time типы, timeline events, knowledge states и конфликтующие факты. Проверки взаимоисключения/возраста/знаний создают issue с двумя источниками, не автоматическое удаление.",
+      "verification": "Исходные AC-004–007 проходят на корпусе: конфликт ветки найден, альтернативная ветка не даёт ложного конфликта, раннее знание указывает нужные сцены.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 47,
+      "group": "Канон и подготовка замысла",
+      "title": "Реализовать proposed/approved снимки канона",
+      "depends_on": [
+        46
+      ],
+      "files": [
+        "packages/application/src/canon/",
+        "database/migrations/",
+        "docs/contracts/schemas/canon/",
+        "tests/integration/canon/"
+      ],
+      "work": "Immutable manifest точных fact/entity versions; approval отдельной записью. Предложенный снимок доступен для черновой генерации; significant unresolved assumptions блокируют утверждение.",
+      "verification": "Нет фиктивного approved_by в proposed snapshot. Утверждённый снимок защищён DB; повтор approval идемпотентен, другой approver запрещён.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 48,
+      "group": "Канон и подготовка замысла",
+      "title": "Сделать ввод замысла и библиотеку канона",
+      "depends_on": [
+        47
+      ],
+      "files": [
+        "apps/web/src/features/seed/",
+        "apps/web/src/features/canon/",
+        "tests/e2e/canon.spec.ts"
+      ],
+      "work": "Форма синопсиса/мира/персонажей/ресурсов, очередь assumptions, карточки/список библии и просмотр версии. Связать реальные APIs; не добавлять обязательное утверждение каждого промежуточного шага.",
+      "verification": "E2E создаёт неполный seed, исправляет допущение и открывает proposed canon. UI различает введённые сведения и предложения AI.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 49,
+      "group": "Канон и подготовка замысла",
+      "title": "Сделать граф отношений и временную шкалу",
+      "depends_on": [
+        48
+      ],
+      "files": [
+        "apps/web/src/features/canon/graph/",
+        "apps/web/src/features/canon/timeline/",
+        "packages/ui/"
+      ],
+      "work": "Граф/табличная альтернатива, timeline, conflict inspector и сравнение веток. Навигация к источнику и knowledge state, фильтры, ленивые выборки.",
+      "verification": "Клавиатурой можно открыть оба конфликтующих факта; граф и список показывают одни данные. Перенос события создаёт новую версию и повторную проверку.",
+      "references": "IN-001–003, CAN-001–005, SCR-005, SCR-008; R-08, R-10"
+    },
+    {
+      "id": 50,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Создать общую schema сценарных блоков и редактор",
+      "depends_on": [
+        49
+      ],
+      "files": [
+        "packages/editor/src/",
+        "packages/domain/src/screenplay/",
+        "apps/web/src/features/screenplay/"
+      ],
+      "work": "ProseMirror schema typed blocks, V.O./O.S./CONT'D/double-dialogue/montage/hidden/notes/custom elements. Режим continuous, ручная смена типа, keyboard commands, stable IDs.",
+      "verification": "Сериализация/десериализация сохраняет структуру, все блоки корпуса отображаются. Скрытая заметка не теряется и не попадает в обычный экспорт.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 51,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Реализовать сервер синхронизации текста",
+      "depends_on": [
+        50
+      ],
+      "files": [
+        "apps/collaboration/src/",
+        "packages/persistence/src/collaboration/",
+        "docs/contracts/websocket/"
+      ],
+      "work": "WS auth/Origin/document scope/epoch; validated Yjs updates, durable sequence, dedup/ACK after commit, state-vector resync и presence. Не разрешать update менять произвольную структуру.",
+      "verification": "Два браузера редактируют текст без потерь; повтор client message не дублируется. Чужой document/невалидный update отклоняются до публикации.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 52,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать клиент синхронизации и offline-буфер",
+      "depends_on": [
+        51
+      ],
+      "files": [
+        "apps/web/src/features/collaboration/",
+        "packages/editor/src/collaboration/",
+        "tests/e2e/collaboration.spec.ts"
+      ],
+      "work": "Presence, ACK/cloud indicator, IndexedDB recent buffer, reconnect/dedup и expiry UI. Обрабатывать revoke/epoch change, не сливать старые updates после restore вслепую.",
+      "verification": "Разрыв сети/закрытие вкладки/повтор подключения сохраняют подтверждённый текст; состояние локального буфера видно. После отзыва нет новых серверных правок.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 53,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Реализовать snapshot barrier и compaction журнала",
+      "depends_on": [
+        52
+      ],
+      "files": [
+        "apps/collaboration/src/snapshot-barrier.ts",
+        "packages/application/src/works/",
+        "tests/recovery/collaboration/"
+      ],
+      "work": "Зафиксировать sequence S, материализовать immutable AST/revision, checkpoint+safe truncation старых updates. Restore создаёт новый epoch и переносимый набор конфликтующих offline edits.",
+      "verification": "Редакция точно соответствует S, последующие edits остаются рабочими. Restart до/после checkpoint восстанавливает одно содержание; прежний epoch не портит новый.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 54,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Реализовать комментарии, предложения и якоря",
+      "depends_on": [
+        53
+      ],
+      "files": [
+        "packages/application/src/collaboration/",
+        "apps/web/src/features/comments/",
+        "database/migrations/"
+      ],
+      "work": "Threads/replies/mentions/attachments/status, range anchor с relative position/fallback/revision. Предложение изменения принимается в рабочий документ, не редактирует immutable version.",
+      "verification": "Удаление/перенос фрагмента не теряют комментарий; непереносимый anchor показан historical. Подрядчик не читает комментарий через чужой target ID.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 55,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Реализовать задачи и уведомления",
+      "depends_on": [
+        54
+      ],
+      "files": [
+        "packages/application/src/operations/tasks/",
+        "apps/web/src/features/tasks/",
+        "database/migrations/"
+      ],
+      "work": "Задача из issue/comment с owner/due/priority/target; in-app notifications и почтовые шаблоны, настройки и dedup. Редактирование задачи само по себе не утверждает материал.",
+      "verification": "Issue→task→notification проходит; упоминание недоступного проекта не раскрывает его текст. Повтор event не отправляет второе письмо.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 56,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать структуру, карточки и сюжетный таймлайн сценария",
+      "depends_on": [
+        55
+      ],
+      "files": [
+        "apps/web/src/features/screenplay/views/",
+        "packages/editor/src/commands/",
+        "tests/e2e/screenplay-structure.spec.ts"
+      ],
+      "work": "Outline/cards/timeline/links по одному документу; move/split/merge сцен, parent-type validation. Autocomplete имён/локаций и first appearance; сохранение курсора.",
+      "verification": "Перенос сохраняет UUID, связи и комментарии, отражается во всех режимах. Split/merge и undo не отменяют чужие подтверждённые действия.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 57,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать постраничный режим сценария",
+      "depends_on": [
+        56
+      ],
+      "files": [
+        "apps/web/src/features/screenplay/pagination/",
+        "packages/rendering/src/screenplay/",
+        "docs/compatibility/screenplay.md"
+      ],
+      "work": "Page view и стабильная пагинация из canonical AST с закреплённым renderer/font profile. Прокрутка и cursor mapping к общей структуре, без второго содержания документа.",
+      "verification": "Страницы совпадают по содержанию с continuous view; длинный диалог и page break не теряют блоки.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 58,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать производственные номера и наборы редакций",
+      "depends_on": [
+        57
+      ],
+      "files": [
+        "apps/web/src/features/screenplay/pagination/",
+        "packages/rendering/src/screenplay/",
+        "docs/compatibility/screenplay.md"
+      ],
+      "work": "Production baseline, locked page/scene numbers, буквенные вставки и revision sets/date/color/change marks. Отделить визуальное форматирование от содержательной правки.",
+      "verification": "Вставка между 12 и 13 даёт 12A; locked page rules проходят корпус; перестановка строк не меняет revision content diff.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 59,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать поиск, замену и сценарные отчёты",
+      "depends_on": [
+        58
+      ],
+      "files": [
+        "apps/web/src/features/screenplay/tools/",
+        "packages/application/src/screenplay/reports/",
+        "tests/integration/screenplay/"
+      ],
+      "work": "Поиск/замена с фильтром типа блока и preview mass changes; counts/pages/dialogue/duration, персонажи/локации/props/daytime. Личные заметки исключены из печатных отчётов по профилю.",
+      "verification": "Массовая замена не касается approved version и показывает объём до применения. Отчёт совпадает с эталоном корпуса; данные скрытых проектов не попадают в count.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 60,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Сделать сравнение, историю и восстановление в UI",
+      "depends_on": [
+        59
+      ],
+      "files": [
+        "apps/web/src/features/versions/",
+        "tests/e2e/versions.spec.ts"
+      ],
+      "work": "Список revision, typed diff, restore preview/confirm, показ parents/hash/author; выбор точной версии для approval. Сохранённая редакция и cloud autosave обозначены раздельно.",
+      "verification": "Восстановление создаёт новую revision и epoch; прежний approved hash остаётся тем же. Move отображён как перенос, не как полная замена текста.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 61,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Реализовать трёхстороннее слияние веток",
+      "depends_on": [
+        60
+      ],
+      "files": [
+        "packages/application/src/works/merge/",
+        "apps/web/src/features/versions/merge/",
+        "tests/integration/works/merge/"
+      ],
+      "work": "Общий предок, независимые изменения по stable ID, конфликты текста/порядка/типа и ручное решение. Сохранить обоих родителей и происхождение, не менять родительские snapshots.",
+      "verification": "AC-020: разные сцены объединяются, общая реплика требует выбора. Удалённый с одной стороны и изменённый с другой узел не исчезает молча.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 62,
+      "group": "Совместный редактор и редакционные процессы",
+      "title": "Проверить редактор на 20 клиентах и сбоях",
+      "depends_on": [
+        61
+      ],
+      "files": [
+        "tests/performance/collaboration/",
+        "tests/recovery/collaboration/",
+        "docs/acceptance/protocols/"
+      ],
+      "work": "Запустить ограниченный local сценарий с 20 клиентами, текст/перенос/reconnect/snapshot, замер ACK. Сверить cloud state/hash и offline conflict semantics после перезапуска.",
+      "verification": "Нет потери ACKed operations; p95 и dataset приложены, превышение цели не объявляется успехом. Неудача устраняется в этом этапе либо этап остаётся failed с ограничением.",
+      "references": "VER-001–006, SCR-002–003, UI-001–004; исходные AC-016–020; R-07, R-23"
+    },
+    {
+      "id": 63,
+      "group": "Импорт и экспорт сценария",
+      "title": "Создать общий контракт импорта и review API",
+      "depends_on": [
+        62
+      ],
+      "files": [
+        "docs/contracts/schemas/imports/",
+        "packages/application/src/imports/",
+        "apps/api/src/modules/imports/"
+      ],
+      "work": "Import job: original hash/parser version/source spans/confidence/issues/unsupported; dry-run corrections/commit/cancel. Commit создаёт новое work/branch или явно выбранную ветку, не перезаписывает approved.",
+      "verification": "Нельзя commit без обязательного review; повтор commit не удваивает узлы. Все блоки сопоставляются исходному тексту/странице.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 64,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать Fountain import/export",
+      "depends_on": [
+        63
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/fountain.py",
+        "packages/rendering/src/fountain/",
+        "tests/fixtures/import/fountain/"
+      ],
+      "work": "Fountain 1.1 title/sections/synopsis/dialogue/notes/hidden/scene numbers; round-trip canonical AST, отчёт неподдержанного. Не путать literal текст и разметку.",
+      "verification": "Корпус double dialogue/V.O./O.S./CONT'D/visual-only проходит round-trip без потерь текста/типов; escape cases имеют эталоны.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 65,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать FDX import/export",
+      "depends_on": [
+        64
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/fdx.py",
+        "packages/rendering/src/fdx/",
+        "tests/fixtures/import/fdx/"
+      ],
+      "work": "Безопасный XML без external entities; typed blocks, production marks, scene IDs/numbers, extensions. Составить compatibility matrix только для фактически проверенного формата.",
+      "verification": "Round-trip сохраняет структуру и production numbering, неизвестные элементы отражены в отчёте. XXE fixture не читает файл/сеть; совместимость с непроверенным Final Draft не заявлена.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 66,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать DOCX import",
+      "depends_on": [
+        65
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/",
+        "packages/application/src/imports/",
+        "tests/fixtures/import/text/"
+      ],
+      "work": "Извлечь непустой текст и известные стили DOCX, классифицировать typed blocks, сохранить source mapping/parser version/unsupported report. Внешние ссылки не загружать.",
+      "verification": "Контрольные paragraphs/tables/dialogue сохранены либо явно отражены в unsupported report; malformed DOCX не создаёт partial revision.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 67,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать RTF, TXT и вставку текста",
+      "depends_on": [
+        66
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/",
+        "packages/application/src/imports/",
+        "tests/fixtures/import/text/"
+      ],
+      "work": "Выбрать лицензированный RTF parser, decode encoding явно; TXT/paste проходят typed normalization и общий import review. Все исключения по тексту перечислить.",
+      "verification": "Непустой текст сохранён; неподдержанная кодировка и повреждённый RTF дают reviewable error; paste не исполняет разметку.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 68,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать текстовый PDF import",
+      "depends_on": [
+        67
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/pdf.py",
+        "tests/fixtures/import/pdf/",
+        "docs/acceptance/datasets/pdf.md"
+      ],
+      "work": "Text+geometry, page source spans, order/headers, confidence и ambiguous queue. Сверить размеченный корпус; не обещать восстановление всей исходной типографики.",
+      "verification": "AC-013/015: low-confidence block найден, source page доступна, потери текста отсутствуют за описанными исключениями. Расчёт качества описывает corpus и metric.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 69,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать OCR для сканированного PDF",
+      "depends_on": [
+        68
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/imports/ocr.py",
+        "infra/containers/",
+        "tests/fixtures/import/ocr/"
+      ],
+      "work": "Определять отсутствие текстового слоя, запускать ограниченный Tesseract с языковым пакетом, хранить OCR confidence/coordinates/model version. Review обязателен.",
+      "verification": "Скан не выдан за точный text import; каждый низкоуверенный фрагмент доступен для исправления. Timeout не создаёт утверждаемую revision.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 70,
+      "group": "Импорт и экспорт сценария",
+      "title": "Сделать интерфейс исправления импорта",
+      "depends_on": [
+        69
+      ],
+      "files": [
+        "apps/web/src/features/imports/",
+        "apps/web/src/features/screenplay/",
+        "tests/e2e/import-review.spec.ts"
+      ],
+      "work": "Split source page/typed tree, confidence filters, manual type/order/entity corrections, unsupported report и confirm commit. Работает для PDF и структурированных форматов.",
+      "verification": "Пользователь исправляет спорный диалог, фиксирует revision и снова открывает без потерь. Невыполненные обязательные corrections видны и блокируют commit.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 71,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать DOCX экспорт сценария",
+      "depends_on": [
+        70
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/screenplay/",
+        "packages/rendering/",
+        "docs/compatibility/screenplay.md"
+      ],
+      "work": "Использовать immutable AST/profile, title/fonts/clean-production/notes policy и выбранный renderer. Экспорт через job с artifact hash/toolchain.",
+      "verification": "Визуально проверен DOCX с длинным диалогом, title и production marks; approved source hash не изменился.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 72,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать RTF, TXT и JSON экспорты сценария",
+      "depends_on": [
+        71
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/screenplay/",
+        "packages/rendering/",
+        "docs/compatibility/screenplay.md"
+      ],
+      "work": "Сформировать RTF/TXT с документированными ограничениями и canonical JSON без потери структуры. Общая политика hidden notes, UTF encoding и job/artifact metadata.",
+      "verification": "JSON round-trip совпадает; RTF/TXT не теряют непустой экспортируемый текст и не включают скрытые clean notes.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 73,
+      "group": "Импорт и экспорт сценария",
+      "title": "Реализовать PDF и отчёты CSV сценария",
+      "depends_on": [
+        72
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/screenplay/",
+        "packages/application/src/screenplay/exports/",
+        "tests/visual/screenplay/"
+      ],
+      "work": "PDF из выбранного renderer с embedded permitted fonts и pagination; производственные CSV c безопасным quoting/formula handling. Асинхронный export сохраняет artifact hash/toolchain.",
+      "verification": "Конечный PDF визуально проверен: dialogue/page breaks/Arabic/production marks. CSV round-trip полей корпуса не портит номера 2A/2B и формулы не выполняются автоматически.",
+      "references": "IN-004–007, SCR-010; исходные AC-009–015, R-26, R-30"
+    },
+    {
+      "id": 74,
+      "group": "AI, деньги и генерация",
+      "title": "Создать реестр моделей, маршрутов и provider ports",
+      "depends_on": [
+        73
+      ],
+      "files": [
+        "packages/domain/src/ai/",
+        "packages/application/src/ai/",
+        "apps/worker/src/adapters/",
+        "docs/contracts/schemas/ai/"
+      ],
+      "work": "Версионировать capability/model/route/prompt/price/eval metadata. Детерминированный fake provider с явной маркировкой, no real network. Business-модули не импортируют SDK поставщика.",
+      "verification": "Смена fake model route не меняет work schema; output содержит точную model/prompt/route version. Unknown capability запрещена.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 75,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать контекст и запреты внешней передачи",
+      "depends_on": [
+        74
+      ],
+      "files": [
+        "packages/application/src/ai/context/",
+        "packages/application/src/ai/policy/",
+        "tests/security/ai/"
+      ],
+      "work": "Manifest фактических source versions, summaries с freshness, rejected exclusions, data classes/region/provider policy. Разделить системную инструкцию и недоверенный контент, никакого model tool bypass.",
+      "verification": "AC-028/031/033: запрещённый provider и stale summary блокируются до вызова. Injection fixture не вызывает сеть/инструмент; отклонённое не входит в будущий контекст.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 76,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать денежный журнал, quote и резервы",
+      "depends_on": [
+        75
+      ],
+      "files": [
+        "packages/application/src/ai/budget/",
+        "packages/persistence/src/ai/",
+        "database/migrations/",
+        "docs/adr/ADR-T005-jobs-and-budget.md"
+      ],
+      "work": "Money micros/currency, price snapshot, maximum units/retries, атомарный reserve, settle/release/compensate/reconcile. Ограничить весь batch и параллельные запросы.",
+      "verification": "Параллельные резервы не превышают hard limit; double usage ID не списывает повторно. Unknown external outcome сохраняет резерв; float/неизвестная валюта отклоняются.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 77,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать AI job и проверку ответа",
+      "depends_on": [
+        76
+      ],
+      "files": [
+        "apps/worker/src/handlers/ai.handler.ts",
+        "packages/application/src/ai/validation/",
+        "tests/integration/ai/"
+      ],
+      "work": "Связать provider port, context/policy/budget, lease и attempt records. Schema/semantic validation, ограниченный repair, proposal output и cost settlement. Не применять невалидный частичный ответ.",
+      "verification": "Fake provider invalid JSON/timeout/late response/duplicate проверены. AC-029/030/032 проходят; job не создаёт approved object и не повторяет unknown paid call вслепую.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 78,
+      "group": "AI, деньги и генерация",
+      "title": "Сделать интерфейс маршрутов, бюджета и предложений",
+      "depends_on": [
+        77
+      ],
+      "files": [
+        "apps/web/src/features/admin/ai/",
+        "apps/web/src/features/budgets/",
+        "apps/web/src/features/jobs/proposals/"
+      ],
+      "work": "Настройки разрешённых routes, budget/quote/reserve/actual, compare/accept/reject proposal. Видимый fake mode; accept создаёт рабочую правку только при актуальном manifest.",
+      "verification": "Пользователь видит максимальную сумму до запуска и конкретную причину запрета. Повтор accept не создаёт вторую revision; stale source требует сравнения.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 79,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать план генерации из замысла",
+      "depends_on": [
+        78
+      ],
+      "files": [
+        "packages/application/src/ai/story-plan/",
+        "packages/application/src/projects/seed/",
+        "docs/contracts/schemas/ai/"
+      ],
+      "work": "Seed→proposed facts/assumptions/canon→outline/chunk plan. Plan хранит expected scene set, target lengths и dependencies/checkpoints. Запуск без промежуточного утверждения, strict mode отдельно.",
+      "verification": "Пустой/неполный seed допустим в рамках требований; неизвестные факты маркированы assumptions. План можно просмотреть, но review не навязан как обязательная ступень.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 80,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать пошаговую генерацию полного сценария",
+      "depends_on": [
+        79
+      ],
+      "files": [
+        "packages/application/src/ai/screenplay/",
+        "apps/worker/src/handlers/ai.handler.ts",
+        "tests/integration/ai/screenplay/"
+      ],
+      "work": "Генерировать сцены по плану, continuity checks и completeness assembly; durable checkpoints и failed chunk retry. Итог — целая предложенная revision, не обрезанный ответ одной модели.",
+      "verification": "На fake corpus все запланированные сцены созданы и связаны с manifest; crash продолжает с нужной сцены. Невалидный chunk не выдаёт весь сценарий готовым.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 81,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать общий выбор форматов и batch-план",
+      "depends_on": [
+        80
+      ],
+      "files": [
+        "packages/application/src/adaptations/batches/",
+        "apps/web/src/features/seed/generate/",
+        "docs/contracts/schemas/ai/"
+      ],
+      "work": "Одна команда выбирает полный/режиссёрский сценарий и адаптации, строит job DAG с общим quote и статусом каждого результата. Незавершённые студийные capabilities показываются как недоступные.",
+      "verification": "Повтор batch key возвращает тот же набор jobs; частичный успех виден. Полная генерация не требует ручного повторного ввода содержания для режиссуры.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 82,
+      "group": "AI, деньги и генерация",
+      "title": "Реализовать итоговое принятие канона и выбранных редакций",
+      "depends_on": [
+        81
+      ],
+      "files": [
+        "packages/application/src/works/approve-bundle.ts",
+        "apps/web/src/features/versions/approval/",
+        "tests/integration/approval/"
+      ],
+      "work": "Один approver видит manifest/cost/checks/assumptions, принимает proposed canon и выбранные revisions согласованно. Невключённые результаты остаются рабочими, strict mode учитывается.",
+      "verification": "Параллельная замена approver/stale assumption блокирует неподходящее утверждение. До решения человека нет approved canon, прежние снимки не изменяются.",
+      "references": "AI-001–010, IN-001–003, SCR-001/004, ADP-003/007; R-08, R-15–R-17"
+    },
+    {
+      "id": 83,
+      "group": "Режиссёрская студия",
+      "title": "Создать каноническую модель сцен и кадров",
+      "depends_on": [
+        82
+      ],
+      "files": [
+        "docs/contracts/schemas/director/",
+        "packages/domain/src/director/",
+        "database/migrations/",
+        "packages/persistence/src/director/"
+      ],
+      "work": "Scene fields/characters/beat/function/arcs, stable shots, structured camera/sound cues и production notes. API/export используют один DTO и согласованный revision ID.",
+      "verification": "Cross-scene/revision/project references запрещены. Round-trip JSON сохраняет camera object, sound object и номера сцен, исправляя расхождение R-13.",
+      "references": "SCR-004–009, VER-001–004; AC-04; R-13"
+    },
+    {
+      "id": 84,
+      "group": "Режиссёрская студия",
+      "title": "Реализовать расчёт времени и сигналы звука",
+      "depends_on": [
+        83
+      ],
+      "files": [
+        "packages/application/src/director/timing/",
+        "packages/domain/src/director/",
+        "tests/integration/director/"
+      ],
+      "work": "Integer ms, start/duration/end, transition overlap, target vs computed, sound tracks/speech/music/FX. Отдельные ошибки разрыва и наложения; сумма серии вычисляется.",
+      "verification": "Отрицательная/нулевая длительность запрещена; намеренный transition разрешён только по профилю. Пересчёт не переписывает target и approved revision.",
+      "references": "SCR-004–009, VER-001–004; AC-04; R-13"
+    },
+    {
+      "id": 85,
+      "group": "Режиссёрская студия",
+      "title": "Сделать редактируемую режиссёрскую таблицу",
+      "depends_on": [
+        84
+      ],
+      "files": [
+        "apps/web/src/features/director/",
+        "packages/ui/src/data-grid/",
+        "tests/e2e/director.spec.ts"
+      ],
+      "work": "Таблица сцен/кадров с camera/action/timing/sound/location/characters/beats/comments, keyboard navigation и reorder. Состояния ошибок времени/полноты рядом с ячейкой.",
+      "verification": "Полностью заполненная контрольная сцена сохраняется и открывается; номер/локация/звук не теряются. Читатель не редактирует через UI или API.",
+      "references": "SCR-004–009, VER-001–004; AC-04; R-13"
+    },
+    {
+      "id": 86,
+      "group": "Режиссёрская студия",
+      "title": "Реализовать AI-разбивку сценария на сцены и кадры",
+      "depends_on": [
+        85
+      ],
+      "files": [
+        "packages/application/src/ai/director/",
+        "packages/application/src/director/",
+        "tests/integration/director/"
+      ],
+      "work": "Capability строит предложенный shot plan из точной revision, сохраняет mapping исходных блоков, arcs/beats/gags. Review и принятие по обычным правилам предложения.",
+      "verification": "После изменения источника старый результат отмечен stale и не принимается вслепую. Все сцены имеют кадры либо явную причину пропуска; камера/звук schema валидны.",
+      "references": "SCR-004–009, VER-001–004; AC-04; R-13"
+    },
+    {
+      "id": 87,
+      "group": "Режиссёрская студия",
+      "title": "Реализовать экспорт режиссёрского документа",
+      "depends_on": [
+        86
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/director/",
+        "packages/application/src/director/exports/",
+        "tests/visual/director/"
+      ],
+      "work": "DOCX/PDF с группировкой серия→сцена→кадры, повтором заголовков/разрывами; JSON/CSV без потери вложенных данных в каноническом JSON. Сравнить с reference field list.",
+      "verification": "Визуально проверена длинная таблица и все обязательные поля AC-04. JSON round-trip совпадает; итоговый хронометраж одинаков в UI/JSON/DOCX/PDF.",
+      "references": "SCR-004–009, VER-001–004; AC-04; R-13"
+    },
+    {
+      "id": 88,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Создать профили адаптаций и творческий мандат",
+      "depends_on": [
+        87
+      ],
+      "files": [
+        "packages/domain/src/adaptations/",
+        "packages/application/src/adaptations/",
+        "database/migrations/"
+      ],
+      "work": "Версии format/mandate, sources, constraints, audience/locale и strict checkpoints. Много источников и точные версии, обязательные/запрещённые элементы.",
+      "verification": "Нельзя адаптировать чужую revision или ссылаться на изменяемый HEAD как на источник. Новый факт в strict mandate вызывает issue, не меняет canon.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 89,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать карту соответствия и dependency graph",
+      "depends_on": [
+        88
+      ],
+      "files": [
+        "packages/application/src/adaptations/mapping/",
+        "packages/persistence/src/adaptations/",
+        "tests/integration/adaptations/"
+      ],
+      "work": "Many-to-many fragment mapping, типы зависимостей и точные source/consumer refs. Версионирование карты, прямой/транзитивный обход и invalid links.",
+      "verification": "У главы видны исходные сцены/факты/AI jobs. Cross-project refs отклоняются, циклы обхода не зависают; карта не теряется после переноса сцены.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 90,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать анализ влияния",
+      "depends_on": [
+        89
+      ],
+      "files": [
+        "packages/application/src/adaptations/impact/",
+        "apps/worker/src/handlers/impact.handler.ts",
+        "tests/integration/impact/"
+      ],
+      "work": "RevisionCreated инициирует сравнение используемых sources, stale markers и impact report с прямыми/транзитивными потребителями. Утверждённый текст неизменен.",
+      "verification": "AC-024: изменённая сцена отмечает связанную главу и панель, независящие элементы не помечаются без основания. Event duplicate не создаёт второй report.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 91,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Сделать выборочное обновление и обратный перенос",
+      "depends_on": [
+        90
+      ],
+      "files": [
+        "apps/web/src/features/adaptations/impact/",
+        "packages/application/src/adaptations/decisions/"
+      ],
+      "work": "Preview решений update/keep_exception/review/task и стоимости; новая предлагаемая revision для выбранных. Новый факт адаптации переносится как canon proposal, требующий approver.",
+      "verification": "AC-025/026: глава обновлена, комикс сохраняется с причиной исключения; canon не меняется автоматически. Повтор решения идемпотентен.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 92,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать профили фильма, сериала, vertical и Shorts/Reels",
+      "depends_on": [
+        91
+      ],
+      "files": [
+        "packages/application/src/adaptations/profiles/",
+        "apps/web/src/features/adaptations/",
+        "tests/fixtures/studios/screen-formats/"
+      ],
+      "work": "Season/episode/arc/target timing, hooks/cliffhangers, orientation/caption safe zones; вертикальная серия около 90 s настраивается профилем. Применить общую chunk generation.",
+      "verification": "Контрольные адаптации имеют разные структуры и mapping, а не одинаковый текст с новым названием. Отклонение хронометража видно; выбранный источник сохранён.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 93,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Создать книжную модель и редактор рукописи",
+      "depends_on": [
+        92
+      ],
+      "files": [
+        "packages/domain/src/books/",
+        "apps/web/src/features/books/",
+        "database/migrations/"
+      ],
+      "work": "Серия/том/часть/глава/scene, front/back matter, tables/notes/illustrations/bibliography; параллельные outline/manuscript, style/POV/tense. Использовать общий editor/versioning.",
+      "verification": "Ручная правка главы сохраняет ссылки и комментарии; chapter approval точный и отдельный, общий approver. Сноска/таблица не теряются после reload.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 94,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать генерацию и проверки книжной адаптации",
+      "depends_on": [
+        93
+      ],
+      "files": [
+        "packages/application/src/ai/books/",
+        "packages/application/src/books/",
+        "tests/integration/books/"
+      ],
+      "work": "Plan chapters/mapping, scene-to-prose с POV/внутренней речью, chapter jobs, continuity/repetition/terminology issues. Canon proposals отдельно от текста.",
+      "verification": "На корпусе глава ссылается на правильные сцены; повторная генерация одной главы не меняет остальные. Источник stale вызывает report, не перезапись рукописи.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 95,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать EPUB 3.3 книги",
+      "depends_on": [
+        94
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/books/",
+        "docs/compatibility/books.md",
+        "tests/visual/books/"
+      ],
+      "work": "EPUB package/nav/language/cover/alt/resources и ссылки сносок из immutable book revision; EPUBCheck и профиль доступности.",
+      "verification": "AC-038: EPUBCheck без ошибок, навигация/сноски/изображения работают; Arabic chapter визуально проверена.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 96,
+      "group": "Адаптации, книга и анализ влияния",
+      "title": "Реализовать DOCX и PDF книги",
+      "depends_on": [
+        95
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/books/",
+        "docs/compatibility/books.md",
+        "tests/visual/books/"
+      ],
+      "work": "Общий book AST, выбранные styles/fonts/profile, главы/TOC/footnotes/tables, async artifact export и protected download.",
+      "verification": "Длинная глава/таблица/сноска и Arabic отображены в конечных файлах; исходная revision не меняется.",
+      "references": "ADP-001–009, CAN-002, VER-003–004; исходные AC-021–026/038"
+    },
+    {
+      "id": 97,
+      "group": "Визуальные форматы и макеты",
+      "title": "Создать визуальную библию и board редактор",
+      "depends_on": [
+        96
+      ],
+      "files": [
+        "packages/domain/src/visual/",
+        "apps/web/src/features/visual/bible/",
+        "database/migrations/"
+      ],
+      "work": "Approved refs, character traits/palette/style/forbidden, reference boards и сравнение вариантов. Связать asset versions/rights и project canon; версия стиля самостоятельна.",
+      "verification": "Замена ref создаёт новую версию, не меняет прошлую панель. Неизвестное право видно как blocker; style reference не объявляется разрешением копирования.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 98,
+      "group": "Визуальные форматы и макеты",
+      "title": "Сделать базовую правку изображений и масок",
+      "depends_on": [
+        97
+      ],
+      "files": [
+        "apps/web/src/features/visual/editor/",
+        "packages/application/src/visual/",
+        "tests/e2e/image-edit.spec.ts"
+      ],
+      "work": "Crop/scale/layers/mask/brush/basic color, non-destructive operation stack, physical dimensions/PPI metadata. Сохранение новой asset version; доступные controls кроме canvas.",
+      "verification": "Повтор открытия сохраняет маску и операции; исходные байты не изменены. Невалидный размер/опасный SVG отклоняется; undo не затрагивает соседние ресурсы.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 99,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать предложения генерации изображения и continuity review",
+      "depends_on": [
+        98
+      ],
+      "files": [
+        "packages/application/src/ai/visual/",
+        "apps/web/src/features/visual/variants/",
+        "tests/integration/visual/"
+      ],
+      "work": "Image capability с approved refs/selected mask, seed metadata где поддерживается, версии и review внешности/пространства/стиля. Сейчас fake provider; реальный подключается позднее.",
+      "verification": "Одна перегенерация меняет только выбранный ресурс; output хранит context/model/cost. Непроверенная идентичность не объявляется автоматически корректной.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 100,
+      "group": "Визуальные форматы и макеты",
+      "title": "Создать модель комикса и компоновку панелей",
+      "depends_on": [
+        99
+      ],
+      "files": [
+        "packages/domain/src/comics/",
+        "apps/web/src/features/comics/pages/",
+        "database/migrations/"
+      ],
+      "work": "Series/issue/chapter/page/spread/panels, grid/resize/split/merge/order/safe zones; image layer отдельно. Манхва — вертикальная лента/chunks, не растянутая страница.",
+      "verification": "Панель сохраняет ID при resize/reorder; split/merge и чтение вертикальной ленты проверены. Соседние утверждённые изображения не перегенерируются.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 101,
+      "group": "Визуальные форматы и макеты",
+      "title": "Сделать пузыри и независимые языковые слои",
+      "depends_on": [
+        100
+      ],
+      "files": [
+        "apps/web/src/features/comics/lettering/",
+        "packages/domain/src/comics/",
+        "tests/e2e/comics.spec.ts"
+      ],
+      "work": "Speech/thought/caption/SFX, editable paths/text, reading order, overlaps/legibility. Языковые layers и явная RTL adaptation; изображения общие.",
+      "verification": "AC-034/036: замена текста и перевод не меняют image hash; проверка overflow/reading order видна. Нельзя незаметно зеркалировать artwork при выборе языка.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 102,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать генерацию панельного плана комикса",
+      "depends_on": [
+        101
+      ],
+      "files": [
+        "packages/application/src/ai/comics/",
+        "apps/converter/src/vega_converter/renders/comics/",
+        "tests/visual/comics/"
+      ],
+      "work": "Scene→panel plan/mapping и отдельные image proposal jobs с approved refs. Повтор одной панели использует новую версию только выбранного изображения.",
+      "verification": "Контрольная страница имеет source refs и независимые layers; соседние картинки/тексты/сетка не изменяются после перегенерации.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 103,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать комикс и манхва экспорты",
+      "depends_on": [
+        102
+      ],
+      "files": [
+        "packages/application/src/ai/comics/",
+        "apps/converter/src/vega_converter/renders/comics/",
+        "tests/visual/comics/"
+      ],
+      "work": "PDF/PNG pages, web chunks вертикальной ленты и editable manifest с текстовыми layers/resources/rights. Glyph/safe-zone checks через общий renderer.",
+      "verification": "Конечные страницы визуально сверены, editable package сохраняет порядок/слои, разные language layers не меняют artwork hash.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 104,
+      "group": "Визуальные форматы и макеты",
+      "title": "Создать векторный редактор раскраски",
+      "depends_on": [
+        103
+      ],
+      "files": [
+        "apps/web/src/features/coloring/",
+        "packages/domain/src/coloring/",
+        "docs/contracts/schemas/visual/"
+      ],
+      "work": "Safe SVG paths, ручные узлы/штрихи/ластик и raster overlay, возраст/detail profile, поля/инструкции/номера цветов; запрет embedded scripts/remote refs.",
+      "verification": "Ручная правка сохраняется как новая версия и экспортируемый safe SVG. SVG script и external URL не выполняются; доступна табличная настройка объектов.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 105,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать генерацию и предпроверку раскраски",
+      "depends_on": [
+        104
+      ],
+      "files": [
+        "packages/application/src/ai/coloring/",
+        "apps/converter/src/vega_converter/preflight/coloring/",
+        "tests/fixtures/studios/coloring/"
+      ],
+      "work": "Line-art proposals по character/age profile; closed regions/min detail/line thickness/filled areas, поля и one-/two-sided profile.",
+      "verification": "AC-037 находит незамкнутую область и тонкую линию с location; корректный пример проходит, векторизация не обещана точной без проверки.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 106,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать SVG, PNG и PDF экспорты раскраски",
+      "depends_on": [
+        105
+      ],
+      "files": [
+        "packages/application/src/ai/coloring/",
+        "apps/converter/src/vega_converter/preflight/coloring/",
+        "tests/fixtures/studios/coloring/"
+      ],
+      "work": "Сохранить разрешённые paths/raster/physical sizes и профиль печати, immutable manifest, protected artifacts. Отдельные limitations для векторного и raster output.",
+      "verification": "Экспорты открываются и визуально сверены; SVG безопасен, физические размеры и толщина линий соответствуют тестовому профилю.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 107,
+      "group": "Визуальные форматы и макеты",
+      "title": "Создать модель и редактор производственных макетов",
+      "depends_on": [
+        106
+      ],
+      "files": [
+        "packages/domain/src/products/",
+        "apps/web/src/features/products/",
+        "docs/contracts/schemas/layout/"
+      ],
+      "work": "Flat templates для обложки/постера/одежды/кружки/наклейки/пазла, mm/in, bleed/trim/safe/print/cut masks, mirror/ICC/PPI. Мокап отдельным представлением.",
+      "verification": "Два шаблона разных размеров сохраняют реальные размеры; объект вне print area помечен. Мокап имеет отдельный artifact type и не скачивается как production file.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 108,
+      "group": "Визуальные форматы и макеты",
+      "title": "Реализовать экспорт макетов и внутреннюю проверку сходства",
+      "depends_on": [
+        107
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/products/",
+        "packages/application/src/rights/findings/",
+        "tests/visual/products/"
+      ],
+      "work": "PDF/SVG/PNG по профилю, lineage/resources/fonts. Сохранить similarity finding/доказательства и ручной review референса; не запускать внешний постоянный мониторинг без решения.",
+      "verification": "Production output имеет физический размер и нужную маску; права проверены. Finding не создаёт юридическое заключение и не отправляет уведомление третьим лицам автоматически.",
+      "references": "ADP-002/008/009, RGT-001–004, LOC-007, PRD-001–003; исходные AC-034–037; R-23"
+    },
+    {
+      "id": 109,
+      "group": "Учебные материалы",
+      "title": "Создать учебную модель и редактор заданий",
+      "depends_on": [
+        108
+      ],
+      "files": [
+        "packages/domain/src/education/",
+        "apps/web/src/features/education/",
+        "database/migrations/"
+      ],
+      "work": "Workbook/cards/test/lesson plan, age/goal/difficulty/language/time/answer type/rubric/source refs. Ручные задания, иллюстрации, reorder и отдельный teacher key.",
+      "verification": "Задание содержит образовательную цель и критерий проверки; ручная правка создаёт версию. Learner/teacher data имеют разные DTO и artifact access checks.",
+      "references": "ADP-002, RGT-001–003, UI-004; исходный раздел 5.8; R-23/R-30"
+    },
+    {
+      "id": 110,
+      "group": "Учебные материалы",
+      "title": "Реализовать генерацию и проверку учебных пакетов",
+      "depends_on": [
+        109
+      ],
+      "files": [
+        "packages/application/src/ai/education/",
+        "packages/application/src/education/validation/",
+        "tests/fixtures/studios/education/"
+      ],
+      "work": "Раздельные jobs learner/key, schema/rubric consistency, источник/возраст/accessibility. Не включать answer key в скрытые learner metadata, комментарии или alt text.",
+      "verification": "Намеренная утечка ответа обнаружена; несовпадающий ключ даёт issue. Повтор key-generation не перезаписывает approved student document.",
+      "references": "ADP-002, RGT-001–003, UI-004; исходный раздел 5.8; R-23/R-30"
+    },
+    {
+      "id": 111,
+      "group": "Учебные материалы",
+      "title": "Реализовать ученический и преподавательский экспорты",
+      "depends_on": [
+        110
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/education/",
+        "tests/visual/education/",
+        "tests/security/education/"
+      ],
+      "work": "Два самостоятельных DOCX/PDF/JSON outputs с явным названием/manifest и проверкой links/images/metadata. Через общий release workflow, без новой схемы согласующих.",
+      "verification": "Learner package не содержит ключей ни в файлах, ни в metadata/attachments. Обе версии визуально проверены, teacher download требует правильного grant.",
+      "references": "ADP-002, RGT-001–003, UI-004; исходный раздел 5.8; R-23/R-30"
+    },
+    {
+      "id": 112,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Создать раскадровку и связь с режиссёрскими кадрами",
+      "depends_on": [
+        111
+      ],
+      "files": [
+        "packages/domain/src/storyboard/",
+        "apps/web/src/features/storyboard/",
+        "packages/application/src/storyboard/"
+      ],
+      "work": "Панели/версии шотов, source shot refs, description/camera/duration/location/characters/VFX, ручной reorder и импорт изображения. Coverage report сцен.",
+      "verification": "Панель ссылается на точную версию кадра; изменение shot создаёт stale marker. Шот-лист и карточки используют одну модель.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 113,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Реализовать раскадровочный экспорт",
+      "depends_on": [
+        112
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/renders/storyboard/",
+        "tests/visual/storyboard/",
+        "docs/compatibility/media.md"
+      ],
+      "work": "PDF boards с caption/timecode, CSV/JSON shot list и редактируемый manifest. Placeholder images явно обозначены и не выдаются за готовую анимацию.",
+      "verification": "Контрольная серия имеет совпадающие номера/время в UI/PDF/CSV/JSON, длинный caption читается. Source/rights refs сохраняются.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 114,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Создать медиатаймлайн и исходники/прокси",
+      "depends_on": [
+        113
+      ],
+      "files": [
+        "packages/domain/src/media/",
+        "packages/application/src/media/",
+        "apps/converter/src/vega_converter/media/"
+      ],
+      "work": "Rational frame time, clips/tracks/dialogue/music/FX/temp voice, markers/timecodes, original/proxy refs и profile metadata. Probe/transcode только sandbox allowlisted commands.",
+      "verification": "Импорт собственного audio/video создаёт proxy, не меняет master. Невалидная частота/неподдержанный codec дают явную ошибку, временные данные очищаются.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 115,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Сделать редактор аниматика и звуковых дорожек",
+      "depends_on": [
+        114
+      ],
+      "files": [
+        "apps/web/src/features/media/timeline/",
+        "apps/web/src/features/storyboard/",
+        "tests/e2e/animatic.spec.ts"
+      ],
+      "work": "Trim/order/clip duration, track mute/volume/markers, shot sequence и author notes. Soft lock сложного объекта с TTL/release/admin override; текстовая альтернатива timeline.",
+      "verification": "Два пользователя не теряют изменения одной дорожки; истёкшая lock снимается. Время/порядок после reload совпадают, approved source не изменён.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 116,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Реализовать сборку аниматика, субтитров и media preflight",
+      "depends_on": [
+        115
+      ],
+      "files": [
+        "apps/converter/src/vega_converter/media/render.py",
+        "packages/application/src/media/exports/",
+        "tests/visual/media/"
+      ],
+      "work": "FFmpeg из разрешённых master assets, video profile/codec/fps/resolution/audio/subtitles; MP4/VTT/SRT/manifest. Проверки пустых кадров, длительности и лицензий.",
+      "verification": "Собственный короткий аниматик проигрывается, audio/subtitles синхронны; итоговое время совпадает с timeline. Proxy не попадает в master export без явного профиля.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 117,
+      "group": "Раскадровка, аниматик и медиаподготовка",
+      "title": "Создать профили анимации, аниме и K-pop",
+      "depends_on": [
+        116
+      ],
+      "files": [
+        "packages/domain/src/media/profiles/",
+        "apps/web/src/features/media/profiles/",
+        "docs/compatibility/media-profiles.md"
+      ],
+      "work": "Профили движения/палитры/монтажа/звука, K-pop musical structure/choreography/fashion; versioned constraints и source rights. Определить форму входа будущего реального video adapter.",
+      "verification": "Профиль меняет параметры/план, не тип прав и не разрешение копировать reference. Финальный AI-video quality не объявляется подтверждённым; список продуктовых параметров подготовлен.",
+      "references": "ADP-002/008, SCR-004–009, PRD-002; исходный раздел 5.10; R-23/R-26"
+    },
+    {
+      "id": 118,
+      "group": "Ветвящийся игровой сценарий",
+      "title": "Создать типизированный AST условий и эффектов",
+      "depends_on": [
+        117
+      ],
+      "files": [
+        "packages/domain/src/narrative/conditions.ts",
+        "docs/contracts/schemas/narrative/",
+        "tests/fixtures/studios/narrative/"
+      ],
+      "work": "Boolean/bounded integer/enum/string definitions, condition AST и allowlisted effects, type checking без eval. Детерминированный порядок эффектов; unknown var/overflow errors.",
+      "verification": "Неверные типы/операторы/неизвестные variables отклонены. Порядок set/increment подтверждён golden cases; исполнение произвольного кода невозможно.",
+      "references": "GAME-001–005; R-20"
+    },
+    {
+      "id": 119,
+      "group": "Ветвящийся игровой сценарий",
+      "title": "Создать граф и семантический валидатор",
+      "depends_on": [
+        118
+      ],
+      "files": [
+        "packages/application/src/narrative/",
+        "database/migrations/",
+        "tests/integration/narrative/"
+      ],
+      "work": "Versioned graph/nodes/edges/endings/entry и same-graph FK; structural reachability/dead-ends/cycle policy. Bounded state analysis с честным analysis_incomplete для неподъёмного пространства.",
+      "verification": "Пустой граф, cross-graph edge, недостижимый узел и непреднамеренный тупик найдены. Условная достижимость не подменяется одним обходом рёбер.",
+      "references": "GAME-001–005; R-20"
+    },
+    {
+      "id": 120,
+      "group": "Ветвящийся игровой сценарий",
+      "title": "Сделать визуальный редактор веток и AI-предложения",
+      "depends_on": [
+        119
+      ],
+      "files": [
+        "apps/web/src/features/narrative/",
+        "packages/application/src/ai/narrative/",
+        "tests/e2e/narrative.spec.ts"
+      ],
+      "work": "Node/edge/variable editors, conditions form, endings и issues; доступная table view. AI предлагает ветку, человек принимает в рабочую версию; игровой runtime не создаётся.",
+      "verification": "Можно вручную исправить тип/ребро и пройти валидатор. AI proposal не перезаписывает approved graph; навигация с клавиатуры работает.",
+      "references": "GAME-001–005; R-20"
+    },
+    {
+      "id": 121,
+      "group": "Ветвящийся игровой сценарий",
+      "title": "Реализовать JSON/документ экспорт и тестовый потребитель",
+      "depends_on": [
+        120
+      ],
+      "files": [
+        "packages/application/src/narrative/exports/",
+        "tools/acceptance/narrative-consumer.ts",
+        "tests/contract/narrative/"
+      ],
+      "work": "JSON schema+semantic export, читаемый документ, CLI importer с эталонными paths/state expectations. Consumer — тест данных, не приложение игры.",
+      "verification": "Пакет корректно импортирован, corrupted variable/edge отклонены. Версия schema и manifest позволяют повторить тест без AI и игрового движка.",
+      "references": "GAME-001–005; R-20"
+    },
+    {
+      "id": 122,
+      "group": "Локализация и языковые редакции",
+      "title": "Создать языковой справочник и каталоги интерфейса",
+      "depends_on": [
+        121
+      ],
+      "files": [
+        "packages/i18n/",
+        "docs/compatibility/locales.md",
+        "apps/web/src/app/providers.tsx"
+      ],
+      "work": "Разделить UI/content/edition/metadata locales, BCP47 validation, исходные 19 языков. Уточнить покрытие UI/уведомлений и pt/zh перед финальными каталогами; ru base technical only.",
+      "verification": "Невалидный locale запрещён, fallback помечен. Псевдолокализация находит hardcoded UI strings; иврит не добавлен в обязательный список без решения.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 123,
+      "group": "Локализация и языковые редакции",
+      "title": "Создать сегменты, глоссарии и память перевода",
+      "depends_on": [
+        122
+      ],
+      "files": [
+        "packages/domain/src/localization/",
+        "packages/persistence/src/localization/",
+        "database/migrations/"
+      ],
+      "work": "Stable segment/source hash, target versions/status/stale, glossary forbidden terms и TM scope. Перевод не меняет исходный work; доступ к памяти ограничен проектом/политикой.",
+      "verification": "Изменение исходника отмечает stale без перезаписи approved target. Одинаковая строка чужого проекта не раскрывается через TM suggestion.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 124,
+      "group": "Локализация и языковые редакции",
+      "title": "Реализовать перевод через MT/LLM и batch 19 языков",
+      "depends_on": [
+        123
+      ],
+      "files": [
+        "packages/application/src/localization/translate/",
+        "apps/worker/src/handlers/localization.handler.ts",
+        "tests/integration/localization/"
+      ],
+      "work": "Provider ports, context/gender/character/glossary, budget reservations и независимые language jobs. Fake routes сначала; repaired output проходит schema/term checks.",
+      "verification": "Один failed язык не отменяет готовые другие; повтор ключа не удваивает расход. Все 19 кодов создают editions, output machine/review state, не approved.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 125,
+      "group": "Локализация и языковые редакции",
+      "title": "Сделать двуязычный редактор и принятие перевода",
+      "depends_on": [
+        124
+      ],
+      "files": [
+        "apps/web/src/features/localization/",
+        "apps/web/src/features/versions/",
+        "tests/e2e/localization.spec.ts"
+      ],
+      "work": "Source/target diff, segments/glossary/TM/stale/issues, выборочное обновление, отдельное approval текста/макета одним project approver.",
+      "verification": "AC-039: старая утверждённая строка видна после source change, ручная правка и решение сохраняются. Другой участник не утверждает язык через API.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 126,
+      "group": "Локализация и языковые редакции",
+      "title": "Реализовать RTL, глифы и языковые макеты",
+      "depends_on": [
+        125
+      ],
+      "files": [
+        "packages/ui/src/bidi/",
+        "packages/rendering/src/localization/",
+        "apps/converter/src/vega_converter/preflight/fonts/",
+        "tests/visual/languages/"
+      ],
+      "work": "Arabic mixed text isolation, CJK/Thai wrapping, Devanagari/Ethiopic, font licenses/glyph coverage и overflow issues. Комикс/media language layers без повторной иллюстрации.",
+      "verification": "AC-040 адаптирован к утверждённому Arabic; цифры/URL копируются корректно. Missing glyph/overflow блокируют output; image hash при смене comic layer прежний.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 127,
+      "group": "Локализация и языковые редакции",
+      "title": "Заполнить согласованные UI-каталоги и проверить 19 языков",
+      "depends_on": [
+        126
+      ],
+      "files": [
+        "packages/i18n/src/locales/",
+        "tests/e2e/locales.spec.ts",
+        "docs/acceptance/protocols/languages.md"
+      ],
+      "work": "После решения покрытия заполнить нужные UI/mail/metadata translations, прогнать псевдолокализацию и content renders всех 19 языков. Ручную лингвистическую проверку обозначить отдельно от автоматики.",
+      "verification": "Нет пропущенных обязательных ключей/битых glyphs; длинные/RTL layout cases проверены. Непроверенный носителем перевод не получает фиктивную лингвистическую приёмку.",
+      "references": "LOC-001–007, UI-004; исходные AC-039–041; R-25"
+    },
+    {
+      "id": 128,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Создать модель страниц, фреймов и стилей",
+      "depends_on": [
+        127
+      ],
+      "files": [
+        "packages/domain/src/layout/",
+        "docs/contracts/schemas/layout/",
+        "database/migrations/"
+      ],
+      "work": "Page/spread/master, guides/grids, text/image frames, paragraph/character/object styles, flow links и units. Версия макета с точными content/resource refs; locked spread.",
+      "verification": "Ссылка на чужой asset/revision запрещена; размер/единицы валидируются. Изменение flow создаёт новую рабочую версию, locked snapshot не изменяется.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 129,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Сделать редактор страниц и разворотов",
+      "depends_on": [
+        128
+      ],
+      "files": [
+        "apps/web/src/features/layout/editor/",
+        "packages/ui/src/layout-controls/",
+        "tests/e2e/layout.spec.ts"
+      ],
+      "work": "Frame drag/resize/snapping и числовые controls, master pages, safe/bleed, stacking/wrap, block/unblock рабочей spread. Доступная структура объектов и soft locks.",
+      "verification": "Реальные размеры сохраняются, grid не меняет содержание. Клавиатурой можно задать позицию/размер; two-author conflict не теряет утверждённую spread.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 130,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Реализовать поток текста, оглавление и типографические проверки",
+      "depends_on": [
+        129
+      ],
+      "files": [
+        "packages/rendering/src/layout/",
+        "apps/converter/src/vega_converter/renders/layout/",
+        "tests/visual/layout/"
+      ],
+      "work": "Text flow, styles, headers/footers/page numbers, TOC, footnotes, widows/orphans и overflow. Связать language layout checks, не подгонять content молча.",
+      "verification": "Рост перевода создаёт overflow blocker; TOC и сноски указывают верные страницы. Тестовая разворотная книга визуально сверена с конечным PDF.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 131,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Создать versioned цифровые и печатные профили",
+      "depends_on": [
+        130
+      ],
+      "files": [
+        "packages/application/src/releases/profiles/",
+        "apps/web/src/features/releases/profiles/",
+        "docs/compatibility/production-profiles.md"
+      ],
+      "work": "Editor/validation для size/bleed/trim/safe, PDF/X version/ICC/OutputIntent/PPI/fonts/line/ink/marks и media constraints. Для реального печатного выпуска нужен профиль типографии.",
+      "verification": "Профиль с отсутствующим обязательным параметром не считается печатно готовым. Изменение профиля создаёт версию и не меняет исторический release manifest.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 132,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Выбрать и проверить печатный PDF/X pipeline",
+      "depends_on": [
+        131
+      ],
+      "files": [
+        "prototype/print/",
+        "infra/containers/print/",
+        "docs/adr/ADR-T008-print.md",
+        "tests/visual/print/"
+      ],
+      "work": "На конкретном разрешённом профиле проверить PDF/X builder/converter и независимый validator, CMYK/ICC/transparency/fonts. Оценить лицензии; платный инструмент требует решения стоимости.",
+      "verification": "Есть artifact и протокол фактического валидатора плюс визуальный просмотр. Обычный PDF с ICC не выдан за сертифицированный PDF/X; без профиля этап blocked.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 133,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Реализовать общий preflight и понятные исправления",
+      "depends_on": [
+        132
+      ],
+      "files": [
+        "packages/application/src/releases/preflight/",
+        "apps/web/src/features/releases/preflight/",
+        "apps/converter/src/vega_converter/preflight/"
+      ],
+      "work": "Issue code/severity/location/expected/actual/fix action по content/assets/fonts/rights/profile/locale/timing. Input manifest hash; новая версия аннулирует старую пригодность.",
+      "verification": "AC-042/043: размер/bleed/RGB/font license дают отдельные issues. Blocker не обходится прямым API build/approve; исправление требует повторной проверки.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 134,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Реализовать candidate build и preview конечных байтов",
+      "depends_on": [
+        133
+      ],
+      "files": [
+        "packages/application/src/releases/candidates/",
+        "apps/web/src/features/releases/preview/",
+        "apps/worker/src/handlers/render.handler.ts"
+      ],
+      "work": "Зафиксировать inputs/toolchain, собрать immutable artifacts, создать preview из их bytes. API отдаёт связывающий artifact hash; временные partial files недоступны.",
+      "verification": "AC-045: скачанный файл имеет hash preview source. Конкурентная правка не меняет candidate; отозванное право до build/approve блокирует дальнейшее действие.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 135,
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Реализовать утверждение, выдачу и отзыв выпуска",
+      "depends_on": [
+        134
+      ],
+      "files": [
+        "packages/application/src/releases/",
+        "apps/web/src/features/releases/",
+        "database/migrations/"
+      ],
+      "work": "Release UUID/manifest/artifacts, current approver/MFA policy, final rights recheck, explicit revoke event; одинаковые bytes допустимы в разных рынках/профилях.",
+      "verification": "AC-044 и R-21: два деловых выпуска с одним artifact hash разрешены. Старый файл неизменен, отзыв не удаляет историю, повтор create operation не удваивает release.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": 136,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать поисковую проекцию с ACL",
+      "depends_on": [
+        135
+      ],
+      "files": [
+        "packages/application/src/operations/search/",
+        "packages/persistence/src/search/",
+        "database/migrations/",
+        "tests/security/search/"
+      ],
+      "work": "FTS/trigram/normalized projections из outbox, scopes/source refs и rebuild. Фильтровать snippets/counts/suggestions по grants, повторно проверять source до выдачи.",
+      "verification": "Чужие project text/count/snippet не раскрываются; отзыв действует при stale index. Полный rebuild из БД создаёт тот же доступный набор результатов.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": "136.1",
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать семантический поиск по точным источникам",
+      "depends_on": [
+        136
+      ],
+      "files": [
+        "packages/application/src/operations/search/",
+        "packages/persistence/src/search/",
+        "database/migrations/",
+        "tests/security/search/"
+      ],
+      "work": "Добавить versioned embeddings/index/provider port и ACL-фильтрацию до ранжирования/snippet/counts. Выбрать разрешённую локальную модель либо согласованный provider; показывать source/version/freshness, не ответ без источника. Это сохранённое требование исходного 13.3, не новый объём.",
+      "verification": "Семантически близкий фрагмент найден на размеченном разрешённом корпусе, отозванный/чужой не раскрывается; индекс перестраивается. Детерминированный fake не засчитывается за качество реальной модели.",
+      "references": "Исходный раздел 13.3; SRC-реестр этапов 3–6; ORG-001; RGT-004; R-01/R-23/R-24"
+    },
+    {
+      "id": "136.2",
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать поиск похожих внутренних ресурсов",
+      "depends_on": [
+        "136.1"
+      ],
+      "files": [
+        "packages/application/src/operations/search/",
+        "packages/persistence/src/search/",
+        "database/migrations/",
+        "tests/security/search/"
+      ],
+      "work": "Добавить признаки/индекс похожести разрешённых изображений и provenance, сравнение кандидатов, scopes и review человеком. Это внутренний поиск ресурсов исходного 13.3, отдельно от открытого внешнего мониторинга R-24.",
+      "verification": "Разрешённые похожие варианты найдены по эталону; соседняя организация/закрытый проект не раскрываются даже в counts. Finding не является юридическим заключением.",
+      "references": "Исходный раздел 13.3; SRC-реестр этапов 3–6; ORG-001; RGT-004; R-01/R-23/R-24"
+    },
+    {
+      "id": 137,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Сделать глобальный поиск и рабочие отчёты",
+      "depends_on": [
+        "136.2"
+      ],
+      "files": [
+        "apps/web/src/features/search/",
+        "apps/web/src/features/projects/dashboard/",
+        "packages/application/src/operations/reports/"
+      ],
+      "work": "Фильтры type/language/state/author/time, dashboard issues/tasks/cost/releases, отчёты continuity/rights/impact/import/audit. Safe CSV/export с текущими ACL.",
+      "verification": "Из отчёта можно перейти к точной версии и создать задачу. Фильтр/пагинация не пропускают скрытые объекты, CSV не включает больше полей, чем разрешено UI/API.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 138,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Формализовать переносимый пакет и безопасную распаковку",
+      "depends_on": [
+        137
+      ],
+      "files": [
+        "docs/contracts/schemas/portability/",
+        "packages/application/src/portability/",
+        "apps/converter/src/vega_converter/imports/package.py"
+      ],
+      "work": "Manifest с обязательными sections/counts/files/hash/schema, exclusions, пределы размеров; reject traversal/drive/UNC/symlink/collision/zip bomb. Dry-run без изменения primary data.",
+      "verification": "Пустой manifest/повреждённый hash/недопустимый путь/версия отклонены. Валидный пакет разбирается в quarantine и выдаёт полный отчёт без AI.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 139,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать зашифрованный экспорт проекта",
+      "depends_on": [
+        138
+      ],
+      "files": [
+        "packages/application/src/portability/export/",
+        "apps/worker/src/handlers/export.handler.ts",
+        "tools/operator/package-keys/"
+      ],
+      "work": "Собрать canon/works/revisions/dependencies/profiles/rights/permitted assets, signed manifest и age encryption. Исключить credentials/provider secrets/нелицензируемые bytes с причиной.",
+      "verification": "Собственный пакет расшифрован отдельным ключом; wrong key/modified manifest fail. Secret canary не встречается в архиве, обязательный разрешённый контент присутствует.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 140,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать импорт с переназначением ID и offline-проверкой",
+      "depends_on": [
+        139
+      ],
+      "files": [
+        "packages/application/src/portability/import/",
+        "tests/portability/",
+        "apps/web/src/features/projects/portability/"
+      ],
+      "work": "Dry-run/remap stable legacy IDs→new IDs/new project, staging refs→atomic metadata commit, no grant activation from archive. Повтор operation ID возвращает тот же проект.",
+      "verification": "AC-050: чистая среда без AI-ключей получает совпадающие hashes/counts/links; ID remap не ломает graph. Rollback не оставляет доступный partial project.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 141,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Создать контракт канала и симулятор публикации",
+      "depends_on": [
+        140
+      ],
+      "files": [
+        "docs/contracts/adapters/channel/",
+        "packages/application/src/distribution/",
+        "apps/worker/src/adapters/channel-simulator.ts"
+      ],
+      "work": "Capabilities/validate/publish/status/recall/statistics интерфейс, пакеты metadata/release/rights; simulator моделирует duplicate/timeout/unsupported и external IDs.",
+      "verification": "Контрактные тесты проверяют доступные/недоступные функции и ошибки. Simulator отмечен тестовым, его публикация не считается реальным внешним выпуском.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 142,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать идемпотентную отправку и сверку",
+      "depends_on": [
+        141
+      ],
+      "files": [
+        "packages/application/src/distribution/",
+        "apps/worker/src/handlers/distribution.handler.ts",
+        "database/migrations/"
+      ],
+      "work": "Stable operation ID, attempts/external ID/unknown reconciliation, status sync, recall отдельно от Release revoke; metadata version и rights recheck.",
+      "verification": "Timeout после simulator commit не создаёт вторую публикацию. Recall и status сохраняют историю, неизвестный исход виден и не повторяется вслепую.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 143,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Сделать центр дистрибуции и статистики",
+      "depends_on": [
+        142
+      ],
+      "files": [
+        "apps/web/src/features/distribution/",
+        "packages/application/src/distribution/statistics/",
+        "tests/e2e/distribution.spec.ts"
+      ],
+      "work": "Выбор channel/capabilities, metadata/age/ads/locale, publish preview, progress/external status/recall. Statistics units/currency/as-of и отсутствие данных отдельно от нуля.",
+      "verification": "UI не обещает unsupported monetization/feed. Повтор publish не дублирует выпуск; чужие external IDs недоступны, валюты не складываются произвольно.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 144,
+      "group": "Поиск, переносимость и внешние каналы",
+      "title": "Реализовать защищённые исходящие вебхуки",
+      "depends_on": [
+        143
+      ],
+      "files": [
+        "packages/application/src/distribution/webhooks/",
+        "apps/worker/src/handlers/webhook.handler.ts",
+        "tests/security/webhooks/"
+      ],
+      "work": "Subscriptions by scope/type, HMAC/timestamp/event ID, rotation, retry/DLQ и minimal payload. SSRF protection, deny private/link-local endpoints и DNS rebinding; тестовый receiver локально только explicit test mode.",
+      "verification": "Неверная подпись/replay/опасный адрес отклонены. Повтор сохраняет event ID; webhook не раскрывает лишний контент и не использует project credentials как общий ключ.",
+      "references": "DST-001–005, SEC-006, VER-004; исходные AC-050; R-19/R-24/R-32"
+    },
+    {
+      "id": 145,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Зафиксировать политики хранения и рассчитать инфраструктуру",
+      "depends_on": [
+        144
+      ],
+      "files": [
+        "docs/runbooks/retention.md",
+        "docs/compatibility/capacity.md",
+        "infra/environments/",
+        "docs/13_Решения_риски_и_открытые_вопросы.md"
+      ],
+      "work": "Подготовить конкретные retention/delete/legal hold/RPO варианты и облачный расчёт API/DB/objects/backup/AI/egress. Получить решения региона/лимита/политики до платных provisioning и destructive data rules.",
+      "verification": "Есть принятые значения либо явный blocked список, а не скрытые defaults. Исходные 500/100rps/50text/10heavy сохранены как цели и отдельно показана стоимость испытаний.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 146,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Реализовать безопасное удаление и tombstones",
+      "depends_on": [
+        145
+      ],
+      "files": [
+        "packages/application/src/operations/deletion/",
+        "apps/worker/src/handlers/deletion.handler.ts",
+        "tests/security/deletion/"
+      ],
+      "work": "Cancellation window/legal hold, stop jobs, purge primary/object/search/cache/temp, retain minimal audit and backup expiry policy. Restore replays deletion tombstones.",
+      "verification": "AC-049 на тестовой среде: проект исчезает из всех доступных слоёв; cancel/hold предотвращают purge. Восстановление backup не возвращает ранее удалённое пользователям.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 147,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подготовить production IaC и закрытые образы",
+      "depends_on": [
+        146
+      ],
+      "files": [
+        "infra/cloud/",
+        "infra/containers/",
+        "infra/environments/",
+        "docs/runbooks/deployment.md"
+      ],
+      "work": "После выбора облака подготовить private network/DB/objects/secrets/KMS/ingress/TLS/egress и worker pools, image digests/SBOM. Сначала reviewable IaC plan/cost; provisioning только в согласованном бюджете.",
+      "verification": "Plan перечисляет реальные ресурсы/регион/стоимость без секретов. Images проходят local build/security scan; приватность не доказывается наличием robots.txt.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 148,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Развернуть staging и проверить закрытый доступ",
+      "depends_on": [
+        147
+      ],
+      "files": [
+        "infra/cloud/",
+        "docs/runbooks/staging.md",
+        "tests/security/staging/"
+      ],
+      "work": "Применить согласованный IaC, загрузить только synthetic dataset, проверить auth/network/encryption/egress, mail routing и отдельные секреты. Настроить deploy/rollback с совместимыми миграциями.",
+      "verification": "БД/objects не публичны, content без сессии недоступен, запрещённый worker egress закрыт. Фактические endpoints/versions и расходы записаны, production не создан автоматически.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 149,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Настроить резервирование и восстановление ключей",
+      "depends_on": [
+        148
+      ],
+      "files": [
+        "infra/backup/",
+        "docs/runbooks/backup.md",
+        "docs/runbooks/keys.md",
+        "tests/recovery/backup/"
+      ],
+      "work": "PITR/WAL и immutable object backups в отдельной области, consistent manifests, encryption/key escrow/restore permissions. Alert при неуспехе и контроль backup age.",
+      "verification": "Создана и проверена фактическая копия DB+objects; app credentials не удаляют её. Тест восстановления ключа выполняется без публикации секретов.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 150,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Провести отдельный тест полного восстановления",
+      "depends_on": [
+        149
+      ],
+      "files": [
+        "tests/recovery/restore/",
+        "docs/runbooks/restore.md",
+        "docs/acceptance/protocols/restore.md"
+      ],
+      "work": "Восстановить из копии в чистую изолированную среду, применить tombstones, проверить ACL/hashes/refs/jobs и перестроить search. Измерить RPO/RTO и устранить найденный дефект.",
+      "verification": "AC-047 проходит фактически; report содержит начало/конец/точку данных и выборку. Установленная backup configuration не подменяет restore test.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 151,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подключить разрешённый реальный текстовый AI",
+      "depends_on": [
+        150
+      ],
+      "files": [
+        "apps/worker/src/adapters/",
+        "docs/compatibility/providers.md",
+        "tests/integration/providers/"
+      ],
+      "work": "После решения data/region/budget реализовать один text provider, external request identity/reconcile, pricing/limits, egress и secrets. Минимальный согласованный вызов собственных данных, сравнить usage.",
+      "verification": "Сетевая операция и фактическая стоимость подтверждены; policy deny до отправки проверен. Fake не выдаётся за реальный AI, смена маршрута не меняет business schema.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 152,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подключить разрешённый реальный image provider",
+      "depends_on": [
+        151
+      ],
+      "files": [
+        "apps/worker/src/adapters/",
+        "docs/compatibility/providers.md",
+        "docs/acceptance/protocols/providers.md"
+      ],
+      "work": "После решения data/region/budget реализовать один image adapter: approved refs/masks, async polling, request identity, cost и cancel/unknown outcome. Минимальный собственный тестовый ресурс.",
+      "verification": "Есть реальный image artifact и usage; unknown paid call не повторён вслепую; policy deny проверен до отправки.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 153,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подключить разрешённый реальный MT provider",
+      "depends_on": [
+        152
+      ],
+      "files": [
+        "apps/worker/src/adapters/",
+        "docs/compatibility/providers.md",
+        "docs/acceptance/protocols/providers.md"
+      ],
+      "work": "Подключить один выбранный MT adapter со scope/context/glossary/locale limits и price snapshot; тест нескольких письменностей на собственном тексте.",
+      "verification": "Реальный перевод сохранён machine/review, source version/стоимость известны; запрет передачи данных блокирует вызов.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 154,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подключить разрешённый реальный video provider",
+      "depends_on": [
+        153
+      ],
+      "files": [
+        "apps/worker/src/adapters/",
+        "docs/compatibility/providers.md",
+        "docs/acceptance/protocols/providers.md"
+      ],
+      "work": "После принятия media definition реализовать один video adapter с async jobs/polling/cancel/reconcile, лимитом seconds/attempts и разрешёнными refs.",
+      "verification": "Есть короткий реальный clip и cost evidence; поздний ответ отменённой задачи не применяется. Без provider/media/budget решения этап blocked.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 155,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Подготовить контрольный пример видео и анимации",
+      "depends_on": [
+        154
+      ],
+      "files": [
+        "docs/acceptance/scenarios/media.md",
+        "tests/fixtures/studios/media/",
+        "docs/acceptance/protocols/media.md"
+      ],
+      "work": "Сформулировать конкретный sample: shots/duration/resolution/audio/style/continuity criteria и верхнюю стоимость. Получить продуктовую фиксацию до генерации, используя уже принятые ответы без повторного согласования.",
+      "verification": "Контрольный brief имеет измеримые поля и основание решения; нет обещания готового фильма по одному профилю.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 156,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Собрать и проверить контрольное видео",
+      "depends_on": [
+        155
+      ],
+      "files": [
+        "docs/acceptance/scenarios/media.md",
+        "tests/fixtures/studios/media/",
+        "docs/acceptance/protocols/media.md"
+      ],
+      "work": "По принятому brief выполнить ограниченную генерацию/монтаж, проверить каждый шот/стыки/звук и сохранить artifact/hash/cost. Подготовить понятный checklist для принимающего.",
+      "verification": "Конечное видео реально проигрывается, проверки и ограничения записаны; пользовательская оценка ещё не подписана разработчиком.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 157,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Формализовать реальный контракт платформы Эдуарда",
+      "depends_on": [
+        156
+      ],
+      "files": [
+        "apps/worker/src/adapters/eduard/",
+        "docs/contracts/adapters/eduard/",
+        "docs/compatibility/eduard.md"
+      ],
+      "work": "Получить API/test account/capabilities, сопоставить auth/metadata/limits/idempotency/status/recall/statistics и test fixtures. Реальные секреты только в vault.",
+      "verification": "Contract examples подтверждены внешней документацией/средой; gaps перечислены. Если API нет, этап blocked, simulator не подменяет контракт.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 158,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Реализовать реальную публикацию и статус Эдуарда",
+      "depends_on": [
+        157
+      ],
+      "files": [
+        "apps/worker/src/adapters/eduard/",
+        "docs/contracts/adapters/eduard/",
+        "docs/compatibility/eduard.md"
+      ],
+      "work": "Один publish/status slice с правами, stable operation ID, request tracking и unknown reconciliation. Отправить один разрешённый тестовый материал.",
+      "verification": "Есть внешний ID и реальный статус; повтор после timeout не создаёт дубль. Результат simulator не засчитывается.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 159,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Реализовать отзыв и доступную статистику Эдуарда",
+      "depends_on": [
+        158
+      ],
+      "files": [
+        "apps/worker/src/adapters/eduard/",
+        "docs/contracts/adapters/eduard/",
+        "docs/compatibility/eduard.md"
+      ],
+      "work": "Подключить recall/status и фактически поддерживаемую statistics capability, units/currency/as-of. Unsupported feeds/ads/monetization сохранить явно.",
+      "verification": "Реальный отзыв подтверждён; статистика не подменяет отсутствие данных нулём. Дополнительные недокументированные возможности не заявлены.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 160,
+      "group": "Хранение, облако и реальные адаптеры",
+      "title": "Принять внешние функции и границу мониторинга",
+      "depends_on": [
+        159
+      ],
+      "files": [
+        "docs/acceptance/protocols/integrations.md",
+        "docs/13_Решения_риски_и_открытые_вопросы.md",
+        "docs/traceability/requirements.csv"
+      ],
+      "work": "Проверить feeds/ads/statistics/monetization ровно по capabilities реальной платформы. По R-24 получить решение о внешнем мониторинге; при включении составить отдельные N.x с API/стоимостью/доказательствами до заявления полноты.",
+      "verification": "У каждой внешней функции статус supported/unsupported/blocked с основанием и принятым объёмом. Изменение объёма подтверждено пользователем; автоматических юридических уведомлений нет.",
+      "references": "OPS-001–005, SEC-001–006, DST-005; R-24/R-27/R-28/R-32"
+    },
+    {
+      "id": 161,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Проверить контрактную и физическую полноту",
+      "depends_on": [
+        160
+      ],
+      "files": [
+        "tools/contracts/",
+        "docs/contracts/operation-catalog.csv",
+        "docs/database/entity-map.csv",
+        "docs/traceability/"
+      ],
+      "work": "Сопоставить каждую UI-команду/требование с operation/schema/storage/negative test; проверить OpenAPI parity, JSON metaschema и event payloads. Исправить расхождения через новые bounded подэтапы, не прятать их в финальном отчёте.",
+      "verification": "Нет отсутствующих обязательных операций/сущностей и фиктивных тестовых ссылок. Все R имеют доказанный итог либо открытый blocker; прежние 12/57 числа не используются как полнота.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 162,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Проверить безопасность аккаунтов, файлов и внешних границ",
+      "depends_on": [
+        161
+      ],
+      "files": [
+        "tests/security/",
+        "docs/acceptance/protocols/security.md",
+        "docs/runbooks/incidents.md"
+      ],
+      "work": "Прогнать ASVS-oriented controls identity/ACL/RLS/download/quarantine/egress/AI/webhooks/service keys с synthetic data, secrets scan/dependency review. Оформить runbook revoke/isolate/recover.",
+      "verification": "IDOR/CSRF/revoked access/prompt injection/SSRF fixtures проходят, критических находок нет. Для крупного исправления новый подэтап; заявленной внешней сертификации нет.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 163,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Проверить доступность и сложные UI-процессы",
+      "depends_on": [
+        162
+      ],
+      "files": [
+        "tests/e2e/accessibility.spec.ts",
+        "tests/visual/",
+        "docs/acceptance/protocols/accessibility.md"
+      ],
+      "work": "Keyboard/focus/screen-reader/200%/reduced motion и text alternatives для graph/canvas/timeline. Empty/error/offline/partial/stale/denied по ключевым экранам, не только happy path.",
+      "verification": "WCAG 2.2 AA checklist имеет фактические результаты и screenshots. Автоматический axe без ручной проверки сложных controls не считается полной приёмкой.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 164,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Подготовить и откалибровать нагрузочный профиль",
+      "depends_on": [
+        163
+      ],
+      "files": [
+        "tests/performance/",
+        "docs/acceptance/datasets/load.md",
+        "infra/monitoring/"
+      ],
+      "work": "Generator целевого project/env размера, 500 users/100rps/20 editors/50 text/10 heavy с simulator большинства внешних calls. Установить workload mix, p95 boundaries/error ratio, расходы и stop conditions.",
+      "verification": "Small dry-run подтверждает корректность измерения и права. Большой test не запускается с реальными платными вызовами без лимита; fake provider отделён в метриках.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 165,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Провести основной нагрузочный прогон",
+      "depends_on": [
+        164
+      ],
+      "files": [
+        "tests/performance/",
+        "docs/acceptance/protocols/load.md"
+      ],
+      "work": "Запустить warmup+steady согласованной длительности на подходящем стенде, собрать latency/error/queue/DB plans/cost. Сравнить все SLO, указать bottleneck и конкретное исправление при провале.",
+      "verification": "AC-048 подтверждён измерениями или FAIL с данными; successful enqueue не выдан за completed AI. Целевые размеры/состав нагрузки зафиксированы.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 166,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Запустить 24-часовой тест и сценарии сбоев",
+      "depends_on": [
+        165
+      ],
+      "files": [
+        "tests/recovery/soak/",
+        "docs/acceptance/protocols/soak.md",
+        "infra/monitoring/"
+      ],
+      "work": "Настроить bounded-cost soak и scheduled worker/API restart, timeout/duplicates/lease takeover, наблюдение и stop conditions. Запустить в фоне с durable run ID и сохранить команду получения результата.",
+      "verification": "Процесс запущен, heartbeat/метрики и остановка проверены; этот этап подтверждает запуск, а не успешные 24 часа. Не ждать весь прогон в одном диалоге.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 167,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Разобрать результат 24-часового теста",
+      "depends_on": [
+        166
+      ],
+      "files": [
+        "tests/recovery/soak/",
+        "docs/acceptance/protocols/soak.md",
+        "infra/monitoring/"
+      ],
+      "work": "По run ID проверить фактическую длительность, ошибки/память/ACKed edits/двойные эффекты/стоимость и сбои. При незавершённом прогоне сохранить in_progress и продолжить позже, не выдумывать результаты.",
+      "verification": "После реальных 24 h есть PASS/FAIL с метриками; ранний остановленный прогон не засчитан. Исправления отдельных defects получают новые подэтапы.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 168,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Пройти исходные AC-001–020",
+      "depends_on": [
+        167
+      ],
+      "files": [
+        "docs/acceptance/scenarios/core.md",
+        "docs/acceptance/protocols/core.md",
+        "tests/e2e/acceptance-core/"
+      ],
+      "work": "Выполнить изоляцию/права/канон/импорт/редактор/версии/merge на закреплённом корпусе. Каждый AC отдельная строка expected/actual/evidence; использовать уже существующие meaningful tests.",
+      "verification": "Все 20 критериев PASS с реальными ссылками; непройденное не заменяется общим demo. Blocker исправляется отдельным этапом перед повторной проверкой.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 169,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Пройти исходные AC-021–045",
+      "depends_on": [
+        168
+      ],
+      "files": [
+        "docs/acceptance/scenarios/studios.md",
+        "docs/acceptance/protocols/studios.md",
+        "tests/e2e/acceptance-studios/"
+      ],
+      "work": "Адаптации/AI/панели/раскраска/EPUB/языки/print/release на подготовленных fixtures. Если набор требует долгой ручной проверки, разнести запуск по N.x, не сжимать требования.",
+      "verification": "Все 25 критериев имеют отдельный фактический результат; Arabic заменяет неутверждённый Hebrew fixture с записью решения. Teacher/media/game дополняют, не подменяют исходные AC.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 170,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Пройти AC-046–050 и новые продуктовые сценарии",
+      "depends_on": [
+        169
+      ],
+      "files": [
+        "docs/acceptance/protocols/reliability-and-new.md",
+        "tests/recovery/",
+        "tests/portability/"
+      ],
+      "work": "Сопоставить реальные job recovery/restore/load/delete/portable evidence с AC. Проверить новые auth/invite/MFA/director/game/education/media и текущие AC-01–16; не повторять дорогой успешный прогон без причины.",
+      "verification": "Каждый критерий связан с подходящим свежим доказательством; импорт пакета без AI и неизменяемость выпусков подтверждены. Недостающие evidence оставляют FAIL/NOT_RUN.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 171,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Подготовить сквозную приёмку для пользователя",
+      "depends_on": [
+        170
+      ],
+      "files": [
+        "docs/acceptance/scenarios/full-product.md",
+        "docs/acceptance/protocols/user-review.md"
+      ],
+      "work": "Подготовить понятные действия/ожидаемые файлы от замысла и импорта до всех студий/влияния/19 языков/выпуска/переноса, включая исходный раздел 18.11 и контрольное видео. Собрать готовый стенд и чек-лист.",
+      "verification": "Принимающий получает конкретный доступный результат и сценарий; демонстрационный dry-run выполнен. Пользовательское acceptance ещё не объявлено.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 172,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Зафиксировать результат пользовательской приёмки",
+      "depends_on": [
+        171
+      ],
+      "files": [
+        "docs/acceptance/scenarios/full-product.md",
+        "docs/acceptance/protocols/user-review.md"
+      ],
+      "work": "Сопоставить полученные замечания и решения принимающего с конкретными criteria/artifacts. Для дефектов создать bounded подэтапы и выполнить необходимую повторную проверку.",
+      "verification": "Есть реальное решение пользователя, а не собственная подпись разработчика. До ответа этап blocked; нельзя считать отсутствие ответа согласием.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 173,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Подготовить руководства и комплект поставки",
+      "depends_on": [
+        172
+      ],
+      "files": [
+        "docs/runbooks/",
+        "docs/user-guide/",
+        "docs/admin-guide/",
+        "docs/00_Состав_комплекта.md",
+        "README.md"
+      ],
+      "work": "Актуализировать install/deploy/rollback/restore/incidents/user/admin, SBOM/licenses/models/limitations, отчёты аудита и версию комплекта. Новый архив только после check, исходный ZIP сохранить историческим.",
+      "verification": "Инструкции проверены в чистой среде в пределах уже выполненных этапов; архив содержит manifest/hashes и актуальные файлы. Нет фразы «готово» при незакрытом blocker.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 174,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Подготовить независимую проверку безопасности",
+      "depends_on": [
+        173
+      ],
+      "files": [
+        "docs/acceptance/protocols/external-security.md",
+        "docs/traceability/audit.csv",
+        "reviews/implementation/"
+      ],
+      "work": "Подготовить scope/стенд/test accounts/отчёты и согласованного проверяющего в пределах ранее утверждённого бюджета. Передать только разрешённые тестовые данные; не заказывать оплачиваемую услугу без бюджета.",
+      "verification": "Есть reviewable audit package и порядок проверки; внешняя проверка ещё не заявлена пройденной. Для отсутствующего исполнителя/бюджета указан blocker.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 175,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Разобрать независимый отчёт и закрыть находки",
+      "depends_on": [
+        174
+      ],
+      "files": [
+        "docs/acceptance/protocols/external-security.md",
+        "docs/traceability/audit.csv",
+        "reviews/implementation/"
+      ],
+      "work": "После получения реального отчёта оформить каждую finding, исправить через bounded подэтапы и получить нужный re-test. Не подменять внешнюю оценку внутренним scanner.",
+      "verification": "Реальный независимый отчёт приложен, critical/blocking findings закрыты с доказательствами. Если отчёта нет, этап blocked.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    },
+    {
+      "id": 176,
+      "group": "Завершение и приёмка полного продукта",
+      "title": "Подготовить production-пуск и итоговую приёмку",
+      "depends_on": [
+        175
+      ],
+      "files": [
+        "docs/runbooks/go-live.md",
+        "docs/acceptance/protocols/final.md",
+        "docs/implementation/status.json"
+      ],
+      "work": "Сверить полноту/бюджет/регион/backup/rollback/support и все критерии, подготовить конкретный deploy plan. Production deploy и итоговое accepted — только в ранее согласованной области либо после отдельного решения владельца.",
+      "verification": "Нет unresolved blocking requirements, все проверки свежи и связаны с release candidate. Пользователь получает понятный список результатов/ограничений и принимает полный продукт; неподтверждённый пуск не выполняется.",
+      "references": "Все требования; исходные AC-001–050, текущие AC-01–16/AC-AUTH-01; R-01–R-32"
+    }
+  ]
+}

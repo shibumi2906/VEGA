@@ -1,0 +1,30 @@
+{
+  "dataset_id": "vega.synthetic.v1",
+  "companies": [
+    "f1b9a19b-3f5b-5796-83c7-155e0994483a",
+    "15a38a3a-76a4-5c31-bb47-a77602043641"
+  ],
+  "projects": [
+    {
+      "id": "94272fe9-94b5-56e5-ab45-18ad5dfa05f8",
+      "company_id": "f1b9a19b-3f5b-5796-83c7-155e0994483a"
+    },
+    {
+      "id": "9d48c2b9-cf9b-56ce-98c0-703b6d8d2756",
+      "company_id": "f1b9a19b-3f5b-5796-83c7-155e0994483a"
+    },
+    {
+      "id": "7b1cab7e-6e84-5b4f-9955-e153fa54bf29",
+      "company_id": "15a38a3a-76a4-5c31-bb47-a77602043641"
+    }
+  ],
+  "cases": [
+    {
+      "id": "access.cross-company",
+      "polarity": "negative",
+      "expected": "deny",
+      "actor_company_id": "f1b9a19b-3f5b-5796-83c7-155e0994483a",
+      "project_id": "7b1cab7e-6e84-5b4f-9955-e153fa54bf29"
+    }
+  ]
+}

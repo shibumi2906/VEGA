@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vega.local/schemas/event-v1.json",
+  "title": "VEGA Event Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "schema_version",
+    "organization_id",
+    "aggregate_type",
+    "aggregate_id",
+    "aggregate_version",
+    "event_type",
+    "actor_id",
+    "correlation_id",
+    "occurred_at",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "schema_version": {"type": "integer", "minimum": 1},
+    "organization_id": {"type": "string", "format": "uuid"},
+    "aggregate_type": {"type": "string", "minLength": 1},
+    "aggregate_id": {"type": "string", "format": "uuid"},
+    "aggregate_version": {"type": "integer", "minimum": 1},
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "ProjectCreated",
+        "ProjectApproverChanged",
+        "StorySeedSubmitted",
+        "AssumptionDecided",
+        "CanonSnapshotPublished",
+        "WorkRevisionCreated",
+        "WorkRevisionApproved",
+        "DependencyBecameStale",
+        "GenerationBatchRequested",
+        "GenerationCompleted",
+        "LanguageEditionBecameStale",
+        "AssetRightsChanged",
+        "ReleasePublished",
+        "ReleaseRevoked",
+        "DistributionRequested",
+        "DistributionCompleted",
+        "DistributionFailed"
+      ]
+    },
+    "actor_id": {"type": ["string", "null"], "format": "uuid"},
+    "correlation_id": {"type": "string", "format": "uuid"},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "payload": {"type": "object", "additionalProperties": true}
+  }
+}

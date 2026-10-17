@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Only esbuild's native executable setup is required by Vite/tsx.
+# Nest's optional postinstall is not needed to compile or run the API.
+onlyBuiltDependencies:
+  - esbuild

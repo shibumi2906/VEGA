@@ -1,0 +1,11 @@
+source_file,legacy_id,current_ref,status
+11_ADR_архитектурные_решения.txt,ADR-01,docs/04_Архитектура.md,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-02,docs/05_Модель_данных.md,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-03,docs/19_Техническая_спецификация.md §7-8,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-04,ADR-T003 (planned prototype),mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-05,docs/07_AI_конвейер.md,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-06,docs/19_Техническая_спецификация.md §10,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-07,ADR-T004 (planned prototype),mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-08,ADR-T006 (planned prototype),mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-09,docs/19_Техническая_спецификация.md §15,mapped; prototype results not implied
+11_ADR_архитектурные_решения.txt,ADR-10,docs/19_Техническая_спецификация.md §12,mapped; prototype results not implied

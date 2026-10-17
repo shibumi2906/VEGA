@@ -1,0 +1,24 @@
+{
+  "stage": 1,
+  "date": "2026-10-17",
+  "node": "24.18.0",
+  "pnpm": "10.34.7",
+  "python": "3.13.2",
+  "checks": {
+    "install": "PASS",
+    "frozen_offline_clean_install": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "clean_build": "PASS",
+    "build_hash_comparison": "PASS",
+    "lint": "PASS",
+    "format": "PASS",
+    "toolchain": "PASS",
+    "built_http_smoke": "PASS",
+    "windows_sandbox_http_smoke": "BLOCKED: loopback connect EACCES"
+  },
+  "limitations": [
+    "No authentication, database, AI or product workflows implemented",
+    "HTTP smoke passed outside the Windows sandbox; initial captured-pipe probe timed out"
+  ]
+}

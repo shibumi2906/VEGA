@@ -1,0 +1,86 @@
+{
+  "through_stage": 6,
+  "sources": [
+    {
+      "file": "12_Исходная_спецификация.md",
+      "sha256": "efb1ae2f793754be1e670491a0f149dc2ba873a389b1280a56bf6472bf37d631",
+      "source_units": 1882,
+      "reviewed_units": 1882
+    },
+    {
+      "file": "00_Состав_и_правила_комплекта.txt",
+      "sha256": "5417f1d9708c59d6d170aa6795f023a9f86906e6ae52959b30adac409b4c0a15",
+      "source_units": 45,
+      "reviewed_units": 45
+    },
+    {
+      "file": "01_Реестр_требований_и_AC.txt",
+      "sha256": "dfd3a5a908b58b2721690d986af56614929671f0cc8dd670843d946a89f26b85",
+      "source_units": 303,
+      "reviewed_units": 303
+    },
+    {
+      "file": "02_Архитектурное_проектирование.txt",
+      "sha256": "8c95647a86cc98e26eebffd420227e634cb8da97ffee4df38061222ee773f200",
+      "source_units": 393,
+      "reviewed_units": 393
+    },
+    {
+      "file": "03_Пользовательские_процессы.txt",
+      "sha256": "b61f2546db776cd51d69288acfbc8beecf413eb4b5bc748d4ce5b981ddd587d9",
+      "source_units": 107,
+      "reviewed_units": 107
+    },
+    {
+      "file": "04_Модель_данных_и_инварианты.txt",
+      "sha256": "4975a89c3f202ddaa9087e7afb4402677de0afc6a233951dfb2e5d947d56f740",
+      "source_units": 130,
+      "reviewed_units": 130
+    },
+    {
+      "file": "05_API_события_и_задания.txt",
+      "sha256": "3613ee6f4a53d93ad2f4549741d559859b76e0b0507974a085b19837cf6321e4",
+      "source_units": 77,
+      "reviewed_units": 77
+    },
+    {
+      "file": "06_AI_архитектура_и_оценка.txt",
+      "sha256": "6f75ae66fbe225eeed01daf2bf690037b98972dd81995866ae8b5dbb1a043d74",
+      "source_units": 72,
+      "reviewed_units": 72
+    },
+    {
+      "file": "07_Экраны_локализация_и_форматы.txt",
+      "sha256": "4bb672eb55222063d20a37ed0178a8c8bdbaa14204f1bb6682547d41e938d11f",
+      "source_units": 86,
+      "reviewed_units": 86
+    },
+    {
+      "file": "08_Безопасность_права_и_угрозы.txt",
+      "sha256": "b6bd3e3a32aeddca5a0c68fdcd3140171e3938099896370b4a1e5c6bfc7c8850",
+      "source_units": 80,
+      "reviewed_units": 80
+    },
+    {
+      "file": "09_Стратегия_проверки_и_приемки.txt",
+      "sha256": "e525338470e320063f115969c90aefd449d6abf808edbc0cd0ada08602707dbe",
+      "source_units": 91,
+      "reviewed_units": 91
+    },
+    {
+      "file": "10_План_решения_риски_оценка.txt",
+      "sha256": "5dbcf3584ba803aba4fa9681c1a871e86c9cedc0e5cad20fef19060602b54731",
+      "source_units": 134,
+      "reviewed_units": 134
+    },
+    {
+      "file": "11_ADR_архитектурные_решения.txt",
+      "sha256": "b302b9d8dcbf2e5f6a8a11316535d2a43210623c074a1ac888230e387336f5f8",
+      "source_units": 75,
+      "reviewed_units": 75
+    }
+  ],
+  "missing_sources": [
+    "Отдельный первичный файл правок руководителя: среди имеющихся файлов не найден"
+  ]
+}

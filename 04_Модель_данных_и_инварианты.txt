@@ -1,0 +1,57 @@
+VEGA. ЛОГИЧЕСКАЯ МОДЕЛЬ ДАННЫХ И ПРАВИЛА ЦЕЛОСТНОСТИ
+Версия 0.1, 23 сентября 2026 года
+Статус: схема предметной области до физической ER-модели и миграций.
+
+1. Общие правила
+
+UUID идентифицирует бизнес-объект независимо от названия, номера страницы и положения. organization_id обязателен для каждой бизнес-записи, включая версии и ссылки; scope рабочей области/проекта хранится отдельно. Время операции — UTC; сюжетное время может быть неизвестным, относительным или ветвящимся. Изменяемая «голова» объекта отделена от снимка содержимого. Ревизия имеет parent_version и криптографический хеш канонической сериализации; способ сериализации и исключения незначимых метаданных фиксируются до реализации. Ссылки на утвержденные версии не каскадно переписываются при изменении HEAD.
+
+2. Организация и права
+
+Organization(id, settings_version, retention_policy_id). Workspace(id, organization_id). User(id, identity_provider_id). Membership(id, organization_id, user_id, status, expires_at). Role(id, organization_id, name, version). Permission(role_id, action, object_type, scope_selector). Grant(id, principal_id, object_ref, permission_set, expires_at). ServiceAccount(id, organization_id, key_hash, scopes, expires_at). AccessPolicy(id, organization_id, project_id?, allowed_providers, classifications, region_rules). Ограничения: запрет по умолчанию; истечение гранта действует на активную сессию и временную ссылку; сервисный ключ не позволяет входить в UI; авторизация проверяет принадлежность объекта организации и собственный scope.
+
+3. Проекты и канон
+
+Project(id, workspace_id, title, policy_ref, status). CanonBranch(id, project_id, parent_snapshot_id?, name). StoryEntity(id, project_id, type, stable_key). EntityVersion(id, entity_id, parent_version_id?, typed_payload, status, created_by, hash). Fact(id, branch_id, subject_id, predicate, value_type, value/entity_ref, story_interval, visibility, confidence, status). FactVersion(id, fact_id, source_evidence, previous_id, hash). Relationship(id, branch_id, endpoints, relation_type, story_interval). TimelineEvent(id, branch_id, time_spec, duration, narrative_order?). KnowledgeState(id, character_id, fact_id, known_from, known_until?, certainty, branch_id). CanonSnapshot(id, branch_id, manifest_hash, approved_by, approved_at). CanonSnapshotItem(snapshot_id, object_type, object_version_id). Conflict(id, branch_id, left_fact_version_id, right_fact_version_id, reason, resolution_status). EvidenceLink(id, source_ref, target_ref, quote_range?, rights_classification).
+
+Инварианты: один снимок перечисляет только версии допустимой ветки; публикуется атомарно; два конфликтующих факта не стирают друг друга; утверждение факта требует проверяемого источника либо явной записи «авторское решение». Расширяемые типы сущностей проходят версионированную схему payload, критические поля индексируются отдельно. Хронология не приводится принудительно к Gregorian date: время мира, относительные интервалы, параллельность, сон и альтернативность различаются типом и scope.
+
+4. Произведения и версии
+
+Work(id, project_id, kind, title, primary_language). WorkBranch(id, work_id, base_revision_id?, name, head_revision_id?). WorkRevision(id, work_branch_id, parent_revision_ids[], canon_snapshot_id, status, content_hash, created_by, created_at). StructuralNode(id, work_id, node_type, stable_key). NodeVersion(id, structural_node_id, work_revision_id, parent_node_id?, display_order, display_number?, typed_payload, previous_version_id?, hash). TextBlock(id, node_id, semantic_type); TextBlockVersion(id, text_block_id, node_version_id, structured_content, plain_text, language, direction, hash). Approval(id, target_version_ref, approver_id, decision, checks_manifest_hash, reason?, decided_at). Release ссылается на WorkRevision, а не на WorkBranch HEAD.
+
+Стабильный node_id остается при переносе сцены и изменении ее номера. Номера 12A/12B — данные версии представления. Корни деревьев, порядок и родительские ссылки проверяются на отсутствие циклов и недостижимых узлов. Diff различает перенос, содержимое и тип блока. Слияние двух веток создает новую WorkRevision с обоими родителями; общий измененный блок требует решения. При изменении после утверждения создается новая версия, а не обновление утвержденной строки.
+
+5. Адаптация и граф влияния
+
+Adaptation(id, project_id, target_work_id, mandate_version_id, state, budget_id). AdaptationSource(adaptation_id, source_work_revision_id, canon_snapshot_id). AdaptationMandateVersion(id, mode, audience, language, allowed_changes, forbidden_elements, validation_rules, hash). MappingEntry(id, source_refs[], target_ref, mapping_kind, approval_state, rationale). Dependency(id, organization_id, source_version_ref, source_range?, consumer_version_ref, consumer_range?, relation_type, refresh_policy, freshness). ImpactReport(id, change_set_ref, traversed_graph_version, affected_refs, generated_at, cost_estimate?). PromotionProposal(id, source_change_ref, canon_branch_id, decision, decided_by?).
+
+Все ссылки направлены на версию, не только на объект. Граф может содержать циклы между производными материалами: обход использует множество посещенных пар (объект, версия), не пытается автоматически распространять правку. Локальное исключение имеет основание и использованную версию источника. При изменении источника статус старого потребителя «требует анализа» не меняет его содержимое.
+
+6. Ресурсы, лицензии, языки и макеты
+
+Asset(id, project_id, kind). AssetVersion(id, asset_id, source_blob_id, parent_version_id?, metadata, origin_ref, approval_state, hash). Blob(id, organization_id, sha256, storage_key, byte_size, mime_verified, quarantine_state). Rendition(id, asset_version_id, blob_id, transformation_profile_version_id, params_hash). License(id, holder, source, evidence_blob_id?, territories, channels, modifications, ai_use, embedding, valid_from, valid_to?, verification_status). UsageLink(id, asset_version_id, consumer_version_ref, intended_use, market). StyleProfileVersion(id, visual_constraints, approved_references[]). TranslationSegment(id, source_block_version_id, target_language, target_version_id, glossary_version_id, status). LayoutDocumentVersion(id, work_revision_id, language, profile_version_id, page_tree_hash). PageVersion, FrameVersion и LayoutElementVersion задают объект, положение, слой и используемую версию ресурса.
+
+Исходник и производная версия разделены; контроль доступа к Blob следует правам AssetVersion и конкретного потребителя. Deduplication по хешу не дает межорганизационного доступа. Изменение исходного блока маркирует TranslationSegment устаревшим и не перезаписывает текст. Запрещенная лицензия, неподтвержденный шрифт и отсутствующий Blob блокируют новый выпуск.
+
+7. AI, задания и стоимость
+
+ModelRegistryVersion(id, provider, exact_model, capabilities, regions, data_policy, price_version, status, eval_report_ref). CapabilityRouteVersion(id, capability, predicates, ordered_models). PromptTemplateVersion(id, capability, template_hash, schema_version). GenerationJob(id, organization_id, project_id, capability, idempotency_scope, idempotency_key, input_manifest_hash, route_version_id, budget_reservation_id, state). GenerationStep(id, job_id, step_key, checkpoint, attempts, state). ContextManifest(id, job_id, input_version_refs[], classifications, summary_version_refs[], hash). GenerationOutput(id, job_id, proposal_version_ref?, raw_response_ref?, validation_report_ref). UsageRecord(id, job_id, attempt_id, provider_usage_id?, units, price_version, amount, accounting_state). Budget(id, scope, hard_limit, consumed, reserved, period).
+
+Уникальность: (organization_id, actor/principal, endpoint, idempotency_key) в пределах срока хранения ключа; тот же ключ с иным нормализованным телом — конфликт. Стоимость учитывается по уникальному attempt_id один раз; удаленный вызов, завершившийся после тайм-аута, сверяется по provider_usage_id, если доступен. Результат с устаревшим входом не применяется без повторной проверки.
+
+8. Выпуски и пакет переноса
+
+ProductionProfileVersion(id, type, parameters, ruleset_hash, approved_at). PreflightRun(id, release_candidate_id, input_manifest_hash, rule_results[], status). ExportJob(id, candidate_id, checkpoint, state). Release(id, work_revision_id, canon_snapshot_id, profile_version_id, market, language, manifest_hash, status, approved_by, released_at). ReleaseInput(release_id, ref_type, version_id, hash, license_decision_id?). ReleaseArtifact(id, release_id, blob_id, file_hash, mime, preview_derivation_hash). PackageManifest(schema_version, source_system_version, objects[], hashes[], exclusions[], signature?).
+
+Только успешная предпроверка на том же input_manifest_hash допускает утверждение. Производный предпросмотр создается из конечного файла и хранит ссылку на его хеш. Повторная сборка — новый ReleaseArtifact, новое утверждение, старая запись сохраняется. Пакет переноса не содержит секретов или ресурсов с запретом передачи; список исключений обязателен.
+
+9. Комментарии, события и аудит
+
+Comment(id, target_version_ref, stable_node_id?, range_anchor?, thread_id, status). Suggestion(id, target_version_ref, patch, author, status). ApprovalFlowVersion(id, target_type, approvers, quorum, deadline, invalidation_rule). Task(id, target_ref, assignee, due_at, status). OutboxEvent(id, aggregate_ref, aggregate_version, event_type, schema_version, payload, created_at, published_at?). AuditEvent(id, organization_id, actor, action, target_ref, outcome, timestamp, correlation_id, minimal_metadata). Обновление доменной записи и OutboxEvent — одна транзакция. События аудита защищены от изменения прикладным кодом и отдельными правами; содержимое произведения не дублируется в аудит.
+
+10. Физическая реализация и вопросы для прототипа
+
+В PostgreSQL критические внешние ключи используют organization_id вместе с id либо проверяются в транзакционной функции, чтобы исключить межорганизационные ссылки. Для горячих списков и поиска по дереву нужны составные индексы по organization/project/work/version/status/order; конкретный способ хранения дерева (materialized path, closure или рекурсивный запрос) определяется тестом на 100 тыс. узлов. Большие JSON payload валидируются версионированной схемой; поля отбора выделяются в колонки. Операционное представление CRDT/OT не подменяет утвержденные снимки.
+
+Открытые решения: физическое кодирование времени мира; каноническая сериализация и дедупликация; хранение операций совместного редактирования; точная схема прав для секретных фактов; период хранения данных идемпотентности; стратегия очистки файлов, сохраненных в выпусках. Их закрывают ADR после проверки на контрольном наборе и данных максимального масштаба.

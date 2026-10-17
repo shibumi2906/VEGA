@@ -1,0 +1,514 @@
+openapi: 3.1.0
+info:
+  title: VEGA Public API
+  version: 0.1.0-draft
+  description: Частичный исторический прототип, не полный API. Правила доступа, рабочих документов и команд уточнены документами 06 и 19; до реализации требуются синхронизация DTO и контрактные тесты.
+servers:
+  - url: /v1
+security:
+  - bearerAuth: []
+paths:
+  /projects:
+    post:
+      operationId: createProject
+      summary: Создать проект
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Проект создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}:
+    get:
+      operationId: getProject
+      summary: Получить проект
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Проект
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}/approver:
+    put:
+      operationId: replaceProjectApprover
+      summary: Заменить единственного утверждающего
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, reason]
+              properties:
+                user_id: {type: string, format: uuid}
+                reason: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Утверждающий заменён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}/seeds:
+    post:
+      operationId: createStorySeed
+      summary: Создать исходный замысел
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStorySeedRequest'
+      responses:
+        '201':
+          description: Замысел сохранён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorySeed'
+        default:
+          $ref: '#/components/responses/Error'
+  /seeds/{seedId}/generate:
+    post:
+      operationId: generateFromSeed
+      summary: Создать сценарий и выбранные адаптации
+      parameters:
+        - $ref: '#/components/parameters/SeedId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateBatchRequest'
+      responses:
+        '202':
+          description: Пакет принят
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        default:
+          $ref: '#/components/responses/Error'
+  /works/{workId}/tree:
+    get:
+      operationId: getWorkTree
+      summary: Получить структуру редакции
+      parameters:
+        - $ref: '#/components/parameters/WorkId'
+        - name: revision_id
+          in: query
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Структура
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision_id, nodes]
+                properties:
+                  revision_id: {type: string, format: uuid}
+                  nodes:
+                    type: array
+                    items: {$ref: '#/components/schemas/StructuralNode'}
+        default:
+          $ref: '#/components/responses/Error'
+  /revisions/{revisionId}/approve:
+    post:
+      operationId: approveRevision
+      summary: Утвердить точную редакцию
+      parameters:
+        - $ref: '#/components/parameters/RevisionId'
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checks_manifest_hash]
+              properties:
+                checks_manifest_hash: {type: string}
+                comment: {type: string}
+      responses:
+        '201':
+          description: Решение зафиксировано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        default:
+          $ref: '#/components/responses/Error'
+  /revisions/{revisionId}/shooting-script:
+    get:
+      operationId: getShootingScript
+      summary: Получить режиссёрский сценарий
+      parameters:
+        - $ref: '#/components/parameters/RevisionId'
+      responses:
+        '200':
+          description: Серии, сцены и кадры
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShootingScript'
+        default:
+          $ref: '#/components/responses/Error'
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      summary: Получить состояние задания
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Состояние
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        default:
+          $ref: '#/components/responses/Error'
+  /proposals/{proposalId}/accept:
+    post:
+      operationId: acceptProposal
+      summary: Принять AI предложение в новый черновик
+      parameters:
+        - name: proposalId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Новая редакция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkRevision'
+        default:
+          $ref: '#/components/responses/Error'
+  /release-candidates:
+    post:
+      operationId: createReleaseCandidate
+      summary: Создать кандидата выпуска
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReleaseCandidateRequest'
+      responses:
+        '202':
+          description: Предпроверка запущена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        default:
+          $ref: '#/components/responses/Error'
+  /releases:
+    post:
+      operationId: publishRelease
+      summary: Выпустить проверенный файл
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [candidate_id, artifact_hash]
+              properties:
+                candidate_id: {type: string, format: uuid}
+                artifact_hash: {type: string}
+      responses:
+        '201':
+          description: Выпуск создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Release'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    SeedId:
+      name: seedId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    WorkId:
+      name: workId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    RevisionId:
+      name: revisionId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 8, maxLength: 200}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema: {type: string}
+  responses:
+    Error:
+      description: Ошибка
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CreateProjectRequest:
+      type: object
+      required: [title, primary_language, approver_user_id]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 300}
+        primary_language: {$ref: '#/components/schemas/LanguageCode'}
+        approver_user_id: {type: string, format: uuid}
+    Project:
+      type: object
+      required: [id, title, primary_language, approver_user_id, state, version]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        primary_language: {$ref: '#/components/schemas/LanguageCode'}
+        approver_user_id: {type: string, format: uuid}
+        state: {type: string, enum: [active, archived, deleting]}
+        version: {type: integer, minimum: 1}
+    CreateStorySeedRequest:
+      type: object
+      properties:
+        synopsis: {type: string}
+        story: {type: string}
+        environment: {type: string}
+        characters:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string}
+              description: {type: string}
+        asset_version_ids:
+          type: array
+          items: {type: string, format: uuid}
+      anyOf:
+        - required: [synopsis]
+        - required: [story]
+    StorySeed:
+      allOf:
+        - $ref: '#/components/schemas/CreateStorySeedRequest'
+        - type: object
+          required: [id, version, status]
+          properties:
+            id: {type: string, format: uuid}
+            version: {type: integer, minimum: 1}
+            status: {type: string, enum: [draft, ready, generating]}
+    GenerateBatchRequest:
+      type: object
+      required: [formats, languages, cost_cap]
+      properties:
+        formats:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/WorkKind'}
+        languages:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/LanguageCode'}
+        style_profile_ids:
+          type: array
+          items: {type: string, format: uuid}
+        strict_mode: {type: boolean, default: false}
+        cost_cap: {type: number, minimum: 0}
+    JobAccepted:
+      type: object
+      required: [job_id, input_manifest_hash, estimated_cost_upper_bound]
+      properties:
+        job_id: {type: string, format: uuid}
+        input_manifest_hash: {type: string}
+        estimated_cost_upper_bound: {type: number, minimum: 0}
+    Job:
+      type: object
+      required: [id, state, stage, progress]
+      properties:
+        id: {type: string, format: uuid}
+        state:
+          type: string
+          enum: [queued, policy_check, running, waiting_external, validating, waiting_user, completed, failed, cancelled]
+        stage: {type: string}
+        progress: {type: number, minimum: 0, maximum: 100}
+        actual_cost: {type: number, minimum: 0}
+        error: {$ref: '#/components/schemas/Error'}
+    StructuralNode:
+      type: object
+      required: [id, node_type, order, payload]
+      properties:
+        id: {type: string, format: uuid}
+        parent_id: {type: [string, 'null'], format: uuid}
+        node_type: {type: string}
+        order: {type: number}
+        display_number: {type: [string, 'null']}
+        payload: {type: object, additionalProperties: true}
+    WorkRevision:
+      type: object
+      required: [id, work_id, revision_no, state, content_hash]
+      properties:
+        id: {type: string, format: uuid}
+        work_id: {type: string, format: uuid}
+        revision_no: {type: integer, minimum: 1}
+        state: {$ref: '#/components/schemas/WorkState'}
+        content_hash: {type: string}
+    Approval:
+      type: object
+      required: [id, revision_id, approver_user_id, decided_at]
+      properties:
+        id: {type: string, format: uuid}
+        revision_id: {type: string, format: uuid}
+        approver_user_id: {type: string, format: uuid}
+        decided_at: {type: string, format: date-time}
+    ShootingScript:
+      type: object
+      required: [revision_id, episodes]
+      properties:
+        revision_id: {type: string, format: uuid}
+        episodes:
+          type: array
+          items:
+            type: object
+            required: [number, title, scenes]
+            properties:
+              number: {type: string}
+              title: {type: string}
+              target_duration_seconds: {type: number, minimum: 0}
+              scenes:
+                type: array
+                items: {$ref: '#/components/schemas/ShootingScene'}
+    ShootingScene:
+      type: object
+      required: [id, title, beat, characters, shots]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        summary: {type: string}
+        beat: {type: string}
+        story_function: {type: string}
+        time_of_day: {type: string}
+        environment: {type: string}
+        characters:
+          type: array
+          items:
+            type: object
+            required: [entity_id, function]
+            properties:
+              entity_id: {type: string, format: uuid}
+              function: {type: string}
+        shots:
+          type: array
+          items: {$ref: '#/components/schemas/Shot'}
+    Shot:
+      type: object
+      required: [id, number, location, action, start_seconds, end_seconds]
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: string}
+        location: {type: string}
+        shot_size: {type: string}
+        camera: {type: string}
+        action: {type: string}
+        start_seconds: {type: number, minimum: 0}
+        end_seconds: {type: number, minimum: 0}
+        sound_cues: {type: array, items: {type: string}}
+        comment: {type: string}
+    CreateReleaseCandidateRequest:
+      type: object
+      required: [revision_id, canon_snapshot_id, language, market, profile_version_id]
+      properties:
+        revision_id: {type: string, format: uuid}
+        canon_snapshot_id: {type: string, format: uuid}
+        language: {$ref: '#/components/schemas/LanguageCode'}
+        market: {type: string}
+        profile_version_id: {type: string, format: uuid}
+    Release:
+      type: object
+      required: [id, manifest_hash, artifact_hash, status]
+      properties:
+        id: {type: string, format: uuid}
+        manifest_hash: {type: string}
+        artifact_hash: {type: string}
+        status: {type: string, enum: [published, revoked]}
+    WorkKind:
+      type: string
+      enum: [screenplay, shooting_script, feature_film, series, vertical_series, shorts_reels, book, comic, manhwa, coloring, learning, merchandise, storyboard, animatic, animation, video, game_narrative]
+    WorkState:
+      type: string
+      enum: [working, editing, approved, release_preparation, released, archived]
+    LanguageCode:
+      type: string
+      enum: [en, de, fr, es, pt, tr, id, ar, zh, ja, th, vi, ko, hi, it, ru, sw, ha, am]
+    Error:
+      type: object
+      required: [code, message, correlation_id, retryable]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        correlation_id: {type: string, format: uuid}
+        target_ref: {type: object, additionalProperties: true}
+        field_errors: {type: array, items: {type: object, additionalProperties: true}}
+        retryable: {type: boolean}
+        retry_after: {type: integer, minimum: 0}
+        actions: {type: array, items: {type: object, additionalProperties: true}}

@@ -1,0 +1,64 @@
+{
+  "dataset_id": "vega.synthetic.v1",
+  "namespace": "1655080b-bc7e-5015-820f-a9b67ae9ab28",
+  "license": "CC0-1.0",
+  "origin": "Original synthetic text and SVG authored for VEGA; no imported commercial material.",
+  "files": [
+    {
+      "path": "tests/fixtures/languages/strings.json",
+      "sha256": "2906838d9605908598249f6ef3d305307cc1b82e7e98521c5ab5a3e20279ce85",
+      "bytes": 4939,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/access.json",
+      "sha256": "b555bf05b477bc13032e325308eba52d916fcdfdcd4754bbbc1aaa3ede1a96fa",
+      "bytes": 788,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/cases.json",
+      "sha256": "0a8a77fcad8b7e7b5404093832434d3218aae3936f30bbf60ba3f106e3a43299",
+      "bytes": 2649,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/images/bay.svg",
+      "sha256": "ecf995afb2e19225d8a3209c134866011581590fcd511ea5f00ceb87821766e4",
+      "bytes": 147,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/images/keeper.svg",
+      "sha256": "e84a93a2f65f0aa84494bef41fa8edca2c75c392ca670f47d7886cfb8f47c28c",
+      "bytes": 193,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/images/lighthouse.svg",
+      "sha256": "c9baa6cd3933f546e56e277c8e02e172690759783647a641618524ddbec359af",
+      "bytes": 200,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    },
+    {
+      "path": "tests/fixtures/story/universe.json",
+      "sha256": "7d3565d1fef00321f28c71dcf5ac84393eeed3003783b96b6f804e4d4cd55cb9",
+      "bytes": 15048,
+      "origin": "VEGA synthetic generator",
+      "license": "CC0-1.0",
+      "expected": "Exact reproducible bytes; references resolve within this dataset."
+    }
+  ]
+}

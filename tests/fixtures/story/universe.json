@@ -1,0 +1,546 @@
+{
+  "dataset_id": "vega.synthetic.v1",
+  "title": "Маяк на соляном море",
+  "characters": [
+    {
+      "id": "4c2f8655-b62d-51e3-88cd-59adf38f307f",
+      "name": "Лея",
+      "age": 25
+    },
+    {
+      "id": "e0aab645-3ec2-5b8e-b493-2c683357327e",
+      "name": "Мир",
+      "age": 26
+    },
+    {
+      "id": "b6a9f6ec-6513-5d0e-8e6d-b2d3189eb7ee",
+      "name": "Ная",
+      "age": 27
+    },
+    {
+      "id": "65e408c5-99cb-59a0-9e2e-f2a04db23059",
+      "name": "Орен",
+      "age": 28
+    },
+    {
+      "id": "97fb22af-e3c8-5fa6-8f6e-b3c66a001e63",
+      "name": "Эли",
+      "age": 29
+    }
+  ],
+  "locations": [
+    {
+      "id": "852cff63-b8d6-5285-8109-cab7569ce468",
+      "name": "Маяк"
+    },
+    {
+      "id": "56498128-deed-53e3-b2e0-f5c0b4e60bbc",
+      "name": "Соляная бухта"
+    },
+    {
+      "id": "70ecdad7-ac1c-5555-bd7d-af9c865e74ae",
+      "name": "Мастерская"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "b80eb853-048a-50de-ab68-66554d34bec9",
+      "number": "8",
+      "location_id": "852cff63-b8d6-5285-8109-cab7569ce468",
+      "character_ids": [
+        "4c2f8655-b62d-51e3-88cd-59adf38f307f"
+      ],
+      "text": "Сцена 1. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "a6b0c06d-aae2-5575-8308-5a5e1d8acaeb",
+      "number": "9",
+      "location_id": "56498128-deed-53e3-b2e0-f5c0b4e60bbc",
+      "character_ids": [
+        "e0aab645-3ec2-5b8e-b493-2c683357327e"
+      ],
+      "text": "Сцена 2. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "c998d7cb-c15d-5e84-ba17-8b0600b45488",
+      "number": "10",
+      "location_id": "70ecdad7-ac1c-5555-bd7d-af9c865e74ae",
+      "character_ids": [
+        "b6a9f6ec-6513-5d0e-8e6d-b2d3189eb7ee"
+      ],
+      "text": "Сцена 3. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "47671ab2-c3bb-5be8-8449-0d93ce47cdb4",
+      "number": "11",
+      "location_id": "852cff63-b8d6-5285-8109-cab7569ce468",
+      "character_ids": [
+        "65e408c5-99cb-59a0-9e2e-f2a04db23059"
+      ],
+      "text": "Сцена 4. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "39d4317d-62d6-52aa-8466-59f0a42d5b2d",
+      "number": "12",
+      "location_id": "56498128-deed-53e3-b2e0-f5c0b4e60bbc",
+      "character_ids": [
+        "97fb22af-e3c8-5fa6-8f6e-b3c66a001e63"
+      ],
+      "text": "Сцена 5. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "2f59f8f3-0a80-583e-a61f-2d717a11aa9d",
+      "number": "12A",
+      "location_id": "70ecdad7-ac1c-5555-bd7d-af9c865e74ae",
+      "character_ids": [
+        "4c2f8655-b62d-51e3-88cd-59adf38f307f"
+      ],
+      "text": "Сцена 6. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "ed79633f-f11d-57fe-91ae-ccf414b96b6a",
+      "number": "14",
+      "location_id": "852cff63-b8d6-5285-8109-cab7569ce468",
+      "character_ids": [
+        "e0aab645-3ec2-5b8e-b493-2c683357327e"
+      ],
+      "text": "Сцена 7. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": true,
+      "duration_ms": 7500
+    },
+    {
+      "id": "cd7c4671-5183-519d-9938-38c188dd4b28",
+      "number": "15",
+      "location_id": "56498128-deed-53e3-b2e0-f5c0b4e60bbc",
+      "character_ids": [
+        "b6a9f6ec-6513-5d0e-8e6d-b2d3189eb7ee"
+      ],
+      "text": "Сцена 8. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "76e7c7ab-5476-5d06-8bc9-072d3131e258",
+      "number": "16",
+      "location_id": "70ecdad7-ac1c-5555-bd7d-af9c865e74ae",
+      "character_ids": [
+        "65e408c5-99cb-59a0-9e2e-f2a04db23059"
+      ],
+      "text": "Сцена 9. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "f4a514d6-ebb5-58d8-b0d5-fda5d625cbdd",
+      "number": "17",
+      "location_id": "852cff63-b8d6-5285-8109-cab7569ce468",
+      "character_ids": [
+        "97fb22af-e3c8-5fa6-8f6e-b3c66a001e63"
+      ],
+      "text": "Сцена 10. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "cb894fee-5946-526e-9ab7-dcb69230fc35",
+      "number": "18",
+      "location_id": "56498128-deed-53e3-b2e0-f5c0b4e60bbc",
+      "character_ids": [
+        "4c2f8655-b62d-51e3-88cd-59adf38f307f"
+      ],
+      "text": "Сцена 11. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    },
+    {
+      "id": "699714eb-2341-5603-84e3-12682581a99b",
+      "number": "19",
+      "location_id": "70ecdad7-ac1c-5555-bd7d-af9c865e74ae",
+      "character_ids": [
+        "e0aab645-3ec2-5b8e-b493-2c683357327e"
+      ],
+      "text": "Сцена 12. Хранители готовят световой сигнал для возвращения лодки.",
+      "visual_only": false,
+      "duration_ms": 7500
+    }
+  ],
+  "shots": [
+    {
+      "id": "f692decf-2795-5bd0-ac73-f7638df1d730",
+      "scene_id": "b80eb853-048a-50de-ab68-66554d34bec9",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "5982eca7-e584-559e-8124-25739d954d6c",
+      "scene_id": "b80eb853-048a-50de-ab68-66554d34bec9",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "c8590836-9bc2-5ceb-999e-f04f8558d658",
+      "scene_id": "a6b0c06d-aae2-5575-8308-5a5e1d8acaeb",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "3fd9defe-fa99-5394-bde3-83bf48be061b",
+      "scene_id": "a6b0c06d-aae2-5575-8308-5a5e1d8acaeb",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "b8bf2eed-4759-5a2a-adb3-2a657ef14761",
+      "scene_id": "c998d7cb-c15d-5e84-ba17-8b0600b45488",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "072148dd-c18b-52b2-ad65-a0bd064c4d8e",
+      "scene_id": "c998d7cb-c15d-5e84-ba17-8b0600b45488",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "0c1b7102-104b-5360-a7df-90344d578ac5",
+      "scene_id": "47671ab2-c3bb-5be8-8449-0d93ce47cdb4",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "2ce69792-9502-5123-9c27-58fb0a3b8bf9",
+      "scene_id": "47671ab2-c3bb-5be8-8449-0d93ce47cdb4",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "85420f7c-a873-5c89-b0f8-562f9a897122",
+      "scene_id": "39d4317d-62d6-52aa-8466-59f0a42d5b2d",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "f3e87545-aef5-555a-9d0d-9a6989fa637e",
+      "scene_id": "39d4317d-62d6-52aa-8466-59f0a42d5b2d",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "56c89bed-3a1a-5c7d-8fdb-87b901f2f561",
+      "scene_id": "2f59f8f3-0a80-583e-a61f-2d717a11aa9d",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "6dffabe6-a36f-5148-9909-8687bb89ae4d",
+      "scene_id": "2f59f8f3-0a80-583e-a61f-2d717a11aa9d",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "543ca5d3-761e-5c3e-be2c-d1a12ef8412e",
+      "scene_id": "ed79633f-f11d-57fe-91ae-ccf414b96b6a",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "21671645-8911-5cc5-bc1f-643778418d7c",
+      "scene_id": "ed79633f-f11d-57fe-91ae-ccf414b96b6a",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "435ae78b-d46c-5a39-b57c-9a7bf152ba19",
+      "scene_id": "cd7c4671-5183-519d-9938-38c188dd4b28",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "12631d42-c575-51c1-9db6-51fa818a3722",
+      "scene_id": "cd7c4671-5183-519d-9938-38c188dd4b28",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "571e23ef-77e3-55f7-9c4d-e91e69556b24",
+      "scene_id": "76e7c7ab-5476-5d06-8bc9-072d3131e258",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "5ddf42f2-401f-547c-b6dc-227335d22d7c",
+      "scene_id": "76e7c7ab-5476-5d06-8bc9-072d3131e258",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "71ee8f68-f076-5b53-98e7-f69377add57e",
+      "scene_id": "f4a514d6-ebb5-58d8-b0d5-fda5d625cbdd",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "097e07fe-7026-5727-b861-30a875129ccb",
+      "scene_id": "f4a514d6-ebb5-58d8-b0d5-fda5d625cbdd",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "d4bbf6e4-05d0-536c-a854-b2ae72857b2e",
+      "scene_id": "cb894fee-5946-526e-9ab7-dcb69230fc35",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "9df316a8-e16e-54f3-91f6-492593f69cb9",
+      "scene_id": "cb894fee-5946-526e-9ab7-dcb69230fc35",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "9893f78a-a13b-5cd1-a406-f8756fc5c478",
+      "scene_id": "699714eb-2341-5603-84e3-12682581a99b",
+      "duration_ms": 4000,
+      "camera": {
+        "size": "wide",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    },
+    {
+      "id": "9e69947d-655d-5fdf-8138-cdb217896c47",
+      "scene_id": "699714eb-2341-5603-84e3-12682581a99b",
+      "duration_ms": 3500,
+      "camera": {
+        "size": "close",
+        "movement": "static"
+      },
+      "sound": [
+        {
+          "kind": "ambience",
+          "text": "Ветер над соляной бухтой"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "scene_count": 12,
+    "character_count": 5,
+    "duration_ms": 90000
+  }
+}

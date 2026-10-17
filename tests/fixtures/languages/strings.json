@@ -1,0 +1,138 @@
+{
+  "dataset_id": "vega.synthetic.v1",
+  "strings": [
+    {
+      "language": "en",
+      "text": "The light guides us home.",
+      "direction": "ltr",
+      "mixed_text": "The light guides us home. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "de",
+      "text": "Das Licht führt uns nach Hause.",
+      "direction": "ltr",
+      "mixed_text": "Das Licht führt uns nach Hause. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "fr",
+      "text": "La lumière nous guide chez nous.",
+      "direction": "ltr",
+      "mixed_text": "La lumière nous guide chez nous. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "es",
+      "text": "La luz nos guía a casa.",
+      "direction": "ltr",
+      "mixed_text": "La luz nos guía a casa. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "pt",
+      "text": "A luz nos guia para casa.",
+      "direction": "ltr",
+      "mixed_text": "A luz nos guia para casa. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "tr",
+      "text": "Işık bizi eve götürür.",
+      "direction": "ltr",
+      "mixed_text": "Işık bizi eve götürür. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "id",
+      "text": "Cahaya menuntun kita pulang.",
+      "direction": "ltr",
+      "mixed_text": "Cahaya menuntun kita pulang. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "ar",
+      "text": "الضوء يرشدنا إلى المنزل.",
+      "direction": "rtl",
+      "mixed_text": "الضوء يرشدنا إلى المنزل. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "zh",
+      "text": "灯光指引我们回家。",
+      "direction": "ltr",
+      "mixed_text": "灯光指引我们回家。 VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "ja",
+      "text": "光が私たちを家へ導く。",
+      "direction": "ltr",
+      "mixed_text": "光が私たちを家へ導く。 VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "th",
+      "text": "แสงนำทางเรากลับบ้าน",
+      "direction": "ltr",
+      "mixed_text": "แสงนำทางเรากลับบ้าน VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "vi",
+      "text": "Ánh sáng dẫn chúng ta về nhà.",
+      "direction": "ltr",
+      "mixed_text": "Ánh sáng dẫn chúng ta về nhà. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "ko",
+      "text": "빛이 우리를 집으로 안내한다.",
+      "direction": "ltr",
+      "mixed_text": "빛이 우리를 집으로 안내한다. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "hi",
+      "text": "रोशनी हमें घर का रास्ता दिखाती है।",
+      "direction": "ltr",
+      "mixed_text": "रोशनी हमें घर का रास्ता दिखाती है। VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "it",
+      "text": "La luce ci guida a casa.",
+      "direction": "ltr",
+      "mixed_text": "La luce ci guida a casa. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "ru",
+      "text": "Свет ведёт нас домой.",
+      "direction": "ltr",
+      "mixed_text": "Свет ведёт нас домой. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "sw",
+      "text": "Mwanga unatuongoza nyumbani.",
+      "direction": "ltr",
+      "mixed_text": "Mwanga unatuongoza nyumbani. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "ha",
+      "text": "Haske yana jagorantar mu zuwa gida.",
+      "direction": "ltr",
+      "mixed_text": "Haske yana jagorantar mu zuwa gida. VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    },
+    {
+      "language": "am",
+      "text": "ብርሃኑ ወደ ቤት ይመራናል።",
+      "direction": "ltr",
+      "mixed_text": "ብርሃኑ ወደ ቤት ይመራናል። VEGA 12 https://vega.test/path",
+      "expected": "preserve_unicode_and_tokens"
+    }
+  ]
+}

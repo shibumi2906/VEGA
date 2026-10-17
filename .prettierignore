@@ -1,0 +1,12 @@
+node_modules
+.tools
+.pnpm-store
+dist
+artifacts
+pnpm-lock.yaml
+docs
+reviews
+prototype
+*.txt
+12_Исходная_спецификация.md
+
