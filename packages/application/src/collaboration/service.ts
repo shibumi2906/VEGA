@@ -212,8 +212,17 @@ export class Collaboration {
           [d.id, d.epoch, s.sequence],
         )
       ).rows[0];
-      if (old)
+      if (old) {
+        const head = (
+          await c.query<{ head_revision_id: string | null }>(
+            'SELECT head_revision_id FROM work_branches WHERE id=$1',
+            [scope.branchId],
+          )
+        ).rows[0]!;
+        if (head.head_revision_id !== old.revision_id)
+          throw new IdentityError(412, 'BARRIER_HEAD_MOVED');
         return { ...(await this.works.read(c, scope, old.revision_id)), sequence: s.sequence };
+      }
       const doc = restoreText(
         s.state,
         d.nodes.map((n) => n.id),

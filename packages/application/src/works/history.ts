@@ -7,10 +7,28 @@ export class RevisionHistory {
   list(actor: Actor, scope: WorkScope, cursor?: string) {
     return this.works.projects.run(actor, async (c) => {
       await this.works.authorize(c, actor, scope);
+      let cursorTime: string | null = null;
+      if (cursor) {
+        const row = (
+          await c.query<{ created_at: string }>(
+            'SELECT created_at::text AS created_at FROM work_revisions WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND branch_id=$4 AND id=$5',
+            [scope.organizationId, scope.projectId, scope.workId, scope.branchId, cursor],
+          )
+        ).rows[0];
+        if (!row) throw new IdentityError(404, 'REVISION_CURSOR_NOT_FOUND');
+        cursorTime = row.created_at;
+      }
       const rows = (
         await c.query(
-          "SELECT r.id,r.canonical_hash AS hash,r.manifest->'parents' AS parents,r.created_at,a.actor_id AS author_id FROM work_revisions r LEFT JOIN revision_authors a ON a.revision_id=r.id WHERE r.organization_id=$1 AND r.project_id=$2 AND r.work_id=$3 AND r.branch_id=$4 AND ($5::uuid IS NULL OR r.id<$5) ORDER BY r.id DESC LIMIT 51",
-          [scope.organizationId, scope.projectId, scope.workId, scope.branchId, cursor ?? null],
+          "SELECT r.id,r.canonical_hash AS hash,r.manifest->'parents' AS parents,r.created_at,a.actor_id AS author_id FROM work_revisions r LEFT JOIN revision_authors a ON a.revision_id=r.id WHERE r.organization_id=$1 AND r.project_id=$2 AND r.work_id=$3 AND r.branch_id=$4 AND ($5::uuid IS NULL OR (r.created_at,r.id)<($6::timestamptz,$5::uuid)) ORDER BY r.created_at DESC,r.id DESC LIMIT 51",
+          [
+            scope.organizationId,
+            scope.projectId,
+            scope.workId,
+            scope.branchId,
+            cursor ?? null,
+            cursorTime,
+          ],
         )
       ).rows;
       return { items: rows.slice(0, 50), nextCursor: rows.length > 50 ? rows[49]!.id : null };

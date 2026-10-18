@@ -1,0 +1,621 @@
+{
+  "date": "2026-10-18",
+  "audit_status": "completed_with_open_integration_gap",
+  "scope": {
+    "implemented_numeric_stages": [
+      1,
+      60
+    ],
+    "plan_cards_checked": 178,
+    "last_numeric_id": 176,
+    "subcards": [
+      "136.1",
+      "136.2"
+    ]
+  },
+  "base_commit": "421e079989b62c3e260751c5dc29b98980046bda",
+  "local_only": true,
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 420
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 537
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 509
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 512
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 403
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 457
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 3998
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 4702
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 53539
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 52746
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 5994
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 1862
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 15444
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 983
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 853
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 1191
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1780
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 114922
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 11019
+      }
+    ]
+  },
+  "security": {
+    "tests": 56,
+    "pass": 56,
+    "fail": 0
+  },
+  "db_catalog_audit": {
+    "status": "PASS",
+    "database": "vega_dev",
+    "read_only": true,
+    "company_tables_checked": 72,
+    "tables": [
+      {
+        "table_name": "access_grants",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "asset_renditions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "asset_uploads",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "asset_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "assets",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "assumption_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "assumptions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "audit_events",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "auth_sessions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "business_operations",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_approvals",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_branches",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_checks",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_entities",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_entity_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_event_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_events",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_fact_sources",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_fact_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_facts",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_knowledge",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "canon_snapshots",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "collaboration_checkpoints",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "collaboration_payloads",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "collaboration_state",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "collaboration_updates",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "comment_attachments",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "comment_mentions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "comment_replies",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "comment_threads",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "document_commands",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "editorial_notifications",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "editorial_tasks",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "idempotency_records",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "identity_notifications",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "identity_tokens",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "inbox_receipts",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "job_attempts",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "job_steps",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "jobs",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "license_projection",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "license_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "memberships",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "node_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "notification_settings",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "outbox_delivery",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "outbox_events",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "project_approver_history",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "project_memberships",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "project_seeds",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "project_structure_nodes",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "projects",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "provider_requests",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "provider_simulator_effects",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "revision_authors",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "revision_parents",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "revision_projection",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "screenplay_commands",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "screenplay_production",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "seed_inputs",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "service_accounts",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "service_audit",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "service_keys",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "text_versions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "usage_links",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "users",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "work_branches",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "work_decisions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "work_nodes",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "work_revisions",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "working_documents",
+        "rls": true,
+        "forced": true
+      },
+      {
+        "table_name": "works",
+        "rls": true,
+        "forced": true
+      }
+    ],
+    "roles": [
+      {
+        "rolname": "vega_app",
+        "rolsuper": false,
+        "rolbypassrls": false
+      },
+      {
+        "rolname": "vega_worker",
+        "rolsuper": false,
+        "rolbypassrls": false
+      }
+    ],
+    "app_direct_audit_insert": false
+  },
+  "dev_migrations": {
+    "applied": 2,
+    "previouslyApplied": 40,
+    "total": 42,
+    "repeatApplied": 0
+  },
+  "open_findings": [
+    "Full bidirectional integration of stage-50 ProseMirror rich/nested schema and stage-51-60 shared text working document remains incomplete; flat scene command profile explicitly rejects nested AST."
+  ],
+  "not_claimed": [
+    "all future stages implemented",
+    "full rich/nested common editor integration",
+    "production deployment",
+    "user acceptance"
+  ],
+  "source_files": [
+    {
+      "path": "README.md",
+      "sha256": "341b69c0e64043db485d42b792b39a2ef6f368ed98c463edc676aca538b76c12"
+    },
+    {
+      "path": "apps/web/src/features/collaboration/TextWorkspace.tsx",
+      "sha256": "2c7cfdc726dc56009c36663785b71716eb6c1303761b6413182af15f14e66de6"
+    },
+    {
+      "path": "apps/web/src/features/versions/VersionsPanel.tsx",
+      "sha256": "88dd31f0942e832d8ca5bb51e9b8d356aff6b4900742ecf1791bf8c129a2e030"
+    },
+    {
+      "path": "database/migrations/0041_revision_event_consumer.sql",
+      "sha256": "d779aebdbd4199b75df2e976cbc1c0d78abc018bbd8370865e304bd4638d020e"
+    },
+    {
+      "path": "database/migrations/0042_revision_event_audit.sql",
+      "sha256": "022f71f804bf83109fe900a6fb53ad94ee6865437934d31d555752d2722379f2"
+    },
+    {
+      "path": "docs/contracts/README.md",
+      "sha256": "a730664bbe2be2390c40c4a7f12842a6b5df3f17c574d0536822940b272eb1a3"
+    },
+    {
+      "path": "docs/contracts/events/envelope.schema.json",
+      "sha256": "a955c6a13069b460f60bbaed260445aac4de8a36c969a201cc4145b47ed83a57"
+    },
+    {
+      "path": "docs/contracts/events/revision-created.schema.json",
+      "sha256": "dea78ae5ef2101c296818d086cc54baa8a8c2e31443288f28f6adce22e619942"
+    },
+    {
+      "path": "docs/database/entity-map.csv",
+      "sha256": "c59016b5d76549288ef30fa870f7205608bf0bddd8b84f90247db61a0ee3c0b6"
+    },
+    {
+      "path": "docs/database/invariants.csv",
+      "sha256": "4f44a8795b856025d66e2932d586b3e1f729f7add8f9a7c9ccd5b16ee6858cc9"
+    },
+    {
+      "path": "docs/implementation/README.md",
+      "sha256": "a9c46693a17c284cf1fa8d014ffe8861295e795484fa5369c82b41cce2a67af5"
+    },
+    {
+      "path": "docs/runbooks/collaborative-screenplay.md",
+      "sha256": "61ac7c808bca5552f1483aa4a8f22d4c88e1376a5352cdfb67685a990706c032"
+    },
+    {
+      "path": "packages/application/src/collaboration/service.ts",
+      "sha256": "574db825902781c0681986fa47837e8d4e714d595d805a3110c2b09e72e700d9"
+    },
+    {
+      "path": "packages/application/src/operations/events.ts",
+      "sha256": "61523826b83ec08a320195d4a8bf9a2f212329c06169ce999d273a783d38e164"
+    },
+    {
+      "path": "packages/application/src/operations/tasks/service.ts",
+      "sha256": "48676c0f9cb3336253e1e1d82c9a6e2a7b7250d026638840651b7f44f230a435"
+    },
+    {
+      "path": "packages/application/src/screenplay/reports/index.ts",
+      "sha256": "1f742af3e66b1cc42a6df1ac71abc61c4093063bbe24d3b19b8480ca0977f044"
+    },
+    {
+      "path": "packages/application/src/works/history.ts",
+      "sha256": "390dedf80f620b0bc988b6532b5bd8b7465a26c7335e7030d484cb1cc091596f"
+    },
+    {
+      "path": "packages/domain/src/screenplay/structure.ts",
+      "sha256": "9b46860d6e9a01e84b02e790284a7383323bf953e934d4395238c9117a6ae0ae"
+    },
+    {
+      "path": "packages/editor/src/commands/outline.ts",
+      "sha256": "8567b6b90362faa8ec2f10ccf1b16b89f69c12d0ddb1307a52357c10a6f7a805"
+    },
+    {
+      "path": "packages/persistence/src/operations/events.ts",
+      "sha256": "4687aea65601a5e4d0297149adeac966058a18873e4ce701b6232609f9732532"
+    },
+    {
+      "path": "packages/rendering/src/screenplay/index.ts",
+      "sha256": "0ce6ea6a22fa13aca5513dc4a820754032b6a8b8651ba4926e04f007af9ab4fa"
+    },
+    {
+      "path": "packages/rendering/src/screenplay/production.ts",
+      "sha256": "6d6db641fc440f56d838ef8ec3be411cc88a78d4a82cd749790c7a98a0348ae6"
+    },
+    {
+      "path": "tests/integration/works/events.ts",
+      "sha256": "6281c67b00458b7b001af8e9bc5b38f3c996911b427a66c5698d253f4d7f3502"
+    },
+    {
+      "path": "tests/integration/works/stage-consistency.ts",
+      "sha256": "b87ba89cdb08a51ac13fcd35b056368452b43fd1bfd1666b18cb2b87a4bcc6c3"
+    },
+    {
+      "path": "tests/security/identity.test.ts",
+      "sha256": "53557d3f9f9effe168e76a1ae39f5c6a33741100ad567f8b81b26b7bd252ce7c"
+    }
+  ]
+}

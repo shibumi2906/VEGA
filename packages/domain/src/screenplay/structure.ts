@@ -7,15 +7,52 @@ export interface ScriptBlock {
   data: Record<string, unknown>;
   text?: string;
 }
+export function scriptBlockType(node: ScriptBlock): string {
+  if (typeof node.data.type === 'string') return node.data.type;
+  return (
+    (
+      {
+        scene: 'scene_heading',
+        shot: 'shot',
+        character: 'character',
+        location: 'note',
+        comment: 'note',
+        beat: 'action',
+      } as Record<string, string>
+    )[node.kind] ?? 'action'
+  );
+}
 export function orderedBlocks<T extends ScriptBlock>(nodes: T[]) {
-  return nodes
-    .filter((n) => n.kind !== 'root')
-    .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+  const children = new Map<string | null, T[]>(),
+    ids = new Set(nodes.map((n) => n.id));
+  for (const node of nodes) {
+    // Read projections may deliberately omit the root/filtered ancestors.
+    // Canonical tree integrity is enforced by validateSnapshot at the write boundary.
+    const parent = node.parentId !== null && ids.has(node.parentId) ? node.parentId : null;
+    const list = children.get(parent) ?? [];
+    list.push(node);
+    children.set(parent, list);
+  }
+  const ordered: T[] = [],
+    seen = new Set<string>();
+  const visit = (parent: string | null) => {
+    for (const n of (children.get(parent) ?? []).sort(
+      (a, b) => a.position - b.position || a.id.localeCompare(b.id),
+    )) {
+      if (seen.has(n.id)) throw new Error('SCREENPLAY_TREE_INVALID');
+      seen.add(n.id);
+      if (n.kind !== 'root') ordered.push(n);
+      visit(n.id);
+    }
+  };
+  visit(null);
+  if (seen.size !== nodes.length) throw new Error('SCREENPLAY_TREE_INVALID');
+  return ordered;
 }
 export function sceneGroups<T extends ScriptBlock>(nodes: T[]) {
   const scenes: { id: string; heading: string; blocks: T[] }[] = [];
   for (const n of orderedBlocks(nodes)) {
-    if (n.data.type === 'scene_heading' || !scenes.length)
+    if (scriptBlockType(n) === 'scene_heading' || !scenes.length)
       scenes.push({ id: n.id, heading: n.text ?? '', blocks: [] });
     scenes.at(-1)!.blocks.push(n);
   }
@@ -27,11 +64,15 @@ export type SceneCommand =
   | { type: 'mergeScene'; nodeId: string; sourceId: string }
   | { type: 'blockType'; nodeId: string; blockType: string };
 export function applySceneCommand<T extends ScriptBlock>(nodes: T[], cmd: SceneCommand) {
+  const root = nodes.find((n) => n.kind === 'root');
+  if (!root || nodes.some((n) => n.kind !== 'root' && n.parentId !== root.id))
+    throw new Error('SCENE_PROFILE_REQUIRES_FLAT_BLOCKS');
   const ordered = orderedBlocks(nodes),
     scenes = sceneGroups(nodes),
     scene = scenes.find((s) => s.id === cmd.nodeId),
     node = nodes.find((n) => n.id === cmd.nodeId);
-  if ((!scene && cmd.type !== 'blockType') || !node) throw new Error('SCENE_NOT_FOUND');
+  if ((!scene && cmd.type !== 'blockType') || !node || node.kind === 'root')
+    throw new Error('SCENE_NOT_FOUND');
   let next = ordered;
   if (cmd.type === 'moveScene') {
     if (cmd.beforeId === cmd.nodeId) return nodes;

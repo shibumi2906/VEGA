@@ -31,3 +31,6 @@ DB-S04,Offline epoch fence,Restore creates new epoch and stale updates rejected,
 DB-S05,No indirect editorial disclosure,Thread task notification target scope rechecked,security tests 54-55 and 59
 DB-S06,No unsafe undo,CAS structural version and latest sequence plus actor,security test 56
 DB-S07,Immutable production profile,Exact revision FK plus frozen baseline and separate visual metadata,security test 58
+DB-S08,Mixed outbox contracts,Discriminated event envelope and per-type transactional inbox projection,cross-stage consistency regression
+DB-S09,Barrier audit shares commit,Trusted DB trigger matches revision checkpoint and immutable hash,cross-stage consistency regression
+DB-S10,History and scoped workflows,Chronological cursor scoped to branch and reader approval separate from text write,cross-stage consistency regression

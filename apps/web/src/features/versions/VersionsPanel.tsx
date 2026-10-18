@@ -30,6 +30,7 @@ export function VersionsPanel({
     [selected, setSelected] = useState(''),
     [preview, setPreview] = useState<Preview | null>(null),
     [diff, setDiff] = useState<unknown>(null),
+    [revision, setRevision] = useState<unknown>(null),
     [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState(''),
@@ -62,6 +63,7 @@ export function VersionsPanel({
         sequence.
       </p>
       <button
+        disabled={!documentId}
         onClick={() =>
           void run(async () => {
             const h = await textRequest(path + '/head', csrf);
@@ -85,6 +87,7 @@ export function VersionsPanel({
             <button
               onClick={() => {
                 setSelected(r.id);
+                setRevision(null);
                 setPreview(null);
                 setConfirmed(false);
               }}
@@ -101,6 +104,19 @@ export function VersionsPanel({
       </ul>
       {cursor && <button onClick={() => void run(() => refresh(true))}>Ещё редакции</button>}
       <p>Выбрана точная редакция: {selected || '—'}</p>
+      <button
+        disabled={!selected}
+        onClick={() =>
+          void run(async () =>
+            setRevision(await textRequest(path + '/revisions/' + selected, csrf)),
+          )
+        }
+      >
+        Прочитать точную редакцию
+      </button>
+      {revision !== null && (
+        <pre aria-label="Содержимое точной редакции">{JSON.stringify(revision, null, 2)}</pre>
+      )}
       <button
         disabled={!selected}
         onClick={() =>

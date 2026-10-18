@@ -1,5 +1,6 @@
 import { UnitOfWork, pendingEvents, type Pool, type EventEnvelope } from '@vega/persistence';
 import type { Actor } from '../identity/service.js';
+import { canonicalJson } from '@vega/domain';
 export class Events {
   readonly uow: UnitOfWork;
   constructor(pool: Pool) {
@@ -36,9 +37,12 @@ export class Events {
   async consume(actor: Actor, event: EventEnvelope, consumer = 'license-index') {
     if (
       event.organization_id !== actor.organizationId ||
-      event.type !== 'rights.license.created' ||
       event.schema_version !== 1 ||
-      event.payload.assetVersionId !== event.aggregate_id
+      (event.type === 'rights.license.created'
+        ? event.payload.assetVersionId !== event.aggregate_id
+        : event.type === 'works.revision.created'
+          ? event.payload.revisionId !== event.aggregate_id
+          : true)
     )
       throw new Error('EVENT_INVALID');
     return this.uow.run(
@@ -54,7 +58,14 @@ export class Events {
           !actual ||
           actual.aggregate_id !== event.aggregate_id ||
           actual.aggregate_version !== event.aggregate_version ||
-          actual.payload.licenseId !== event.payload.licenseId
+          actual.type !== event.type ||
+          actual.schema_version !== event.schema_version ||
+          actual.organization_id !== event.organization_id ||
+          actual.actor_id !== event.actor_id ||
+          actual.correlation_id !== event.correlation_id ||
+          actual.causation_id !== event.causation_id ||
+          actual.occurred_at.getTime() !== new Date(event.occurred_at).getTime() ||
+          canonicalJson(actual.payload) !== canonicalJson(event.payload)
         )
           throw new Error('EVENT_INVALID');
         if (
@@ -66,6 +77,18 @@ export class Events {
           ).rowCount
         )
           return { outcome: 'duplicate' };
+        if (event.type === 'works.revision.created') {
+          if (event.aggregate_version !== 1) return { outcome: 'gap' };
+          await c.query(
+            'INSERT INTO revision_projection(consumer,organization_id,revision_id,canonical_hash,effect_count) VALUES($1,$2,$3,$4,1)',
+            [consumer, actor.organizationId, event.aggregate_id, event.payload.hash],
+          );
+          await c.query(
+            'INSERT INTO inbox_receipts(consumer,organization_id,event_id) VALUES($1,$2,$3)',
+            [consumer, actor.organizationId, event.id],
+          );
+          return { outcome: 'applied' };
+        }
         const prior =
           (
             await c.query<{ version: number }>(

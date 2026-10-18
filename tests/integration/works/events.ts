@@ -4,7 +4,7 @@ import {
   type Actor,
   type IdentityService,
 } from '../../../packages/application/dist/index.js';
-import type { Pool } from '../../../packages/persistence/src/index.js';
+import type { LicenseEvent, Pool } from '../../../packages/persistence/src/index.js';
 import type { S3Storage } from '../../../packages/platform/src/index.js';
 import { verifyRights } from './rights.js';
 export async function verifyEvents(
@@ -15,7 +15,10 @@ export async function verifyEvents(
 ) {
   const f = await verifyRights(pool, identity, actor, storage),
     events = new Events(pool),
-    all = (await events.pending(actor)).filter((e) => e.aggregate_id === f.asset.versionId);
+    all = (await events.pending(actor)).filter(
+      (e): e is LicenseEvent =>
+        e.type === 'rights.license.created' && e.aggregate_id === f.asset.versionId,
+    );
   assert.equal(all.length, 2);
   const first = all[0]!,
     second = all[1]!;

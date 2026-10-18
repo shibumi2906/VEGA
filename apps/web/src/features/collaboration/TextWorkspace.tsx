@@ -43,6 +43,7 @@ export const textBase = (scope: TextScope) =>
 export function TextWorkspace({ projectId, session }: { projectId: string; session: SessionInfo }) {
   const [items, setItems] = useState<{ workId: string; branchId: string; title: string }[]>([]),
     [selection, setSelection] = useState<{ scope: TextScope; document: OpenDocument } | null>(null),
+    [historyScope, setHistoryScope] = useState<TextScope | null>(null),
     [error, setError] = useState('');
   const refresh = () =>
     textRequest(`/v1/projects/${projectId}/text-documents`, session.csrfToken)
@@ -59,6 +60,7 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
         {},
       );
       setSelection({ scope, document });
+      setHistoryScope(null);
       setError('');
     } catch (e) {
       setError(String(e));
@@ -79,6 +81,7 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
               );
               await refresh();
               setSelection(r);
+              setHistoryScope(null);
             } catch (e) {
               setError(String(e));
             }
@@ -95,10 +98,28 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
             >
               {i.title}
             </button>
+            <button
+              onClick={() => {
+                setSelection(null);
+                setHistoryScope({ projectId, workId: i.workId, branchId: i.branchId });
+              }}
+            >
+              История и чтение: {i.title}
+            </button>
           </li>
         ))}
       </ul>
       {error && <p role="alert">{error}</p>}
+      {historyScope && (
+        <VersionsPanel
+          key={'history-' + historyScope.branchId}
+          scope={historyScope}
+          csrf={session.csrfToken}
+          sequence={() => 0}
+          documentId=""
+          epoch=""
+        />
+      )}
       {selection && (
         <TextRoom
           key={selection.document.id + selection.document.epoch}

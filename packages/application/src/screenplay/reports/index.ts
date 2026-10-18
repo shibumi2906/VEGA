@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import * as Y from 'yjs';
 import { paginateScreenplay } from '@vega/rendering';
-import { sceneGroups, type ScriptBlock } from '@vega/domain/screenplay';
+import { scriptBlockType, sceneGroups, type ScriptBlock } from '@vega/domain/screenplay';
 import { restoreText, type WorkScope } from '@vega/persistence';
 import { canonicalJson } from '@vega/domain';
 import { Collaboration } from '../../collaboration/service.js';
@@ -17,7 +17,7 @@ export function replacementPreview(nodes: ScriptBlock[], input: SearchInput) {
   const items = [];
   let matches = 0;
   for (const n of nodes) {
-    if (n.kind === 'root' || (input.blockType && n.data.type !== input.blockType)) continue;
+    if (n.kind === 'root' || (input.blockType && scriptBlockType(n) !== input.blockType)) continue;
     const text = n.text ?? '',
       count = text.split(input.query).length - 1;
     if (count) {
@@ -51,9 +51,11 @@ export function replacementPreview(nodes: ScriptBlock[], input: SearchInput) {
   };
 }
 export function screenplayReport(nodes: ScriptBlock[]) {
-  const visible = nodes.filter((n) => n.data.type !== 'hidden_note' && n.data.hidden !== true),
+  const visible = nodes.filter(
+      (n) => scriptBlockType(n) !== 'hidden_note' && n.data.hidden !== true,
+    ),
     words = (s: string) => (s.trim() ? s.trim().split(/\s+/u).length : 0),
-    dialogue = visible.filter((n) => n.data.type === 'dialogue'),
+    dialogue = visible.filter((n) => scriptBlockType(n) === 'dialogue'),
     scenes = sceneGroups(visible);
   return {
     profile: 'print-v1',
@@ -63,7 +65,9 @@ export function screenplayReport(nodes: ScriptBlock[]) {
     dialogueWords: dialogue.reduce((sum, n) => sum + words(n.text ?? ''), 0),
     estimatedSeconds: Math.ceil(dialogue.reduce((sum, n) => sum + words(n.text ?? ''), 0) / 2.5),
     characters: [
-      ...new Set(visible.filter((n) => n.data.type === 'character').map((n) => n.text ?? '')),
+      ...new Set(
+        visible.filter((n) => scriptBlockType(n) === 'character').map((n) => n.text ?? ''),
+      ),
     ].sort(),
     locations: [...new Set(scenes.map((s) => s.heading.split(/\s+[—–-]\s+/u)[0] ?? ''))].sort(),
     props: [

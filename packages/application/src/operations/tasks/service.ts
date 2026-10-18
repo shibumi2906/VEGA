@@ -23,7 +23,8 @@ export class EditorialTasks {
     )
       throw new IdentityError(422, 'TASK_INVALID');
     return this.projects.run(actor, async (c) => {
-      await this.projects.load(c, actor, projectId, 'works.write', true);
+      const project = await this.projects.load(c, actor, projectId, 'projects.read', true);
+      if (project.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
       const source = input.source,
         workId = 'threadId' in source ? source.workId : undefined;
       const scope = {
@@ -124,7 +125,8 @@ export class EditorialTasks {
     input: { expectedVersion: number; status: 'open' | 'done' | 'cancelled' },
   ) {
     return this.projects.run(actor, async (c) => {
-      await this.projects.load(c, actor, projectId, 'works.write');
+      const project = await this.projects.load(c, actor, projectId, 'projects.read', true);
+      if (project.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
       const row = (
         await c.query<{ work_id: string | null }>(
           'SELECT work_id FROM editorial_tasks WHERE project_id=$1 AND id=$2',

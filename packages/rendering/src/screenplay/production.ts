@@ -1,4 +1,4 @@
-import { sceneGroups, type ScriptBlock } from '@vega/domain/screenplay';
+import { scriptBlockType, sceneGroups, type ScriptBlock } from '@vega/domain/screenplay';
 import { paginateScreenplay, type ScriptPage } from './index.js';
 export interface ProductionBaseline {
   schemaVersion: 1;
@@ -43,7 +43,7 @@ export function productionBaseline(nodes: ScriptBlock[]): ProductionBaseline {
     })),
     content: nodes
       .filter((n) => n.kind !== 'root')
-      .map((n) => ({ id: n.id, text: n.text ?? '', type: String(n.data.type ?? 'action') })),
+      .map((n) => ({ id: n.id, text: n.text ?? '', type: scriptBlockType(n) })),
   };
 }
 export function contentChanges(nodes: ScriptBlock[], baseline: ProductionBaseline) {
@@ -53,7 +53,7 @@ export function contentChanges(nodes: ScriptBlock[], baseline: ProductionBaselin
     .filter((id) => {
       const a = old.get(id),
         b = current.get(id);
-      return !a || !b || a.text !== (b.text ?? '') || a.type !== String(b.data.type ?? 'action');
+      return !a || !b || a.text !== (b.text ?? '') || a.type !== scriptBlockType(b);
     })
     .sort();
 }

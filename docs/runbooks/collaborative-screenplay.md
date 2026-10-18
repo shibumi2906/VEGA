@@ -15,3 +15,8 @@ WSS требует активную session/MFA и точный Origin. Кажд
 Production baseline закрепляет точную сохранённую revision, номера, дату и цвет. Вставки сцен/страниц получают A/B/AA, content marks не зависят от soft wrap/перестановки/цвета. Подробности и font profile — [совместимость](../compatibility/screenplay.md). Это deterministic Letter grid, не обещание Final Draft/PDF-A.
 
 Поиск literal с blockType filter, mass change только после preview hash+sequence. Если появились новые правки — построить preview заново. Print report исключает hidden/private notes; duration оценивает речь 150 слов/мин. Чужие проекты не включаются в counts.
+
+
+Уточнения после аудита согласованности: «История и чтение» доступна без подключения writable room — в том числе назначенному approver без works.write и для approved work. «Прочитать точную редакцию» показывает immutable содержимое перед решением. История отсортирована по времени/UUID, cursor не переносится между произведениями. Задача из thread использует work-scoped write; проект-wide write не требуется. Nested дерево старых working_documents обходится parent-first; scene-команды текущего flat-профиля отклоняют nested AST без перестановки его узлов. Для полного rich/nested редактирования всё ещё требуется интеграция с ProseMirror.
+
+Новые миграции 0041–0042 исправляют обработку revision outbox старым worker и записывают audit в той же транзакции, сохраняя запрет app-role на прямой INSERT audit. Повтор barrier на старом sequence после стороннего изменения HEAD даёт BARRIER_HEAD_MOVED: нужно сравнить HEAD с рабочим документом, а не считать прежний checkpoint новым сохранением.

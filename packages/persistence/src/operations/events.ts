@@ -1,17 +1,30 @@
 import type { PoolClient } from 'pg';
-export interface EventEnvelope {
+interface EventBase {
   id: string;
   organization_id: string;
   aggregate_id: string;
   aggregate_version: number;
-  type: 'rights.license.created';
   schema_version: 1;
   occurred_at: Date;
   correlation_id: string;
   causation_id: string | null;
   actor_id: string;
-  payload: { licenseId: string; assetVersionId: string };
 }
+export type LicenseEvent = EventBase & {
+  type: 'rights.license.created';
+  payload: { licenseId: string; assetVersionId: string };
+};
+export type RevisionEvent = EventBase & {
+  type: 'works.revision.created';
+  payload: {
+    revisionId: string;
+    hash: string;
+    documentId: string;
+    epoch: string;
+    sequence: number;
+  };
+};
+export type EventEnvelope = LicenseEvent | RevisionEvent;
 export async function pendingEvents(c: PoolClient) {
   return (
     await c.query<EventEnvelope>(

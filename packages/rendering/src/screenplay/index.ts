@@ -1,4 +1,4 @@
-import { orderedBlocks, type ScriptBlock } from '@vega/domain/screenplay';
+import { scriptBlockType, orderedBlocks, type ScriptBlock } from '@vega/domain/screenplay';
 export * from './production.js';
 export const screenplayProfile = {
   id: 'vega-screenplay-letter-v1',
@@ -28,7 +28,7 @@ export interface ScriptPage {
 export function screenplayLines(nodes: ScriptBlock[], includeHidden = false): ScriptLine[] {
   const lines: ScriptLine[] = [];
   for (const node of orderedBlocks(nodes)) {
-    const type = String(node.data.type ?? 'action');
+    const type = scriptBlockType(node);
     if (!includeHidden && (type === 'hidden_note' || node.data.hidden === true)) continue;
     const indent =
         type === 'character'

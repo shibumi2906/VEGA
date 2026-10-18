@@ -33,7 +33,10 @@
       "minimum": 1
     },
     "type": {
-      "const": "rights.license.created"
+      "enum": [
+        "rights.license.created",
+        "works.revision.created"
+      ]
     },
     "schema_version": {
       "const": 1
@@ -63,7 +66,48 @@
       "format": "uuid"
     },
     "payload": {
-      "$ref": "license-created.schema.json"
+      "oneOf": [
+        {
+          "$ref": "license-created.schema.json"
+        },
+        {
+          "$ref": "revision-created.schema.json"
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rights.license.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "license-created.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "works.revision.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "revision-created.schema.json"
+          }
+        }
+      }
+    }
+  ]
 }

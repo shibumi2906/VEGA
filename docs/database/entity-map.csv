@@ -53,3 +53,4 @@ EditorialNotification,public.editorial_notifications,0037_editorial_tasks.sql,re
 ScreenplayCommand,public.screenplay_commands,0038_editorial_structure.sql,immutable structural journal and guarded undo
 ProductionSet,public.screenplay_production,0039_production_profiles.sql,immutable exact revision visual profile
 RevisionAuthor,public.revision_authors,0040_revision_authorship.sql,trusted server author separate from immutable revision bytes
+RevisionProjection,public.revision_projection,0041_revision_event_consumer.sql,revision events routed by common outbox worker with immutable inbox effect

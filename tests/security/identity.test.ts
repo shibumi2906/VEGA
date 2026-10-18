@@ -1,4 +1,5 @@
 import { jobFixture } from '../recovery/jobs/leases.js';
+import { verifyStageConsistency } from '../integration/works/stage-consistency.js';
 import { verifyCollaboration } from '../recovery/collaboration/sync.js';
 import { verifyOffline } from '../e2e/collaboration.spec.js';
 import { verifyBarrier } from '../recovery/collaboration/barrier.js';
@@ -1921,6 +1922,18 @@ test('60: typed history and confirmed restore create new revision/epoch, preserv
     pool,
     identity,
     await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('cross-stage 24/32/33/39/53/55/57/60: scoped tasks, revision outbox, tree projection and read-only approver UI', async () => {
+  const who = await member();
+  await verifyStageConsistency(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(who.session.cookie.split('=')[1]!),
     base,
     admin.cookie,
   );
