@@ -1,16 +1,24 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import './styles.css';
+const Router = lazy(async () => ({ default: (await import('./app/router')).Router }));
+const Prototype = lazy(async () => ({ default: (await import('./Prototype')).Prototype }));
+const Collaboration = lazy(async () => ({
+  default: (await import('../../../prototype/collaboration/Collaboration')).Collaboration,
+}));
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application root is missing');
 
 createRoot(root).render(
   <StrictMode>
-    <main>
-      <p className="brand">VEGA</p>
-      <h1>Среда разработки готова</h1>
-      <p>Функции платформы будут появляться по мере реализации этапов.</p>
-    </main>
+    <Suspense fallback={<p role="status">Загрузка VEGA…</p>}>
+      {new URLSearchParams(location.search).get('prototype') === 'collaboration' ? (
+        <Collaboration />
+      ) : new URLSearchParams(location.search).get('prototype') === 'studio' ? (
+        <Prototype />
+      ) : (
+        <Router />
+      )}
+    </Suspense>
   </StrictMode>,
 );

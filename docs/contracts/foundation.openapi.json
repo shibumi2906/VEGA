@@ -1,0 +1,9 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title":"VEGA implemented HTTP foundation","version":"0.1.0"},
+  "servers": [{"url":"/"}],
+  "paths": {
+    "/health": {"get":{"operationId":"getHealth","responses":{"200":{"description":"Process alive","content":{"application/json":{"schema":{"$ref":"./schemas/common/common.schema.json#/$defs/Health"}}}}}}},
+    "/ready": {"get":{"operationId":"getReadiness","responses":{"200":{"description":"Dependencies ready","content":{"application/json":{"schema":{"$ref":"./schemas/common/common.schema.json#/$defs/Health"}}}},"503":{"description":"Dependencies unavailable"}}}}
+  }
+}

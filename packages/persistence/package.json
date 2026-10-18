@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "@vega/domain": "workspace:*",
+    "@vega/observability": "workspace:*"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"

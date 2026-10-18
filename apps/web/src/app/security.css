@@ -1,0 +1,32 @@
+.vega-security main {
+  max-width: 58rem;
+  margin: auto;
+  padding: 2rem;
+}
+.vega-security form,
+.vega-security section {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: white;
+}
+.vega-security fieldset {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.vega-security h1,
+.vega-security h2 {
+  margin-bottom: 1rem;
+}
+.vega-security output,
+.vega-security pre {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: 1rem;
+  background: #e0e0e0;
+}
+.vega-security p {
+  margin: 1rem 0;
+}

@@ -1,0 +1,11 @@
+{
+  "bundled_python": "3.12.14",
+  "bundle": "26.1015.12040",
+  "libraries": {
+    "python-docx": "1.2.0",
+    "pypdf": "6.10.0",
+    "fonttools": "4.60.1"
+  },
+  "epubcheck": "5.3.0",
+  "qa": "Windows Word 2007 / installed Chrome / Poppler; exact source font hashes in font-origins.json"
+}

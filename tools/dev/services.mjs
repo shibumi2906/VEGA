@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { resolve } from 'node:path';
@@ -11,6 +11,7 @@ const envKeys = [
   'VEGA_OPERATOR_PASSWORD',
   'VEGA_MIGRATOR_PASSWORD',
   'VEGA_APP_PASSWORD',
+  'VEGA_IDENTITY_PASSWORD',
   'VEGA_WORKER_PASSWORD',
   'VEGA_OBJECT_PASSWORD',
 ];
@@ -28,7 +29,11 @@ export function localEnvironment(create = false) {
       if (error.code !== 'EEXIST') throw error;
     }
   }
-  const env = parseEnv(readFileSync(envPath, 'utf8'));
+  let env = parseEnv(readFileSync(envPath, 'utf8'));
+  if (create && !env.VEGA_IDENTITY_PASSWORD) {
+    appendFileSync(envPath, '\nVEGA_IDENTITY_PASSWORD=' + randomBytes(32).toString('hex') + '\n');
+    env = parseEnv(readFileSync(envPath, 'utf8'));
+  }
   for (const key of envKeys) {
     if (!/^[a-f0-9]{64}$/.test(env[key] ?? ''))
       throw new Error(

@@ -1,0 +1,12 @@
+{
+  "rows": 100000,
+  "load_ms": 1755.2429,
+  "subtree_p50_ms": 13.192199999999957,
+  "subtree_max_ms": 15.084200000000237,
+  "samples": 10,
+  "child_page_limit": 50,
+  "dag_nodes": 100000,
+  "dag_load_ms": 4035.8668000000002,
+  "dag_walk_ms": 173.46069999999963,
+  "recursive_query": "count only; never whole-tree transfer to browser"
+}

@@ -1,4 +1,6 @@
 openapi: 3.1.0
+x-vega-implemented-foundation: ./foundation.openapi.json
+x-vega-implemented-identity: ./identity.openapi.json
 info:
   title: VEGA Public API
   version: 0.1.0-draft

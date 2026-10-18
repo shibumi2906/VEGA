@@ -1,0 +1,28 @@
+import { parseArgs } from 'node:util';
+import { randomBytes } from 'node:crypto';
+import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
+import {
+  IdentityService,
+  identityDefaults,
+  LocalSmtpMail,
+} from '../../packages/application/dist/index.js';
+import { configuration } from '../database/config.js';
+const { values } = parseArgs({ options: { email: { type: 'string' } } });
+if (!values.email)
+  throw new Error('Use --email; no password or raw token is accepted in command arguments');
+const pool = new Pool(configuration('vega_dev', 'migrator'));
+try {
+  const identity = new IdentityService(pool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
+    ...identityDefaults,
+    publicOrigin: 'https://127.0.0.1:3443',
+    csrfSecret: randomBytes(32).toString('hex'),
+  });
+  const result = await identity.bootstrap(values.email);
+  console.log({
+    status: 'invitation_sent',
+    invitationId: result.invitationId,
+    mailbox: 'http://127.0.0.1:18025',
+  });
+} finally {
+  await pool.end();
+}

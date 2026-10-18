@@ -1,6 +1,6 @@
-# VEGA — локальная разработка на Windows, этап 1
+# VEGA — локальная разработка на Windows, этапы 1–30
 
-Пока доступны только базовая web-страница и API `/health`. Вход, проекты, БД, AI, Carbon и рабочие студии ещё не реализованы.
+Доступны реальные аккаунты/безопасность, проекты, права/RLS, аудит, жизненный цикл и модель immutable редакций. AI и рабочие студии полного продукта ещё не реализованы.
 
 ## Подготовка
 
@@ -26,11 +26,15 @@ npm.cmd install --prefix .tools/pnpm --no-package-lock --ignore-scripts --no-aud
 .\tools\dev\pnpm.ps1 dev
 ```
 
-Web: `http://127.0.0.1:5173`. API: `http://127.0.0.1:3000/health`. Остановка — Ctrl+C. Отдельно можно запускать `dev:web` и `dev:api` в двух терминалах. По умолчанию всё привязано к loopback; облако и внешние AI не вызываются.
+Основной UI/API: `https://127.0.0.1:3443`. Перед первым запуском нужны `dev:up`, `db:bootstrap`, `db:migrate`. `dev` собирает и запускает HTTPS сервер; остановка — Ctrl+C. `dev:web` на 5173 используется для демонстрационных страниц /?prototype=studio и /?prototype=collaboration; `dev:api` на 3000 — foundation health probe. По умолчанию всё привязано к loopback; облако и внешние AI не вызываются.
 
 API читает `HOST`/`PORT` из окружения процесса. Для другого порта задайте `$env:PORT = '3001'` перед запуском. `.env.example` — только пример переменных без секретов; автоматическая загрузка `.env` на этом этапе не реализована. Не храните реальные секреты в workspace manifests.
 
 ## Проверки
+
+После добавления внутренних workspace-пакетов сначала выполните `pnpm build`: типы зависимостей публикуются из `dist`. Единая команда `pnpm quality` включает сборку в порядке зависимостей, типы workspace/tooling, контракты, docs/fixtures, HTTP/CRDT и реальные PostgreSQL/HTTPS/SMTP тесты. Предварительно запустите `pnpm dev:up`. Есть профили `quality:static` и `quality:integration`; отчёт — `artifacts/quality/latest.json`. Ненулевой exit любой проверки останавливает следующие шаги.
+
+`.github/workflows/quality.yml` подготовлен; удалённый CI не запускался, remote не создавался. Браузерный `pnpm test:prototype` и визуальный рендер выполняются отдельно; workflow не объявляет их выполненными. Используется уже установленный Chrome. [Реальный API аккаунтов](identity.md) отделён от UI-прототипа.
 
 ```powershell
 .\tools\dev\pnpm.ps1 lint

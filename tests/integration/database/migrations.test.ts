@@ -7,9 +7,10 @@ import { Pool, UnitOfWork } from '../../../packages/persistence/src/index.js';
 import { configuration, workspaceRoot } from '../../../tools/database/config.js';
 import { migrate, MIGRATION_LOCK } from '../../../tools/database/migrate.js';
 
-const migrator = new Pool(configuration('vega_test', 'migrator'));
-const app = new Pool({ ...configuration('vega_test', 'app'), max: 1 });
-const worker = new Pool(configuration('vega_test', 'worker'));
+const migrator = new Pool(configuration('vega_migration_test', 'migrator'));
+const app = new Pool({ ...configuration('vega_migration_test', 'app'), max: 1 });
+const worker = new Pool(configuration('vega_migration_test', 'worker'));
+let baselineDirectory: string;
 const fixtureBase = resolve(workspaceRoot, 'artifacts/stage-9');
 const fixtures: string[] = [];
 const context = {
@@ -30,13 +31,14 @@ before(async () => {
   const identity = await migrator.query<{ db: string }>('SELECT current_database() AS db');
   assert.equal(
     identity.rows[0]?.db,
-    'vega_test',
+    'vega_migration_test',
     'Destructive fixture setup is only allowed in the disposable test DB',
   );
   // Exact test-only schema/table allowlist; do not touch vega_dev or unrelated objects.
   await migrator.query(
     'DROP SCHEMA IF EXISTS vega_test_harness CASCADE; DROP SCHEMA IF EXISTS vega_migrations CASCADE; DROP TABLE IF EXISTS public.platform_metadata',
   );
+  baselineDirectory = await migrationFixture();
 });
 
 after(async () => {
@@ -49,8 +51,14 @@ after(async () => {
 });
 
 test('empty database migrates; repeating applies nothing', async () => {
-  assert.deepEqual(await migrate(migrator), { applied: 1, previouslyApplied: 0 });
-  assert.deepEqual(await migrate(migrator), { applied: 0, previouslyApplied: 1 });
+  assert.deepEqual(await migrate(migrator, baselineDirectory), {
+    applied: 1,
+    previouslyApplied: 0,
+  });
+  assert.deepEqual(await migrate(migrator, baselineDirectory), {
+    applied: 0,
+    previouslyApplied: 1,
+  });
   assert.equal(
     (await app.query('SELECT value FROM public.platform_metadata WHERE key=$1', ['schema'])).rows[0]
       .value.version,
@@ -73,12 +81,12 @@ test('second runner is rejected while the advisory lock is held', async () => {
   const holder = await migrator.connect();
   try {
     await holder.query('SELECT pg_advisory_lock($1)', [MIGRATION_LOCK]);
-    await assert.rejects(migrate(migrator), /MIGRATIONS_BUSY/);
+    await assert.rejects(migrate(migrator, baselineDirectory), /MIGRATIONS_BUSY/);
   } finally {
     await holder.query('SELECT pg_advisory_unlock($1)', [MIGRATION_LOCK]);
     holder.release();
   }
-  assert.equal((await migrate(migrator)).applied, 0);
+  assert.equal((await migrate(migrator, baselineDirectory)).applied, 0);
 });
 
 test('failed migration rolls back DDL and does not write its ledger row', async () => {

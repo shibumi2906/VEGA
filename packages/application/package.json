@@ -1,0 +1,17 @@
+{
+  "name": "@vega/application",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vega/domain": "workspace:*",
+    "@vega/persistence": "workspace:*",
+    "@vega/observability": "workspace:*",
+    "@vega/platform": "workspace:*"
+  }
+}

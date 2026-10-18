@@ -19,5 +19,6 @@ export default tseslint.config(
       },
     },
   },
+  { files: ['prototype/rendering/*.mjs'], languageOptions: { globals: { document: 'readonly' } } },
   prettier,
 );

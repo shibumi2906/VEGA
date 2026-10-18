@@ -1,0 +1,34 @@
+name: Local-equivalent quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.18.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: 3.13.2
+      - name: Install pinned pnpm and workspace
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.34.7 --activate
+          pnpm install --frozen-lockfile
+      - name: Install browser for security UI checks
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start isolated local dependencies
+        run: pnpm dev:up
+      - name: Build isolated converter from pinned base
+        run: docker build --network=none -f infra/containers/converter.Dockerfile -t vega-converter:local .
+      - name: Static and disposable database checks
+        run: pnpm quality
+      - name: Stop only VEGA services
+        if: always()
+        run: pnpm dev:down

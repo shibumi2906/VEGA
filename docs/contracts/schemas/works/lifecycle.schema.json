@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "to",
+    "expectedVersion",
+    "revisionId",
+    "hash",
+    "reason"
+  ],
+  "properties": {
+    "to": {
+      "enum": [
+        "working",
+        "editing",
+        "approved",
+        "release_preparation",
+        "released",
+        "archived"
+      ]
+    },
+    "expectedVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revisionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  }
+}

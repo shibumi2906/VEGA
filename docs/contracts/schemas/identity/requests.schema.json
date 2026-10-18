@@ -1,0 +1,556 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vega:identity:requests:v1",
+  "$defs": {
+    "Empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
+    },
+    "Login": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "device": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ]
+    },
+    "Invite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        }
+      },
+      "required": [
+        "email"
+      ]
+    },
+    "AcceptInvitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "token",
+        "password"
+      ]
+    },
+    "ResetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        }
+      },
+      "required": [
+        "email"
+      ]
+    },
+    "ResetPassword": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "token",
+        "password"
+      ]
+    },
+    "ChangePassword": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currentPassword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "currentPassword",
+        "password"
+      ]
+    },
+    "EmailChangeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "currentPassword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "email",
+        "currentPassword"
+      ]
+    },
+    "ConfirmEmailChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "token"
+      ]
+    },
+    "LoginResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "csrfToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "csrfToken"
+      ]
+    },
+    "SessionInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "organizationId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "securityVersion": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "member"
+          ]
+        },
+        "csrfToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "organizationId",
+        "sessionId",
+        "securityVersion",
+        "role",
+        "csrfToken"
+      ]
+    },
+    "InvitationCreated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invitationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "invitationId"
+      ]
+    },
+    "NeutralResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    "MfaEnroll": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "password"
+      ]
+    },
+    "MfaCode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^(?:[0-9]{6}|[a-f0-9]{32})$"
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    "MfaStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "administrator": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "verified",
+        "administrator",
+        "required"
+      ]
+    },
+    "MfaEnrollment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secret": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "secret",
+        "uri"
+      ]
+    },
+    "MfaRecovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recoveryCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "recoveryCodes"
+      ]
+    },
+    "GrantCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "principalKind": {
+          "type": "string",
+          "enum": [
+            "user",
+            "service"
+          ]
+        },
+        "principalId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "projects.create",
+            "projects.read",
+            "projects.manage",
+            "access.manage",
+            "works.read",
+            "works.write",
+            "works.approve",
+            "audit.read"
+          ]
+        },
+        "effect": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "projectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "principalKind",
+        "principalId",
+        "action",
+        "effect"
+      ]
+    },
+    "ProjectCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "approverUserId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rightsHolder": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "person",
+                "organization"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "approverUserId",
+        "rightsHolder"
+      ]
+    },
+    "ApproverChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "userId",
+        "expectedVersion",
+        "reason"
+      ]
+    },
+    "MemberSelect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "userId",
+        "expectedVersion"
+      ]
+    },
+    "ProjectUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "rightsHolder": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "person",
+                "organization"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ]
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "name",
+        "rightsHolder",
+        "expectedVersion"
+      ]
+    },
+    "ProjectLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "archive",
+            "restore",
+            "delete-request",
+            "cancel-delete"
+          ]
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "action",
+        "expectedVersion"
+      ]
+    },
+    "ProjectDuplicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "approverUserId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "name",
+        "approverUserId"
+      ]
+    },
+    "ProjectStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "archived",
+        "deleting"
+      ]
+    }
+  }
+}

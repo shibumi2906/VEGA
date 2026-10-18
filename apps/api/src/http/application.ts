@@ -1,0 +1,89 @@
+import { configureIdempotency } from './private-routes.js';
+import { Idempotency } from '@vega/application';
+import { configureAssets } from '../modules/assets/routes.js';
+import { Assets } from '@vega/application';
+import { configureWorks } from '../modules/works/routes.js';
+import { Works } from '@vega/application';
+import { configureOperations } from '../modules/operations/routes.js';
+import { Operations } from '@vega/application';
+import { configureProjects } from '../modules/projects/routes.js';
+import { Projects } from '@vega/application';
+import { configureAccess } from '../modules/access/routes.js';
+import { AccessService } from '@vega/application';
+import { configureWeb } from './web.js';
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { AppModule } from '../app.module.js';
+import { configureFoundation, httpErrorHandler, notFoundHandler } from './foundation.js';
+import type { IdentityService } from '@vega/application';
+import { configureIdentity } from '../modules/identity/routes.js';
+class FoundationAdapter extends FastifyAdapter {
+  override setErrorHandler(): ReturnType<FastifyAdapter['setErrorHandler']> {
+    return super.setErrorHandler(httpErrorHandler);
+  }
+  override setNotFoundHandler(): ReturnType<FastifyAdapter['setNotFoundHandler']> {
+    return super.setNotFoundHandler(notFoundHandler);
+  }
+}
+export async function createApplication(
+  options: Parameters<typeof configureFoundation>[1] & {
+    identity?: IdentityService;
+    storage?: ConstructorParameters<typeof Assets>[1];
+    contentPool?: IdentityService['pool'];
+    webDirectory?: string;
+    https?: { key: Buffer; cert: Buffer };
+  } = { ready: async () => false },
+) {
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FoundationAdapter({
+      ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+      ...(options.https ? { https: options.https } : {}),
+    }),
+    { logger: false, ...(options.https ? { httpsOptions: options.https } : {}) },
+  );
+  await app.init();
+  configureFoundation(app.getHttpAdapter().getInstance(), options);
+  if (options.identity)
+    configureIdempotency(
+      app.getHttpAdapter().getInstance(),
+      new Idempotency(options.contentPool ?? options.identity.pool),
+    );
+  if (options.identity)
+    configureOperations(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Operations(options.contentPool ?? options.identity.pool, options.identity),
+    );
+  if (options.identity)
+    configureAccess(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new AccessService(options.contentPool ?? options.identity.pool, options.identity),
+    );
+  if (options.identity)
+    configureProjects(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Projects(options.contentPool ?? options.identity.pool, options.identity),
+    );
+  if (options.identity)
+    configureWorks(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Works(options.contentPool ?? options.identity.pool, options.identity),
+    );
+  if (options.identity && options.storage)
+    configureAssets(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Assets(
+        new Projects(options.contentPool ?? options.identity.pool, options.identity),
+        options.storage,
+      ),
+    );
+  if (options.identity) configureIdentity(app.getHttpAdapter().getInstance(), options.identity);
+  if (options.webDirectory) configureWeb(app.getHttpAdapter().getInstance(), options.webDirectory);
+  return app;
+}

@@ -1,5 +1,5 @@
 // Explicit maintenance command; normal installation uses the checked-in lockfiles.
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const majors = {
   pnpm: 10,
@@ -27,6 +27,12 @@ const majors = {
   '@types/pg': 8,
 };
 
+// Preserve newly introduced package families when this explicit maintenance command is used.
+const previous = JSON.parse(
+  await readFile(new URL('../../toolchain.lock.json', import.meta.url), 'utf8'),
+);
+for (const [name, entry] of Object.entries(previous.packages))
+  if (majors[name] === undefined) majors[name] = Number(entry.version.split('.')[0]);
 const packages = Object.fromEntries(
   await Promise.all(
     Object.entries(majors).map(async ([name, major]) => {

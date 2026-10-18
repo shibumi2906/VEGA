@@ -1,0 +1,25 @@
+entity,table,migration,access
+Organization,public.organizations,0002_identity.sql,app select only
+User,public.users,0002_identity.sql,no hash column
+Membership,public.memberships,0002_identity.sql,composite organization/user foreign key
+PasswordCredential,identity_private.password_credentials,0002_identity.sql,explicit authentication functions only
+OperatorAudit,identity_private.operator_audit,0002_identity.sql,operator/migrator only
+IdentityToken,public.identity_tokens,0003_identity_tokens.sql,digest only; purpose and atomic consumption
+AuthSession,public.auth_sessions,0004_sessions.sql,digest only; live security version
+RateLimit,public.identity_rate_limits,0004_sessions.sql,atomic database buckets
+IdentityNotification,public.identity_notifications,0005_identity_notifications.sql,non-secret durable notices
+WorkDecision,public.work_decisions,0016_work_lifecycle.sql,immutable exact revision approval
+WorkingDocument,public.working_documents,0017_working_documents.sql,separate id epoch and CAS
+DocumentCommand,public.document_commands,0017_working_documents.sql,append only provenance
+Upload,public.asset_uploads,0018_uploads.sql,quarantine state and immutable object keys
+Asset,public.assets,0019_asset_rights.sql,scoped immutable resource
+AssetVersion,public.asset_versions,0019_asset_rights.sql,immutable version and clean upload
+AssetRendition,public.asset_renditions,0019_asset_rights.sql,same protected upload gateway
+LicenseVersion,public.license_versions,0019_asset_rights.sql,immutable terms and evidence version
+UsageLink,public.usage_links,0019_asset_rights.sql,exact scoped asset license and work revision
+OutboxEvent,public.outbox_events,0020_outbox_inbox.sql,immutable envelope
+OutboxDelivery,public.outbox_delivery,0020_outbox_inbox.sql,mutable attempts and ack
+InboxReceipt,public.inbox_receipts,0020_outbox_inbox.sql,append only consumer receipt
+LicenseProjection,public.license_projection,0020_outbox_inbox.sql,transactional ordered consumer effect
+BusinessOperation,public.business_operations,0021_http_idempotency.sql,permanent operation id
+IdempotencyRecord,public.idempotency_records,0021_http_idempotency.sql,scoped atomic result

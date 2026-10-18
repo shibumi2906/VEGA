@@ -1,0 +1,210 @@
+{
+  "stages": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+  ],
+  "date": "2026-10-18",
+  "status": "PASS",
+  "local_only": true,
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 392
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 485
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 535
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 492
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 383
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 385
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 2420
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 1974
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 21895
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 23063
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 2509
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 648
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 7662
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 777
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 630
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 853
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1225
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 54900
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 6624
+      }
+    ]
+  },
+  "security": {
+    "tests": 34,
+    "pass": 34,
+    "fail": 0,
+    "registered_openapi_operations": 54,
+    "environment": [
+      "PostgreSQL app-role",
+      "MinIO private S3",
+      "SMTP",
+      "real HTTPS",
+      "Chrome",
+      "Docker isolated Python scanner"
+    ]
+  },
+  "download_revocation": {
+    "ms": 150,
+    "already_sent_bytes": 278528,
+    "asserted_max_ms": 1000
+  },
+  "dev_migrations": {
+    "first": {
+      "applied": 8,
+      "previouslyApplied": 15
+    },
+    "second": {
+      "applied": 0,
+      "previouslyApplied": 23
+    }
+  },
+  "resolved_findings": [
+    "Lint no-control-regex: filename validation now uses character codes",
+    "New file formatting and worker tsconfig path corrected",
+    "Fixture return types and validated local credential types corrected",
+    "0023 preserves service_key/account audit targets when adding license; all old auth/service tests pass",
+    "UoW join is explicitly enabled by Idempotency.atomic only; same pool/company/actor required"
+  ],
+  "not_run": [
+    "Remote CI",
+    "User acceptance",
+    "Production deployment",
+    "Large immutable snapshot benchmark"
+  ],
+  "sha256": {
+    ".github/workflows/quality.yml": "449fc7327532f054fc505b8634aa656590adbcb65e5cc0a0f32d42b3f2ae123e",
+    "apps/api/src/http/application.ts": "f7bf7b6acbb91aa0cc563d7d6e958df7bdc45298094840748e59a257fa8dc90f",
+    "apps/api/src/http/private-routes.ts": "a603e618c3b444558d1a97b7464d8127bc55a91307dc0a698d2b874c7caa3162",
+    "apps/api/src/modules/assets/download.controller.ts": "9bddf1c0c48e56ff57c464724c9f7887030ee40b20045e980bf1120824b9166e",
+    "apps/api/src/modules/assets/routes.ts": "0e7b4917aeb705b3a0be968b748eb7116eac6dc45ec1d7c1275923749701c445",
+    "apps/converter/pyproject.toml": "7e89a1f987015b9b359dd4bf5b328cbe3d06925e3008acefefbf60ab81853d28",
+    "apps/converter/uv.lock": "3465139ca265d14074d433f7cb296a97b96f4d60193c071e2370f368b0b43438",
+    "apps/converter/vega_converter/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "apps/converter/vega_converter/__main__.py": "87c0c7f336cc550965216b229556e40dec1b80bf534651fa039e918aa58ac7bb",
+    "apps/web/src/features/assets/AssetLibrary.tsx": "553427d7a6646d777e73d507a057635c4a2deded7883b1d14a87d062a336d895",
+    "apps/web/src/features/projects/ProjectsScreen.tsx": "fde7e9e5b01f4e61f13c0efd526ff52de69cda338572743caba45e464882d56f",
+    "apps/web/src/features/rights/LicenseEditor.tsx": "31e22d9857f575ff0af3af3ba136668165fc502975940d3065350d31561dc014",
+    "apps/worker/src/handlers/import.handler.ts": "aeb1e66ff0ea58b4d7de6f56463d2e9329a2fc9fea684a073abfc707227d8e4c",
+    "apps/worker/src/handlers/outbox.handler.ts": "2b39887fe5a28ba088e40dcf14903b621c202ca067ce97cf7f45a3f43dce4df8",
+    "apps/worker/src/index.ts": "4d4639df23f1e930473f2944a1414789b7c12eb0ab1849669cc9e4af55bb9240",
+    "database/migrations/0016_work_lifecycle.sql": "5efd90dd15e3289a5bf2b4a7d9988f8f40e9f569e43e6e7967db9550b68ea29a",
+    "database/migrations/0017_working_documents.sql": "256ffd5043461156f4a69097d02d00204eaa33f61858ead8be6f792f4886a31c",
+    "database/migrations/0018_uploads.sql": "60bb3b4721b6b5db1dc5fd1109e3c1b1e60650385fc610121613c2e67714ab75",
+    "database/migrations/0019_asset_rights.sql": "029200338b2b85d4622bbf31764551e0989808bcd53af95b63dd0637a8aa42d5",
+    "database/migrations/0020_outbox_inbox.sql": "00964ebd2bea7c01f1674f9ab5981b377035a91d9e819fab220649a3f2a84706",
+    "database/migrations/0021_http_idempotency.sql": "6ce902bcbe0232fceca64196c5e17cd4d744dcf39264c0092e49f96e613c958c",
+    "database/migrations/0022_operation_integrity.sql": "522915375097ad7496e60647696ba3396c4cc14fbb8b015a16471d9ec0326e96",
+    "database/migrations/0023_audit_target_compatibility.sql": "81c0c0c66a7c709ad611227c2064281887e49c419feb6b073546c910ac313cf8",
+    "infra/containers/converter.Dockerfile": "2b61fcb835e93d73a54c9903815856174f320b36a9f4ce045e1361eb5f829aa7",
+    "packages/application/src/assets/scanner.ts": "2686a3e3c60a580832da6e4cc328b48d66791a78ab1d65c377461f3cba60862f",
+    "packages/application/src/assets/service.ts": "e84097355bce3e759b9d278f640373568eb1870c7fa597f7010896cc0c0de98a",
+    "packages/application/src/operations/events.ts": "7f0d67339059a2649d1f6c78e8b43def54f0901145e878ae1c3958adef5aaf22",
+    "packages/application/src/operations/idempotency.ts": "e29f958748217ef7662979462658de3218a9b3f56a3eccac8926f17ac2497c3e",
+    "packages/application/src/operations/service.ts": "c3eac45bab67f2fbc8dee20de555298bfb697f745d0a1822e56c4516207b9542",
+    "packages/application/src/rights/service.ts": "980e7f23cc86e12487e42a6752b021e8e9e8213aa287e961a265d2742e2decd9",
+    "packages/application/src/works/documents.ts": "e5688efc507cf47bc8da2b08566c97e240575807339825232404800def9649d6",
+    "packages/application/src/works/service.ts": "78db50e42a13b13f19e2b164a1b1b55dfa1a7101474c6317baec5a455d8b577e",
+    "packages/domain/src/rights/index.ts": "8073c3d1410fbb1392d4476d5bb782198b4a3e4a63f07745b781e3208fff2aa6",
+    "packages/domain/src/works/lifecycle.ts": "34913a31a17f1cf0004bdb9b55aa6d2bab7383a8e96bd90209e16ea521225550",
+    "packages/persistence/src/operations/events.ts": "265fc8e8ace12bb0c228adab7214e1258b7f57127a7c9ff526f2b55d8f859eb0",
+    "packages/persistence/src/unit-of-work.ts": "d22b9332dd01546f635b746afc1cead9af3c384aac824761f506d3122f1afbea",
+    "packages/platform/src/index.ts": "12f1c9faac66b9c68c65b051c9bc15b32229a6b9b694bf2d542fbd4308e12209",
+    "packages/platform/src/storage/s3.ts": "d9e5aef73ad257f664349d040e1fb6b71c30f69b2fd054edd42e4861d7764f4f",
+    "pnpm-lock.yaml": "c8a650347d7f9077d46b2066f79c252c6188a9e76378a18b91656a4ec7fd5683",
+    "tests/e2e/assets.spec.ts": "22e6942fa9d16c8a71f2c080dbf44a4fd5da7d64a8c5f9f1fa5addc6b375da8c",
+    "tests/integration/idempotency/requests.ts": "f659562fedd5179cd51f4bcfe71eb735afecbf76cbb2f5fcb1e2fd8f08a15abe",
+    "tests/integration/works/documents.ts": "0a7d4513dfcc81963c09f24faf43314f0bb6d7a5184e23cae51559b3396f72c9",
+    "tests/integration/works/events.ts": "7c6ca5b15f1a7edd589b14df7d4fe9e9a09df43e7535f557b4d9766d5743237d",
+    "tests/integration/works/lifecycle.ts": "300a8e9402324e5e8397611b2f0a239993e0dcf7d666ce5bad498750329dee96",
+    "tests/integration/works/revisions.ts": "7c95160d12c24cbcc7b84d2b1c1a8ea3ba4764feef3ba99bd3522fd25c901ac8",
+    "tests/integration/works/rights.ts": "520f8c5cf96b4e7cecaf5118166a4496814c52d138c73ec7ba267afa400fcb95",
+    "tests/integration/works/scanner.ts": "aba187e11b0e2cf2889cced07e33cf517b46303a9fa5bddf6a139206fdfadf45",
+    "tests/integration/works/uploads.ts": "c8e908d1c640c103fd4b97728b55e0a6c9dee2febd6114f0174c0c6c5fc8b5b0",
+    "tests/security/downloads/gateway.ts": "ca00eebe012a4afb964949c34dbfc1b721a265ecbde24e87039693545df87494",
+    "tests/security/identity.test.ts": "2b76a656253f783343863d343e0313c5a2809420f161348604acd5be59ca31ed"
+  }
+}

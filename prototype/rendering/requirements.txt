@@ -1,0 +1,2 @@
+# Only missing authoring helper. python-docx/pypdf come from the pinned bundled runtime.
+fonttools==4.60.1

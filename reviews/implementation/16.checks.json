@@ -1,0 +1,100 @@
+{
+  "local_only": true,
+  "results": [
+    {
+      "label": "toolchain:check",
+      "exit_code": 0,
+      "elapsed_ms": 428
+    },
+    {
+      "label": "docs:check",
+      "exit_code": 0,
+      "elapsed_ms": 537
+    },
+    {
+      "label": "docs:test",
+      "exit_code": 0,
+      "elapsed_ms": 638
+    },
+    {
+      "label": "trace:check",
+      "exit_code": 0,
+      "elapsed_ms": 519
+    },
+    {
+      "label": "fixtures:check",
+      "exit_code": 0,
+      "elapsed_ms": 363
+    },
+    {
+      "label": "contracts:check",
+      "exit_code": 0,
+      "elapsed_ms": 411
+    },
+    {
+      "label": "lint",
+      "exit_code": 0,
+      "elapsed_ms": 2174
+    },
+    {
+      "label": "format:check",
+      "exit_code": 0,
+      "elapsed_ms": 1384
+    },
+    {
+      "label": "build",
+      "exit_code": 0,
+      "elapsed_ms": 17916
+    },
+    {
+      "label": "typecheck",
+      "exit_code": 0,
+      "elapsed_ms": 17406
+    },
+    {
+      "label": "fixtures:test",
+      "exit_code": 0,
+      "elapsed_ms": 2586
+    },
+    {
+      "label": "test:collaboration",
+      "exit_code": 0,
+      "elapsed_ms": 658
+    },
+    {
+      "label": "test:http",
+      "exit_code": 0,
+      "elapsed_ms": 8015
+    },
+    {
+      "label": "test:quality-runner",
+      "exit_code": 0,
+      "elapsed_ms": 941
+    },
+    {
+      "label": "db:bootstrap",
+      "exit_code": 0,
+      "elapsed_ms": 630
+    },
+    {
+      "label": "test:database",
+      "exit_code": 0,
+      "elapsed_ms": 1549
+    },
+    {
+      "label": "test:identity",
+      "exit_code": 0,
+      "elapsed_ms": 1179
+    },
+    {
+      "label": "test:security",
+      "exit_code": 0,
+      "elapsed_ms": 10538
+    },
+    {
+      "label": "test:tree",
+      "exit_code": 0,
+      "elapsed_ms": 7295
+    }
+  ]
+}

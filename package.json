@@ -8,13 +8,13 @@
     "pnpm": "10.34.7"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @vega/web --filter @vega/api dev",
+    "dev": "pnpm build && pnpm dev:identity",
     "dev:web": "pnpm --filter @vega/web dev",
     "dev:api": "pnpm --filter @vega/api dev",
-    "lint": "eslint apps packages tools *.mjs",
-    "typecheck": "pnpm --recursive typecheck && tsc -p tools/database/tsconfig.json --noEmit",
+    "lint": "eslint apps packages tools prototype tests *.mjs",
+    "typecheck": "pnpm --recursive typecheck && tsc -p tools/tsconfig.json --noEmit",
     "build": "pnpm --recursive build",
-    "format:check": "prettier --check apps packages tools/dev tools/database tests/integration/database package.json pnpm-workspace.yaml tsconfig.base.json *.mjs infra/compose/*.yaml",
+    "format:check": "prettier --check apps packages tools/dev tools/database tools/operator tools/testing tests prototype/screens prototype/collaboration prototype/rendering package.json pnpm-workspace.yaml tsconfig.base.json tools/tsconfig.json *.mjs infra/compose/*.yaml .github/workflows/*.yml",
     "toolchain:check": "node tools/dev/check-toolchain.mjs",
     "smoke": "node tools/dev/smoke.mjs",
     "docs:check": "python -X utf8 tools/docs/check_implementation_plan.py",
@@ -28,18 +28,49 @@
     "db:migrate": "tsx tools/database/migrate.ts",
     "test:database": "tsx --test tests/integration/database/migrations.test.ts",
     "fixtures:check": "python -X utf8 tools/testing/build_corpus.py --check",
-    "fixtures:test": "python -X utf8 -m unittest discover -s tools/testing -v && pnpm --filter @vega/testing build && pnpm --filter @vega/testing test"
+    "fixtures:test": "python -X utf8 -m unittest discover -s tools/testing -v && pnpm --filter @vega/testing build && pnpm --filter @vega/testing test",
+    "test:prototype": "playwright test -c prototype/screens/playwright.config.ts",
+    "test:collaboration": "tsx --test prototype/collaboration/collaboration.test.ts",
+    "test:tree": "tsx --test tests/performance/tree/tree.test.ts",
+    "test:http": "pnpm --filter @vega/contracts build && pnpm --filter @vega/api-client build && pnpm --filter @vega/api build && tsx --test tests/contracts/http.test.ts",
+    "contracts:check": "python -X utf8 tools/contracts/generate.py --check",
+    "test:identity": "tsx --test tests/integration/database/identity.test.ts",
+    "admin:bootstrap": "tsx tools/operator/bootstrap-admin.ts",
+    "dev:identity": "tsx tools/dev/identity-server.ts",
+    "quality": "tsx tools/dev/check.ts",
+    "quality:static": "tsx tools/dev/check.ts --profile static",
+    "quality:integration": "tsx tools/dev/check.ts --profile integration",
+    "test:quality-runner": "tsx --test tools/dev/check.test.ts",
+    "test:security": "tsx --test tests/security/identity.test.ts",
+    "mail:retry-notices": "tsx tools/operator/retry-notices.ts",
+    "admin:mfa-recovery": "tsx tools/operator/mfa-recovery.ts"
   },
   "devDependencies": {
-    "pnpm": "10.34.7",
-    "typescript": "5.9.3",
-    "eslint": "10.13.0",
     "@eslint/js": "10.0.1",
-    "typescript-eslint": "8.71.2",
-    "prettier": "3.9.10",
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "@types/prop-types": "15.7.15",
+    "@types/react": "19.3.0",
+    "eslint": "10.13.0",
     "eslint-config-prettier": "10.1.8",
+    "pnpm": "10.34.7",
+    "prettier": "3.9.10",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.12",
+    "prosemirror-schema-basic": "1.2.5",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.42.6",
+    "react": "19.3.1",
     "tsx": "4.23.15",
-    "@types/node": "24.19.2"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.2",
+    "y-prosemirror": "1.3.7",
+    "yjs": "13.6.33"
   },
-  "type": "module"
+  "type": "module",
+  "pnpm": {
+    "overrides": {
+      "fastify": "5.12.7"
+    }
+  }
 }

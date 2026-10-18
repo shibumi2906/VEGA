@@ -1,0 +1,64 @@
+import base64, binascii, io, json, os, socket, struct, sys, zipfile, zlib
+LIMIT=16*1024*1024
+
+def inspect(data,mime):
+    if not data or len(data)>LIMIT: raise ValueError('size')
+    if b'EICAR-STANDARD-ANTIVIRUS-TEST-FILE' in data: raise ValueError('scanner_signature')
+    if mime=='text/plain':
+        text=data.decode('utf-8',errors='strict')
+        if any(ord(c)<32 and c not in '\n\r\t' for c in text): raise ValueError('text_control')
+    elif mime=='application/zip':
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries=archive.infolist()
+            if len(entries)>100 or sum(e.file_size for e in entries)>LIMIT: raise ValueError('archive_bomb')
+            for e in entries:
+                if e.is_dir(): continue
+                if e.flag_bits&1 or e.filename.startswith(('/', '\\')) or '..' in e.filename.replace('\\','/').split('/') or not e.filename.endswith('.txt') or e.file_size>1024*1024 or e.file_size>max(e.compress_size,1)*100: raise ValueError('archive_entry')
+                inspect(archive.read(e),'text/plain')
+    elif mime=='image/png':
+        if data[:8]!=b'\x89PNG\r\n\x1a\n': raise ValueError('png_header')
+        offset=8;compressed=bytearray();width=height=0;ended=False
+        while offset<len(data):
+            if offset+12>len(data): raise ValueError('png_truncated')
+            length=struct.unpack('>I',data[offset:offset+4])[0];kind=data[offset+4:offset+8];end=offset+8+length
+            if end+4>len(data) or zlib.crc32(data[offset+4:end])&0xffffffff!=struct.unpack('>I',data[end:end+4])[0]: raise ValueError('png_crc')
+            chunk=data[offset+8:end]
+            if kind==b'IHDR':
+                if offset!=8 or length!=13: raise ValueError('png_ihdr')
+                width,height,depth,color,compression,filtering,interlace=struct.unpack('>IIBBBBB',chunk)
+                if width<1 or height<1 or width*height>4000000 or depth!=8 or color not in (0,2,6) or compression or filtering or interlace: raise ValueError('png_profile')
+            elif kind==b'IDAT': compressed.extend(chunk)
+            elif kind==b'IEND':
+                if length or end+4!=len(data): raise ValueError('png_end')
+                ended=True
+            elif kind[0]&32==0: raise ValueError('png_chunk')
+            offset=end+4
+        if not ended or not width: raise ValueError('png_incomplete')
+        decoder=zlib.decompressobj();raw=decoder.decompress(compressed,LIMIT+1)
+        channels={0:1,2:3,6:4}[color]
+        if len(raw)>LIMIT or not decoder.eof or decoder.unused_data or len(raw)!=height*(1+width*channels): raise ValueError('png_pixels')
+    else: raise ValueError('mime')
+
+def main():
+    try:
+        payload=sys.stdin.buffer.read(24*1024*1024+1)
+        if len(payload)>24*1024*1024: raise ValueError('protocol_size')
+        request=json.loads(payload)
+        if request.get('operation')=='sandbox_probe':
+            network=False
+            try:
+                with socket.create_connection(('1.1.1.1',443),timeout=.2): network=True
+            except OSError: pass
+            writable=True
+            try:
+                with open('/unexpected-write','w') as f: f.write('probe')
+            except OSError: writable=False
+            result={'network':network,'rootWritable':writable,'uid':os.getuid(),'secretPresent':any(k.startswith('VEGA_') for k in os.environ)}
+        elif request.get('operation')=='inspect':
+            if set(request)!={'operation','mime','bytes'}: raise ValueError('protocol_fields')
+            inspect(base64.b64decode(request['bytes'],validate=True),request['mime']);result={'state':'clean','scanner':'vega-format-policy-v1'}
+        else: raise ValueError('operation')
+    except (ValueError,KeyError,TypeError,UnicodeError,zipfile.BadZipFile,binascii.Error,zlib.error,struct.error): result={'state':'rejected','scanner':'vega-format-policy-v1'}
+    print(json.dumps(result))
+
+if __name__=='__main__': main()

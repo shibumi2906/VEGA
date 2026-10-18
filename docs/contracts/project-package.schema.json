@@ -4,36 +4,152 @@
   "title": "VEGA project package",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "exported_at", "project", "manifest"],
+  "required": [
+    "schema_version",
+    "exported_at",
+    "project",
+    "manifest"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "exported_at": { "type": "string", "format": "date-time" },
+    "schema_version": {
+      "const": "1.1"
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "project": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "organization_id", "title", "status", "source_language"],
+      "required": [
+        "id",
+        "organization_id",
+        "title",
+        "status",
+        "source_language"
+      ],
       "properties": {
-        "id": { "type": "string", "format": "uuid" },
-        "organization_id": { "type": "string", "format": "uuid" },
-        "title": { "type": "string", "minLength": 1 },
-        "status": { "enum": ["working", "editing", "approved", "release_preparation", "released", "archived"] },
-        "source_language": { "enum": ["en", "de", "fr", "es", "pt", "tr", "id", "ar", "zh", "ja", "th", "vi", "ko", "hi", "it", "ru", "sw", "ha", "am"] }
-      }
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "active",
+            "archived",
+            "deleting"
+          ]
+        },
+        "source_language": {
+          "enum": [
+            "en",
+            "de",
+            "fr",
+            "es",
+            "pt",
+            "tr",
+            "id",
+            "ar",
+            "zh",
+            "ja",
+            "th",
+            "vi",
+            "ko",
+            "hi",
+            "it",
+            "ru",
+            "sw",
+            "ha",
+            "am"
+          ]
+        },
+        "previous_status": {
+          "enum": [
+            "active",
+            "archived",
+            null
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "deleting"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "previous_status"
+            ],
+            "properties": {
+              "previous_status": {
+                "enum": [
+                  "active",
+                  "archived"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous_status": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
     },
     "manifest": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "media_type", "sha256", "size"],
+        "required": [
+          "path",
+          "media_type",
+          "sha256",
+          "size"
+        ],
         "properties": {
-          "path": { "type": "string", "minLength": 1 },
-          "media_type": { "type": "string", "minLength": 1 },
-          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-          "size": { "type": "integer", "minimum": 0 },
-          "entity_type": { "type": "string" },
-          "entity_id": { "type": "string", "format": "uuid" },
-          "version": { "type": "integer", "minimum": 1 }
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     }

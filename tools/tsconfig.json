@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true
+  },
+  "include": [
+    "**/*.ts",
+    "../tests/contracts/**/*.ts",
+    "../tests/integration/**/*.ts",
+    "../tests/performance/**/*.ts",
+    "../tests/security/**/*.ts",
+    "../prototype/collaboration/model.ts",
+    "../prototype/collaboration/collaboration.test.ts",
+    "../prototype/screens/*.ts",
+    "../tests/e2e/**/*.ts"
+  ]
+}

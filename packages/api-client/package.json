@@ -1,0 +1,14 @@
+{
+  "name": "@vega/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vega/contracts": "workspace:*"
+  }
+}

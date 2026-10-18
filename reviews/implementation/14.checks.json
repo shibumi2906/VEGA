@@ -1,0 +1,27 @@
+{
+  "dataset": "vega.synthetic.v1",
+  "epubcheck": "5.3.0; 0 errors; 0 warnings",
+  "visual_review": [
+    "word-1.png",
+    "chromium-1.png",
+    "epub-1.png"
+  ],
+  "files": {
+    "sample.docx": {
+      "sha256": "fe573873a606c73cb499dc7e2c16dbddc7381274e0850aeaafc6fb46ffaecfa5",
+      "bytes": 60859
+    },
+    "sample.pdf": {
+      "sha256": "092868dc0bfdf43001c1e248b2d838a4ba253ebc5260201bc765512435680c80",
+      "bytes": 49864
+    },
+    "sample.epub": {
+      "sha256": "6880e1dc4c20b39afc1ff9e2e3bd357c61984a324d8f1253e53d73ea8ea5d606",
+      "bytes": 57635
+    },
+    "word.pdf": {
+      "sha256": "e99917dfac748545407b50368e843a339dabf1060cf2248885b8c4f16b1dede5",
+      "bytes": 691392
+    }
+  }
+}

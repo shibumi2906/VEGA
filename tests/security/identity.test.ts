@@ -1,0 +1,1710 @@
+import { verifyIdempotency } from '../integration/idempotency/requests.js';
+import { verifyEvents } from '../integration/works/events.js';
+import { verifyAssetLibrary } from '../e2e/assets.spec.js';
+import { verifyRights } from '../integration/works/rights.js';
+import { verifyDownloads } from './downloads/gateway.js';
+import { verifyScanner } from '../integration/works/scanner.js';
+import { verifyUploads } from '../integration/works/uploads.js';
+import { S3Storage } from '../../packages/platform/src/index.js';
+import { localEnvironment } from '../../tools/dev/services.mjs';
+import { verifyDocuments } from '../integration/works/documents.js';
+import { verifyLifecycle } from '../integration/works/lifecycle.js';
+import { verifyRevisions } from '../integration/works/revisions.js';
+import { canonicalJson, contentHash, type SnapshotNode } from '../../packages/domain/dist/index.js';
+import { allowed, type Grant, type Principal } from '../../packages/domain/dist/index.js';
+import { chromium } from '@playwright/test';
+import { totp } from '../../packages/application/src/identity/mfa-crypto.js';
+import assert from 'node:assert/strict';
+import { randomUUID, randomBytes } from 'node:crypto';
+import { request as httpsRequest } from 'node:https';
+import { before, after, test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import {
+  Pool,
+  UnitOfWork,
+  WorksRepository,
+  Argon2PasswordHasher,
+} from '../../packages/persistence/src/index.js';
+import {
+  IdentityService,
+  ServiceAccounts,
+  AccessService,
+  Projects,
+  IdentityError,
+  identityDefaults,
+  LocalSmtpMail,
+  type Mail,
+  type MailPort,
+} from '../../packages/application/dist/index.js';
+import { configuration } from '../../tools/database/config.js';
+import { migrate } from '../../tools/database/migrate.js';
+import { localCertificate } from '../../tools/testing/tls.mjs';
+import { createApplication } from '../../apps/api/dist/http/application.js';
+
+const owner = new Pool(configuration('vega_test', 'migrator'));
+const pool = new Pool({ ...configuration('vega_test', 'app'), max: 8 });
+const authPool = new Pool({ ...configuration('vega_test', 'identity'), max: 8 });
+const password = 'Synthetic password only 1820';
+const hasher = new Argon2PasswordHasher();
+class Catcher implements MailPort {
+  messages: Mail[] = [];
+  private smtp = new LocalSmtpMail();
+  async send(mail: Mail) {
+    await this.smtp.send(mail);
+    this.messages.push(mail);
+  }
+  token(to: string, purpose: string): string {
+    const message = this.messages.findLast(
+      (mail) => mail.to === to && mail.subject === 'VEGA ' + purpose,
+    );
+    const token = message?.text.match(/#token=([a-f0-9]{64})/)?.[1];
+    if (!token) throw new Error('Expected synthetic mail link not found');
+    return token;
+  }
+}
+const storage = new S3Storage(
+  'http://127.0.0.1:19000',
+  'vega-test-assets',
+  'vega_local',
+  localEnvironment().VEGA_OBJECT_PASSWORD!,
+);
+const mail = new Catcher();
+const config = {
+  ...identityDefaults,
+  mfaEncryptionKey: randomBytes(32).toString('hex'),
+  publicOrigin: 'https://127.0.0.1:3443',
+  csrfSecret: randomBytes(32).toString('hex'),
+  loginLimit: 100,
+  ipLimit: 1000,
+  recoveryLimit: 100,
+};
+let identity: IdentityService,
+  operator: IdentityService,
+  app: Awaited<ReturnType<typeof createApplication>>,
+  base: string;
+type Session = { cookie: string; csrf: string; userId: string };
+let admin: Session;
+let adminRecoveryCodes: string[];
+const adminEmail = `admin-${randomUUID()}@vega.test`;
+type Response = {
+  status: number;
+  body: string;
+  json: Record<string, unknown>;
+  headers: import('node:http').IncomingHttpHeaders;
+  encrypted: boolean;
+};
+async function http(
+  method: string,
+  path: string,
+  body?: unknown,
+  session?: Session,
+  extra: Record<string, string> = {},
+  versionHeader = true,
+): Promise<Response> {
+  return await new Promise((resolve, reject) => {
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const headers = {
+      origin: config.publicOrigin,
+      ...(payload
+        ? {
+            'content-type': 'application/json',
+            'content-length': String(Buffer.byteLength(payload)),
+          }
+        : {}),
+      ...(session ? { cookie: session.cookie, 'x-csrf-token': session.csrf } : {}),
+      ...(versionHeader && typeof body === 'object' && body !== null && 'expectedVersion' in body
+        ? { 'if-match': `"v${String(body.expectedVersion)}"` }
+        : {}),
+      ...extra,
+    };
+    const request = httpsRequest(
+      new URL('/v1/identity' + path, base),
+      { method, headers, rejectUnauthorized: false },
+      (response) => {
+        const encrypted = 'encrypted' in response.socket && response.socket.encrypted === true;
+        let text = '';
+        response.setEncoding('utf8');
+        response.on('data', (part: string) => {
+          text += part;
+        });
+        response.on('end', () =>
+          resolve({
+            status: response.statusCode!,
+            body: text,
+            json: text ? (JSON.parse(text) as Record<string, unknown>) : {},
+            headers: response.headers,
+            encrypted,
+          }),
+        );
+      },
+    );
+    request.setTimeout(10000, () => request.destroy(new Error('Synthetic HTTPS test timed out')));
+    request.on('error', reject);
+    request.end(payload);
+  });
+}
+async function login(email: string, pass = password): Promise<Session> {
+  const result = await http('POST', '/login', {
+    email,
+    password: pass,
+    device: 'Synthetic test browser',
+  });
+  assert.equal(result.status, 200);
+  const cookie = result.headers['set-cookie']?.[0]?.split(';')[0];
+  assert.ok(cookie);
+  return { cookie, csrf: String(result.json.csrfToken), userId: String(result.json.userId) };
+}
+async function member(): Promise<{ email: string; session: Session }> {
+  const email = `member-${randomUUID()}@vega.test`;
+  assert.equal((await http('POST', '/invitations', { email }, admin)).status, 201);
+  assert.equal(
+    (await http('POST', '/invitations/accept', { token: mail.token(email, 'invite'), password }))
+      .status,
+    204,
+  );
+  return { email, session: await login(email) };
+}
+
+before(async () => {
+  assert.equal((await owner.query('SELECT current_database() AS name')).rows[0].name, 'vega_test');
+  await migrate(owner);
+  // Only synthetic identity data in the explicitly disposable database; never vega_dev.
+  await owner.query('TRUNCATE organizations,identity_rate_limits CASCADE');
+  identity = new IdentityService(authPool, hasher, mail, config);
+  operator = new IdentityService(owner, hasher, mail, config);
+  await storage.initialize();
+  app = await createApplication({
+    storage,
+    identity,
+    contentPool: pool,
+    https: localCertificate(),
+    ready: async () => true,
+    webDirectory: 'apps/web/dist',
+  });
+  await app.listen(0, '127.0.0.1');
+  base = await app.getUrl();
+  config.publicOrigin = new URL(base).origin;
+  await operator.bootstrap(adminEmail);
+  assert.equal(
+    (
+      await http('POST', '/invitations/accept', {
+        token: mail.token(adminEmail, 'bootstrap'),
+        password,
+      })
+    ).status,
+    204,
+  );
+  admin = await login(adminEmail);
+  const enrollment = await http('POST', '/mfa/enroll', { password }, admin);
+  assert.equal(enrollment.status, 200);
+  const confirmation = await http(
+    'POST',
+    '/mfa/confirm',
+    { code: totp(String(enrollment.json.secret), Math.floor(Date.now() / 30000)) },
+    admin,
+  );
+  assert.equal(confirmation.status, 200);
+  adminRecoveryCodes = confirmation.json.recoveryCodes as string[];
+});
+after(async () => {
+  if (app) await app.close();
+  await pool.end();
+  await authPool.end();
+  await owner.end();
+});
+
+test('18 bootstrap is one-time, operator-only, audited; no registration route; mail reaches actual catcher', async () => {
+  await assert.rejects(
+    operator.bootstrap('second-admin@vega.test'),
+    (error: unknown) =>
+      error instanceof IdentityError && error.code === 'BOOTSTRAP_ALREADY_COMPLETED',
+  );
+  await assert.rejects(
+    identity.bootstrap('forbidden-admin@vega.test'),
+    (error: unknown) => error instanceof IdentityError && error.status === 403,
+  );
+  assert.equal(
+    (await http('POST', '/register', { email: 'public@vega.test', password })).status,
+    404,
+  );
+  assert.equal(
+    (
+      await owner.query(
+        "SELECT count(*)::integer AS n FROM identity_private.operator_audit WHERE action='bootstrap_admin_invitation'",
+      )
+    ).rows[0].n,
+    1,
+  );
+  const result = await fetch('http://127.0.0.1:18025/api/v1/messages?limit=200');
+  const messages = (await result.json()) as {
+    messages: { Subject: string; To: { Address: string }[] }[];
+  };
+  assert.ok(
+    messages.messages.some(
+      (message) =>
+        message.Subject === 'VEGA bootstrap' && message.To.some((to) => to.Address === adminEmail),
+    ),
+  );
+  const row = (
+    await owner.query('SELECT token_digest FROM identity_tokens WHERE purpose=$1', ['bootstrap'])
+  ).rows[0];
+  assert.match(row.token_digest, /^[a-f0-9]{64}$/);
+  assert.notEqual(row.token_digest, mail.token(adminEmail, 'bootstrap'));
+});
+test('18 invitation accepts exactly once under concurrency, verifies email and activates membership', async () => {
+  const email = `concurrent-${randomUUID()}@vega.test`;
+  assert.equal((await http('POST', '/invitations', { email }, admin)).status, 201);
+  const token = mail.token(email, 'invite');
+  const responses = await Promise.all([
+    http('POST', '/invitations/accept', { token, password }),
+    http('POST', '/invitations/accept', { token, password }),
+  ]);
+  assert.deepEqual(responses.map((x) => x.status).sort(), [204, 410]);
+  const user = (
+    await authPool.query(
+      'SELECT u.state,u.email_verified_at,m.state AS membership_state FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.email_normalized=$1',
+      [email],
+    )
+  ).rows[0];
+  assert.equal(user.state, 'active');
+  assert.equal(user.membership_state, 'active');
+  assert.ok(user.email_verified_at);
+  assert.equal((await http('POST', '/invitations/accept', { token, password })).status, 410);
+});
+test('18 revoked and expired invitations reject; only active admin can invite', async () => {
+  const who = await member();
+  assert.equal(
+    (await http('POST', '/invitations', { email: 'denied@vega.test' }, who.session)).status,
+    403,
+  );
+  for (const expired of [false, true]) {
+    const email = `invalid-${randomUUID()}@vega.test`;
+    const created = await http('POST', '/invitations', { email }, admin);
+    const id = String(created.json.invitationId),
+      token = mail.token(email, 'invite');
+    if (expired)
+      await owner.query(
+        "UPDATE identity_tokens SET created_at=now()-interval '2 hours',expires_at=now()-interval '5 minutes' WHERE id=$1",
+        [id],
+      );
+    else assert.equal((await http('DELETE', '/invitations/' + id, undefined, admin)).status, 204);
+    assert.equal((await http('POST', '/invitations/accept', { token, password })).status, 410);
+  }
+});
+test('19 real HTTPS flags, neutral login errors, CSRF and Origin enforcement', async () => {
+  const who = await member();
+  const response = await http('POST', '/login', { email: who.email, password });
+  assert.ok(response.encrypted);
+  const cookie = response.headers['set-cookie']?.[0] ?? '';
+  for (const flag of ['__Host-vega_session=', 'Path=/', 'Secure', 'HttpOnly', 'SameSite=Lax'])
+    assert.ok(cookie.includes(flag));
+  assert.ok(!cookie.includes('Domain='));
+  const wrong = await http('POST', '/login', { email: who.email, password: 'wrong' }),
+    unknown = await http('POST', '/login', { email: 'unknown@vega.test', password: 'wrong' });
+  assert.equal(wrong.status, 401);
+  assert.equal(unknown.status, 401);
+  assert.equal(
+    (wrong.json.error as { code: string }).code,
+    (unknown.json.error as { code: string }).code,
+  );
+  assert.equal(
+    (await http('POST', '/logout', {}, who.session, { 'x-csrf-token': 'wrong' })).status,
+    403,
+  );
+  assert.equal(
+    (await http('POST', '/logout', {}, who.session, { origin: 'https://evil.vega.test' })).status,
+    403,
+  );
+  assert.equal(
+    (await http('POST', '/login', { email: who.email, password }, undefined, { origin: 'null' }))
+      .status,
+    403,
+  );
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 200);
+});
+test('19 devices, logout, logout-all and block revoke the next request', async () => {
+  const who = await member();
+  const second = await login(who.email);
+  const current = await http('GET', '/session', undefined, who.session);
+  const devices = await http('GET', '/sessions', undefined, who.session);
+  assert.ok((devices.json.items as unknown[]).length >= 2);
+  assert.ok(!devices.body.includes('token_digest'));
+  assert.equal(
+    (await http('DELETE', '/sessions/' + String(current.json.sessionId), undefined, second)).status,
+    204,
+  );
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 401);
+  const third = await login(who.email);
+  assert.equal((await http('POST', '/logout-all', {}, second)).status, 204);
+  assert.equal((await http('GET', '/session', undefined, third)).status, 401);
+  const fourth = await login(who.email);
+  assert.equal((await http('POST', '/users/' + fourth.userId + '/block', {}, admin)).status, 204);
+  assert.equal((await http('GET', '/session', undefined, fourth)).status, 401);
+  assert.equal((await http('POST', '/login', { email: who.email, password })).status, 401);
+  const another = await member();
+  assert.equal((await http('POST', '/logout', {}, another.session)).status, 204);
+  assert.equal((await http('GET', '/session', undefined, another.session)).status, 401);
+});
+test('19 idle and absolute expiry reject; account rate limit returns retry-after', async () => {
+  const who = await member();
+  const second = await login(who.email);
+  const id = String((await http('GET', '/session', undefined, who.session)).json.sessionId);
+  await owner.query(
+    "UPDATE auth_sessions SET last_seen_at=now()-interval '31 minutes' WHERE id=$1",
+    [id],
+  );
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 401);
+  const secondId = String((await http('GET', '/session', undefined, second)).json.sessionId);
+  await owner.query(
+    "UPDATE auth_sessions SET created_at=now()-interval '13 hours',absolute_expires_at=now()-interval '5 minutes' WHERE id=$1",
+    [secondId],
+  );
+  assert.equal((await http('GET', '/session', undefined, second)).status, 401);
+  config.loginLimit = 2;
+  const email = `limited-${randomUUID()}@vega.test`;
+  try {
+    for (let n = 0; n < 3; n++) {
+      const result = await http('POST', '/login', { email, password: 'wrong' });
+      assert.equal(result.status, n < 2 ? 401 : 429);
+      if (n === 2) assert.equal(result.headers['retry-after'], '900');
+    }
+  } finally {
+    config.loginLimit = 100;
+  }
+});
+test('20 reset response does not enumerate accounts; invitation token cannot reset a password', async () => {
+  const who = await member();
+  const existing = await http('POST', '/password/reset-request', { email: who.email }),
+    missing = await http('POST', '/password/reset-request', {
+      email: `missing-${randomUUID()}@vega.test`,
+    });
+  assert.equal(existing.status, 202);
+  assert.equal(missing.status, 202);
+  assert.deepEqual(existing.json, missing.json);
+  const email = `purpose-${randomUUID()}@vega.test`;
+  await http('POST', '/invitations', { email }, admin);
+  const token = mail.token(email, 'invite');
+  assert.equal((await http('POST', '/password/reset', { token, password })).status, 410);
+  assert.equal((await http('POST', '/invitations/accept', { token, password })).status, 204);
+});
+test('20 competing reset consumes once and revokes old sessions; expired token rejects', async () => {
+  const who = await member();
+  const other = await login(who.email);
+  await http('POST', '/password/reset-request', { email: who.email });
+  const token = mail.token(who.email, 'reset');
+  const next = 'Synthetic replacement password 20';
+  const responses = await Promise.all([
+    http('POST', '/password/reset', { token, password: next }),
+    http('POST', '/password/reset', { token, password: next }),
+  ]);
+  assert.deepEqual(responses.map((x) => x.status).sort(), [204, 410]);
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 401);
+  assert.equal((await http('GET', '/session', undefined, other)).status, 401);
+  await login(who.email, next);
+  assert.equal((await http('POST', '/password/reset', { token, password: next })).status, 410);
+  await http('POST', '/password/reset-request', { email: who.email });
+  const expired = mail.token(who.email, 'reset');
+  await owner.query(
+    "UPDATE identity_tokens SET created_at=now()-interval '2 hours',expires_at=now()-interval '5 minutes' WHERE user_id=$1 AND purpose='reset'",
+    [who.session.userId],
+  );
+  assert.equal(
+    (await http('POST', '/password/reset', { token: expired, password: next })).status,
+    410,
+  );
+});
+test('20 password change keeps current device, revokes others and sends notice', async () => {
+  const who = await member();
+  const other = await login(who.email);
+  const next = 'Synthetic changed password 20';
+  assert.equal(
+    (
+      await http(
+        'POST',
+        '/password/change',
+        { currentPassword: 'wrong', password: next },
+        who.session,
+      )
+    ).status,
+    401,
+  );
+  assert.equal(
+    (
+      await http(
+        'POST',
+        '/password/change',
+        { currentPassword: password, password: next },
+        who.session,
+      )
+    ).status,
+    204,
+  );
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 200);
+  assert.equal((await http('GET', '/session', undefined, other)).status, 401);
+  await login(who.email, next);
+  assert.ok(
+    mail.messages.some(
+      (message) => message.to === who.email && message.subject === 'VEGA пароль изменён',
+    ),
+  );
+});
+test('20 email confirmation is bound to current user and new mailbox; old mailbox notified', async () => {
+  const who = await member(),
+    stranger = await member();
+  const other = await login(who.email);
+  const email = `new-${randomUUID()}@vega.test`;
+  assert.equal(
+    (await http('POST', '/email/change-request', { email, currentPassword: password }, who.session))
+      .status,
+    202,
+  );
+  const token = mail.token(email, 'email_change');
+  assert.equal(
+    (await http('POST', '/email/change-confirm', { token }, stranger.session)).status,
+    410,
+  );
+  assert.equal((await http('POST', '/email/change-confirm', { token }, who.session)).status, 204);
+  assert.equal((await http('POST', '/email/change-confirm', { token }, who.session)).status, 410);
+  assert.equal((await http('GET', '/session', undefined, other)).status, 401);
+  assert.equal((await http('GET', '/session', undefined, who.session)).status, 200);
+  await login(email);
+  assert.equal((await http('POST', '/login', { email: who.email, password })).status, 401);
+  assert.ok(
+    mail.messages.some(
+      (message) => message.to === who.email && message.subject === 'VEGA почта изменена',
+    ),
+  );
+});
+test('contracts list only routes that actually exist, with no token fields in device DTO', async () => {
+  assert.equal(
+    (
+      await http('POST', '/password/reset', {
+        token: '0'.repeat(64),
+        password,
+        userId: randomUUID(),
+      })
+    ).status,
+    422,
+  );
+  const server = app.getHttpAdapter().getInstance();
+  let operations = 0;
+  for (const name of ['foundation', 'identity', 'platform', 'works', 'assets']) {
+    const spec = JSON.parse(readFileSync('docs/contracts/' + name + '.openapi.json', 'utf8')) as {
+      servers: { url: string }[];
+      paths: Record<string, Record<string, unknown>>;
+    };
+    const base = spec.servers[0]!.url.replace(/\/$/, '');
+    for (const [path, methods] of Object.entries(spec.paths))
+      for (const method of Object.keys(methods)) {
+        assert.ok(
+          server.hasRoute({
+            method: method.toUpperCase(),
+            url: base + path.replace(/\{([^}]+)\}/g, ':$1'),
+          }),
+        );
+        operations++;
+      }
+  }
+  assert.equal(operations, 54);
+});
+test('20 committed password change survives SMTP failure and its non-secret notice can be retried', async () => {
+  const who = await member();
+  const actor = await identity.authenticate(who.session.cookie.split('=')[1]!);
+  const failing = new IdentityService(
+    authPool,
+    hasher,
+    {
+      send: async () => {
+        throw new Error('Synthetic mail outage');
+      },
+    },
+    config,
+  );
+  const next = 'Synthetic outage replacement 20';
+  await failing.changePassword(actor, password, next);
+  const notice = (
+    await owner.query(
+      "SELECT id,delivery_state,template FROM identity_notifications WHERE user_id=$1 AND template='password_changed' ORDER BY created_at DESC LIMIT 1",
+      [who.session.userId],
+    )
+  ).rows[0];
+  assert.equal(notice.delivery_state, 'failed');
+  await login(who.email, next);
+  await identity.retryNotifications();
+  assert.equal(
+    (
+      await owner.query('SELECT delivery_state FROM identity_notifications WHERE id=$1', [
+        notice.id,
+      ])
+    ).rows[0].delivery_state,
+    'sent',
+  );
+});
+
+test('21 MFA encrypts factors, gates sessions, rejects replay and preserves MFA after password reset', async () => {
+  const { email, session } = await member();
+  const enrolled = await http('POST', '/mfa/enroll', { password }, session);
+  assert.equal(enrolled.status, 200);
+  const secret = String(enrolled.json.secret);
+  const code = totp(secret, Math.floor(Date.now() / 30000));
+  assert.equal((await http('POST', '/mfa/confirm', { code: 'abcdef' }, session)).status, 422);
+  const counters = [-1, 0, 1].map((delta) => totp(secret, Math.floor(Date.now() / 30000) + delta));
+  let invalid = '000000';
+  while (counters.includes(invalid)) invalid = String(Number(invalid) + 1).padStart(6, '0');
+  assert.equal((await http('POST', '/mfa/confirm', { code: invalid }, session)).status, 401);
+  const confirmed = await http('POST', '/mfa/confirm', { code }, session);
+  assert.equal(confirmed.status, 200);
+  const codes = confirmed.json.recoveryCodes as string[];
+  assert.equal(codes.length, 10);
+  const raw = (
+    await owner.query('SELECT * FROM identity_private.mfa_factors WHERE user_id=$1', [
+      session.userId,
+    ])
+  ).rows[0];
+  assert.ok(!JSON.stringify(raw).includes(secret));
+  const pending = await login(email);
+  assert.equal((await http('GET', '/sessions', undefined, pending)).status, 403);
+  assert.equal((await http('POST', '/mfa/challenge', { code }, pending)).status, 401);
+  assert.equal((await http('POST', '/mfa/challenge', { code: codes[0] }, pending)).status, 204);
+  assert.equal((await http('POST', '/mfa/challenge', { code: codes[0] }, pending)).status, 401);
+  assert.equal((await http('GET', '/sessions', undefined, pending)).status, 200);
+  await http('POST', '/password/reset-request', { email });
+  assert.equal(
+    (await http('POST', '/password/reset', { token: mail.token(email, 'reset'), password })).status,
+    204,
+  );
+  const resetSession = await login(email);
+  assert.equal((await http('GET', '/sessions', undefined, resetSession)).status, 403);
+  const actor = await identity.authenticate(resetSession.cookie.split('=')[1]!, true);
+  await assert.rejects(
+    identity.requireRecentMfa(actor),
+    (error: unknown) => error instanceof IdentityError && error.code === 'MFA_STEP_UP_REQUIRED',
+  );
+  await assert.rejects(pool.query('SELECT * FROM identity_private.mfa_recovery_codes'));
+});
+
+test('21 operator recovery is audited, revokes sessions and requires enrollment rather than bypass', async () => {
+  const { session, email } = await member();
+  await assert.rejects(
+    identity.recoverMfa(session.userId, 'TEST_CASE_21'),
+    (error: unknown) => error instanceof IdentityError && error.code === 'OPERATOR_REQUIRED',
+  );
+  await operator.recoverMfa(session.userId, 'TEST_CASE_21');
+  assert.equal((await http('GET', '/session', undefined, session)).status, 401);
+  const pending = await login(email);
+  assert.equal((await http('GET', '/sessions', undefined, pending)).status, 403);
+  assert.equal((await http('POST', '/mfa/enroll', { password }, pending)).status, 200);
+  assert.equal(
+    (
+      await owner.query('SELECT 1 FROM identity_private.operator_audit WHERE action=$1', [
+        'mfa_recovery:' + session.userId + ':TEST_CASE_21',
+      ])
+    ).rowCount,
+    1,
+  );
+});
+
+test('22 service keys are scoped, rotate atomically, expire, revoke and audit service principals', async () => {
+  const service = new ServiceAccounts(pool, identity);
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const projectId = randomUUID();
+  const created = await service.create(
+    actor,
+    'Synthetic integration',
+    [{ action: 'works.read', projectId }],
+    new Date(Date.now() + 60000),
+  );
+  await new AccessService(pool, identity).create(actor, {
+    principalKind: 'service',
+    principalId: created.accountId,
+    action: 'works.read',
+    effect: 'allow',
+    scope: {},
+    expiresAt: null,
+  });
+  const principal = await service.authorize(created.token, 'works.read', projectId);
+  assert.equal(principal.kind, 'service');
+  assert.equal(principal.id, created.accountId);
+  await assert.rejects(
+    identity.authenticate(created.token),
+    (error: unknown) => error instanceof IdentityError && error.status === 401,
+  );
+  for (const [action, target] of [
+    ['works.write', projectId],
+    ['works.approve', projectId],
+    ['works.read', randomUUID()],
+  ])
+    await assert.rejects(
+      service.authorize(created.token, action!, target!),
+      (error: unknown) => error instanceof IdentityError && error.code === 'SERVICE_SCOPE_DENIED',
+    );
+  const listed = await service.list(actor);
+  assert.ok(!JSON.stringify(listed).includes(created.token));
+  const persisted = (await owner.query('SELECT * FROM service_keys WHERE id=$1', [created.id]))
+    .rows[0];
+  assert.ok(!JSON.stringify(persisted).includes(created.token));
+  const future = new ServiceAccounts(pool, identity, () => new Date(Date.now() + 120000));
+  await assert.rejects(future.authorize(created.token, 'works.read', projectId));
+  const [first, second] = await Promise.allSettled([
+    service.rotate(actor, created.id, new Date(Date.now() + 60000)),
+    service.rotate(actor, created.id, new Date(Date.now() + 60000)),
+  ]);
+  assert.equal([first, second].filter((result) => result.status === 'fulfilled').length, 1);
+  const rotated = [first, second].find((result) => result.status === 'fulfilled');
+  assert.ok(rotated?.status === 'fulfilled');
+  await assert.rejects(service.authorize(created.token, 'works.read', projectId));
+  await service.authorize(rotated.value.token, 'works.read', projectId);
+  await service.revoke(actor, created.accountId);
+  await assert.rejects(service.authorize(rotated.value.token, 'works.read', projectId));
+  assert.ok(
+    (
+      await owner.query(
+        "SELECT 1 FROM service_audit WHERE principal_kind='service' AND principal_id=$1 AND outcome='deny'",
+        [created.accountId],
+      )
+    ).rowCount,
+  );
+  await assert.rejects(pool.query("UPDATE service_audit SET outcome='allow'"));
+  await assert.rejects(
+    service.create(
+      actor,
+      'No approval',
+      [{ action: 'works.approve', projectId }],
+      new Date(Date.now() + 60000),
+    ),
+  );
+});
+
+test('23 real browser invitation, login, MFA, logout-all, reset and expired-link guidance', async () => {
+  const browser = await chromium.launch({
+    ...(process.env.CI ? {} : { channel: 'chrome' }),
+    headless: true,
+  });
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(message.text()));
+  page.on('pageerror', (error) => logs.push(error.message));
+  const email = `browser-${randomUUID()}@vega.test`;
+  try {
+    await context.addCookies([
+      {
+        name: '__Host-vega_session',
+        value: admin.cookie.split('=')[1]!,
+        url: base,
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Lax',
+      },
+    ]);
+    await page.goto(base);
+    assert.equal(
+      (await context.request.get(base + '/v1/identity/session')).status(),
+      200,
+      'Browser session cookie must authenticate',
+    );
+    assert.equal(
+      (await context.request.get(base + '/v1/identity/mfa/status')).status(),
+      200,
+      'Browser MFA status must load',
+    );
+    await page.getByLabel('Почта приглашённого', { exact: true }).fill(email);
+    await page.getByRole('button', { name: 'Пригласить участника', exact: true }).click();
+    await page.getByText('Приглашение отправлено.', { exact: true }).waitFor();
+    await context.clearCookies();
+    const invite = mail.token(email, 'invite');
+    await page.goto(base + '/account/invite#token=' + invite);
+    await page.waitForURL((url) => url.hash === '');
+    assert.ok(!page.url().includes(invite));
+    await page.getByLabel('Новый пароль (не менее 12 символов)', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Принять приглашение', exact: true }).click();
+    await page
+      .getByText('Приглашение принято. Войдите с новым паролем.', { exact: true })
+      .waitFor();
+    await page.getByLabel('Электронная почта', { exact: true }).fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByLabel('Пароль', { exact: true }).press('Enter');
+    await page.getByLabel('Текущий пароль для настройки MFA', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Настроить второй фактор', exact: true }).click();
+    const secret = await page.getByLabel('Ключ настройки MFA', { exact: true }).innerText();
+    await page
+      .getByLabel('Код из приложения', { exact: true })
+      .fill(totp(secret, Math.floor(Date.now() / 30000)));
+    await page.getByRole('button', { name: 'Подтвердить настройку MFA', exact: true }).click();
+    await page.getByRole('heading', { name: 'Сохраните резервные коды', exact: true }).waitFor();
+    const codes = (await page.locator('pre').innerText()).split('\n');
+    await page.getByRole('button', { name: 'Я сохранил коды', exact: true }).click();
+    await page.getByRole('button', { name: 'Выйти на всех устройствах', exact: true }).click();
+    await page.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
+    await page.getByLabel('Почта для восстановления', { exact: true }).fill(email);
+    await page
+      .getByRole('button', { name: 'Запросить восстановление пароля', exact: true })
+      .click();
+    await page
+      .getByText('Если аккаунт допускает восстановление, письмо будет отправлено.', { exact: true })
+      .waitFor();
+    await page.goto(base + '/account/reset#token=' + mail.token(email, 'reset'));
+    await page.getByLabel('Новый пароль для восстановления', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Установить новый пароль', exact: true }).click();
+    await page
+      .getByText('Пароль восстановлен. Войдите снова. Второй фактор сохранён.', { exact: true })
+      .waitFor();
+    await page.getByLabel('Электронная почта', { exact: true }).fill(email);
+    await page.getByLabel('Пароль', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Войти', exact: true }).click();
+    await page.getByLabel('Код MFA или резервный код', { exact: true }).fill(codes[0]!);
+    await page.getByRole('button', { name: 'Подтвердить второй фактор', exact: true }).click();
+    await page.getByRole('heading', { name: 'Устройства', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Выйти на всех устройствах', exact: true }).click();
+    await page.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
+    await page.goto(base + '/account/invite#token=' + invite);
+    await page.getByLabel('Новый пароль (не менее 12 символов)', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Принять приглашение', exact: true }).click();
+    await page.getByText('Ссылка недействительна или истекла.', { exact: false }).waitFor();
+    assert.ok(!logs.join('\n').includes(password));
+    assert.ok(!logs.join('\n').includes(secret));
+    assert.ok(!logs.join('\n').includes(invite));
+    assert.ok(!logs.join('\n').includes(codes[0]!));
+  } catch (error) {
+    await page.screenshot({ path: 'artifacts/quality/security-ui-failure.png', fullPage: true });
+    throw error;
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+test('24 default-deny policy covers contractor expiry, hierarchy, explicit deny and service intersection', async () => {
+  const organizationId = randomUUID(),
+    projectId = randomUUID(),
+    workId = randomUUID(),
+    id = randomUUID();
+  const principal: Principal = { kind: 'user', id, organizationId };
+  const scope = { organizationId, projectId, workId, module: 'director' };
+  const grant: Grant = {
+    principalKind: 'user',
+    principalId: id,
+    action: 'works.read',
+    effect: 'allow',
+    scope: { organizationId, projectId },
+    expiresAt: new Date(Date.now() + 60000),
+  };
+  assert.equal(allowed(principal, 'works.read', scope, [], new Date()), false);
+  assert.equal(allowed(principal, 'works.read', scope, [grant], new Date()), true);
+  assert.equal(
+    allowed(principal, 'works.read', { ...scope, projectId: randomUUID() }, [grant], new Date()),
+    false,
+  );
+  assert.equal(allowed(principal, 'unknown', scope, [grant], new Date()), false);
+  assert.equal(
+    allowed(principal, 'works.read', scope, [grant], new Date(Date.now() + 120000)),
+    false,
+  );
+  assert.equal(
+    allowed(
+      principal,
+      'works.read',
+      scope,
+      [grant, { ...grant, effect: 'deny', scope: { organizationId, workId, projectId } }],
+      new Date(),
+    ),
+    false,
+  );
+  assert.equal(
+    allowed(
+      principal,
+      'works.read',
+      scope,
+      [{ ...grant, scope: { organizationId, module: 'book' } }],
+      new Date(),
+    ),
+    false,
+  );
+  assert.equal(
+    allowed(
+      principal,
+      'works.read',
+      { ...scope, organizationId: randomUUID() },
+      [grant],
+      new Date(),
+    ),
+    false,
+  );
+  const service: Principal = {
+    ...principal,
+    kind: 'service',
+    keyScopes: [{ action: 'works.read', projectId }],
+  };
+  assert.equal(allowed(service, 'works.read', scope, [grant], new Date()), false);
+  assert.equal(
+    allowed(service, 'works.read', scope, [{ ...grant, principalKind: 'service' }], new Date()),
+    true,
+  );
+  assert.equal(
+    allowed(
+      { ...service, keyScopes: [] },
+      'works.read',
+      scope,
+      [{ ...grant, principalKind: 'service' }],
+      new Date(),
+    ),
+    false,
+  );
+  assert.equal(
+    allowed(
+      service,
+      'works.approve',
+      scope,
+      [{ ...grant, principalKind: 'service', action: 'works.approve' }],
+      new Date(),
+    ),
+    false,
+  );
+  const access = new AccessService(pool, identity);
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const adminPrincipal: Principal = {
+    kind: 'user',
+    id: actor.userId,
+    organizationId: actor.organizationId,
+  };
+  assert.equal(
+    await access.check(adminPrincipal, 'works.read', { organizationId: actor.organizationId }),
+    false,
+  );
+  const created = await access.create(actor, {
+    principalKind: 'user',
+    principalId: actor.userId,
+    action: 'works.read',
+    effect: 'allow',
+    scope: {},
+    expiresAt: null,
+  });
+  assert.equal(
+    await access.check(adminPrincipal, 'works.read', { organizationId: actor.organizationId }),
+    true,
+  );
+  const denied = await access.create(actor, {
+    principalKind: 'user',
+    principalId: actor.userId,
+    action: 'works.read',
+    effect: 'deny',
+    scope: {},
+    expiresAt: null,
+  });
+  assert.equal(
+    await access.check(adminPrincipal, 'works.read', { organizationId: actor.organizationId }),
+    false,
+  );
+  await access.revoke(actor, denied.id);
+  await access.revoke(actor, created.id);
+});
+
+test('24 HTTP grant management uses the common server policy and requires recent MFA', async () => {
+  const result = await http(
+    'POST',
+    '/../access/grants',
+    { principalKind: 'user', principalId: admin.userId, action: 'audit.read', effect: 'allow' },
+    admin,
+  );
+  assert.equal(result.status, 200);
+  assert.equal((await http('GET', '/../access/grants', undefined, admin)).status, 200);
+  assert.equal(
+    (await http('DELETE', '/../access/grants/' + String(result.json.id), undefined, admin)).status,
+    204,
+  );
+  const { session } = await member();
+  assert.equal((await http('GET', '/../access/grants', undefined, session)).status, 403);
+});
+
+test('25 FORCE RLS isolates companies, fails closed without context and clears pooled transactions', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const organizationId = randomUUID(),
+    foreignUser = randomUUID();
+  await owner.query('INSERT INTO organizations(id,name) VALUES($1,$2)', [
+    organizationId,
+    'Synthetic second company',
+  ]);
+  await owner.query("INSERT INTO users(id,organization_id,email,state) VALUES($1,$2,$3,'active')", [
+    foreignUser,
+    organizationId,
+    `foreign-${randomUUID()}@vega.test`,
+  ]);
+  const single = new Pool({ ...configuration('vega_test', 'app'), max: 1 });
+  const worker = new Pool(configuration('vega_test', 'worker'));
+  try {
+    for (const table of [
+      'organizations',
+      'users',
+      'memberships',
+      'identity_tokens',
+      'auth_sessions',
+      'identity_notifications',
+      'service_accounts',
+      'service_keys',
+      'service_audit',
+      'access_grants',
+    ]) {
+      assert.equal((await single.query('SELECT * FROM ' + table)).rowCount, 0);
+      const flags = (
+        await owner.query(
+          'SELECT relrowsecurity,relforcerowsecurity,pg_get_userbyid(relowner) AS owner FROM pg_class WHERE oid=$1::regclass',
+          [table],
+        )
+      ).rows[0];
+      assert.equal(flags.relrowsecurity, true);
+      assert.equal(flags.relforcerowsecurity, true);
+      assert.equal(flags.owner, 'vega_migrator');
+    }
+    const roles = (
+      await owner.query(
+        "SELECT rolname,rolsuper,rolbypassrls FROM pg_roles WHERE rolname IN ('vega_app','vega_worker','vega_identity')",
+      )
+    ).rows;
+    assert.equal(roles.length, 3);
+    assert.ok(roles.every((row) => !row.rolsuper && !row.rolbypassrls));
+    await assert.rejects(worker.query('SELECT * FROM users'));
+    const uow = new UnitOfWork(single),
+      context = { organizationId: actor.organizationId, actorId: actor.userId };
+    await uow
+      .run(context, async (client) => {
+        const rows = (await client.query('SELECT organization_id FROM users')).rows;
+        assert.ok(rows.length > 0);
+        assert.ok(rows.every((row) => row.organization_id === actor.organizationId));
+        assert.equal(
+          (await client.query('UPDATE users SET email=email WHERE id=$1', [foreignUser])).rowCount,
+          0,
+        );
+        await assert.rejects(
+          client.query(
+            "INSERT INTO users(id,organization_id,email,state) VALUES($1,$2,$3,'invited')",
+            [randomUUID(), organizationId, `blocked-${randomUUID()}@vega.test`],
+          ),
+        );
+        // Failed statement aborts this transaction; intentional rollback is checked below.
+        throw new Error('SYNTHETIC_ROLLBACK');
+      })
+      .catch((error) => assert.equal(error.message, 'SYNTHETIC_ROLLBACK'));
+    assert.equal((await single.query('SELECT * FROM users')).rowCount, 0);
+    await uow.run({ organizationId, actorId: foreignUser }, async (client) =>
+      assert.equal(
+        (await client.query('SELECT id FROM users WHERE id=$1', [foreignUser])).rowCount,
+        1,
+      ),
+    );
+    assert.equal((await single.query('SELECT * FROM users')).rowCount, 0);
+    await assert.rejects(
+      single.query('SELECT identity_private.credential_for($1)', [actor.userId]),
+    );
+    await assert.rejects(authPool.query('SELECT * FROM access_grants'));
+    const invalid = await http(
+      'POST',
+      '/../access/grants',
+      { principalKind: 'user', principalId: foreignUser, action: 'works.read', effect: 'allow' },
+      admin,
+    );
+    assert.equal(invalid.status, 422);
+    assert.ok(!invalid.body.includes(foreignUser));
+    assert.ok(!invalid.body.includes('foreign key'));
+  } finally {
+    await single.end();
+    await worker.end();
+  }
+});
+
+test('26 mandatory approver, concurrent atomic transfer, membership protection and emergency pause', async () => {
+  const projects = new Projects(pool, identity);
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const first = await member(),
+    second = await member(),
+    third = await member();
+  const created = await projects.create(actor, {
+    name: 'Synthetic project 26',
+    rightsHolder: { kind: 'organization', name: 'Synthetic company' },
+    approverUserId: first.session.userId,
+  });
+  await assert.rejects(
+    projects.run(actor, async (client) => {
+      await client.query(
+        "INSERT INTO projects(id,organization_id,name,rights_holder_kind,rights_holder_name) VALUES($1,$2,'Invalid','person','Synthetic')",
+        [randomUUID(), actor.organizationId],
+      );
+    }),
+  );
+  const initial = await projects.get(actor, created.id);
+  await assert.rejects(
+    projects.run(actor, async (client) => {
+      await client.query("UPDATE project_memberships SET state='revoked' WHERE id=$1", [
+        initial.approver_membership_id,
+      ]);
+    }),
+  );
+  await assert.rejects(
+    projects.revokeMember(actor, created.id, first.session.userId),
+    (error: unknown) => error instanceof IdentityError && error.code === 'TRANSFER_APPROVER_FIRST',
+  );
+  const outcomes = await Promise.allSettled([
+    projects.replaceApprover(actor, created.id, second.session.userId, 1, 'Transfer A'),
+    projects.replaceApprover(actor, created.id, third.session.userId, 1, 'Transfer B'),
+  ]);
+  assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
+  const current = await projects.get(actor, created.id);
+  assert.equal(current.version, 2);
+  const assigned = current.members.find(
+    (row: { id: string }) => row.id === current.approver_membership_id,
+  ) as { user_id: string };
+  const winner = assigned.user_id === second.session.userId ? second : third;
+  const winnerActor = await identity.authenticate(winner.session.cookie.split('=')[1]!);
+  await projects.run(winnerActor, async (client) =>
+    projects.requireApprover(client, winnerActor, created.id),
+  );
+  const firstActor = await identity.authenticate(first.session.cookie.split('=')[1]!);
+  await assert.rejects(
+    projects.run(firstActor, async (client) =>
+      projects.requireApprover(client, firstActor, created.id),
+    ),
+  );
+  await identity.blockUser(actor, winner.session.userId);
+  assert.equal((await projects.get(actor, created.id)).approvalsPaused, true);
+  await assert.rejects(
+    projects.run(winnerActor, async (client) =>
+      projects.requireApprover(client, winnerActor, created.id),
+    ),
+  );
+  await projects.replaceApprover(
+    actor,
+    created.id,
+    first.session.userId,
+    2,
+    'Emergency replacement after block',
+  );
+  assert.equal((await projects.get(actor, created.id)).approvalsPaused, false);
+  await projects.run(firstActor, async (client) =>
+    projects.requireApprover(client, firstActor, created.id),
+  );
+  assert.equal(
+    (await owner.query('SELECT 1 FROM project_approver_history WHERE project_id=$1', [created.id]))
+      .rowCount,
+    3,
+  );
+  const remaining = winner.session.userId === second.session.userId ? third : second;
+  const transferred = await Promise.all([
+    http(
+      'POST',
+      '/../projects/' + created.id + '/approver',
+      { userId: actor.userId, expectedVersion: 3, reason: 'Concurrent HTTP transfer A' },
+      admin,
+    ),
+    http(
+      'POST',
+      '/../projects/' + created.id + '/approver',
+      {
+        userId: remaining.session.userId,
+        expectedVersion: 3,
+        reason: 'Concurrent HTTP transfer B',
+      },
+      admin,
+    ),
+  ]);
+  assert.deepEqual(transferred.map((result) => result.status).sort(), [200, 412]);
+  const stranger = await member();
+  const strangerActor = await identity.authenticate(stranger.session.cookie.split('=')[1]!);
+  await assert.rejects(projects.get(strangerActor, created.id));
+});
+
+test('27 project UI supports rights holder, scoped contractor and approver transfer with fresh MFA', async () => {
+  const one = await member(),
+    two = await member(),
+    contractor = await member();
+  const projects = new Projects(pool, identity),
+    actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const hidden = await projects.create(actor, {
+    name: 'Closed synthetic project 27',
+    rightsHolder: { kind: 'person', name: 'Synthetic author' },
+    approverUserId: one.session.userId,
+  });
+  const browser = await chromium.launch({
+    ...(process.env.CI ? {} : { channel: 'chrome' }),
+    headless: true,
+  });
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  try {
+    await context.addCookies([
+      {
+        name: '__Host-vega_session',
+        value: admin.cookie.split('=')[1]!,
+        url: base,
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Lax',
+      },
+    ]);
+    await page.goto(base);
+    await page.getByRole('button', { name: 'Проекты', exact: true }).click();
+    await page.getByLabel('Название проекта', { exact: true }).fill('Open synthetic project 27');
+    await page.getByLabel('Тип правообладателя', { exact: true }).selectOption('organization');
+    await page
+      .getByLabel('Имя или название правообладателя', { exact: true })
+      .fill('Synthetic legal owner');
+    await page.getByLabel('Утверждающий проекта', { exact: true }).selectOption(one.session.userId);
+    await page.getByRole('button', { name: 'Создать проект', exact: true }).click();
+    await page.getByRole('heading', { name: 'Open synthetic project 27', exact: true }).waitFor();
+    const projectId = new URL(page.url()).searchParams.get('project')!;
+    const currentSession = await identity.authenticate(admin.cookie.split('=')[1]!);
+    await owner.query(
+      "UPDATE auth_sessions SET mfa_verified_at=now()-interval '6 minutes' WHERE id=$1",
+      [currentSession.sessionId],
+    );
+    await page.getByLabel('Новый утверждающий', { exact: true }).selectOption(two.session.userId);
+    await page.getByLabel('Причина замены', { exact: true }).fill('Synthetic approval transfer');
+    await page.getByRole('button', { name: 'Заменить утверждающего', exact: true }).click();
+    await page
+      .getByText('Действие недоступно. Проверьте права и подтвердите MFA в разделе «Аккаунт».', {
+        exact: true,
+      })
+      .waitFor();
+    assert.equal((await projects.get(actor, projectId)).version, 1);
+    await page.getByRole('button', { name: 'Аккаунт', exact: true }).click();
+    await page
+      .getByLabel('Код MFA или резервный код', { exact: true })
+      .fill(adminRecoveryCodes[0]!);
+    await page.getByRole('button', { name: 'Подтвердить второй фактор', exact: true }).click();
+    await page.getByText('Второй фактор подтверждён.', { exact: false }).waitFor();
+    await page.getByRole('button', { name: 'Проекты', exact: true }).click();
+    await page.getByLabel('Новый утверждающий', { exact: true }).selectOption(two.session.userId);
+    await page.getByLabel('Причина замены', { exact: true }).fill('Synthetic approval transfer');
+    await page.getByRole('button', { name: 'Заменить утверждающего', exact: true }).click();
+    await page.getByText('Утверждающий заменён.', { exact: true }).waitFor();
+    await page
+      .getByLabel('Добавляемый участник', { exact: true })
+      .selectOption(contractor.session.userId);
+    await page.getByRole('button', { name: 'Добавить участника в проект', exact: true }).click();
+    await page.getByText('Участник добавлен.', { exact: false }).waitFor();
+    await page
+      .getByLabel('Участник для правила', { exact: true })
+      .selectOption(contractor.session.userId);
+    await page.getByLabel('Действие', { exact: true }).selectOption('projects.read');
+    await page.getByRole('button', { name: 'Выдать правило доступа', exact: true }).click();
+    await page.getByText('Правило сохранено.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Архивировать', exact: true }).click();
+    await page.getByRole('button', { name: 'Восстановить из архива', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Восстановить из архива', exact: true }).click();
+    await page.getByRole('button', { name: 'Архивировать', exact: true }).waitFor();
+    await context.clearCookies();
+    await context.addCookies([
+      {
+        name: '__Host-vega_session',
+        value: contractor.session.cookie.split('=')[1]!,
+        url: base,
+        secure: true,
+        httpOnly: true,
+        sameSite: 'Lax',
+      },
+    ]);
+    await page.goto(base + '/?project=' + projectId);
+    await page.getByRole('heading', { name: 'Open synthetic project 27', exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole('button', { name: 'Сохранить настройки', exact: true }).count(),
+      0,
+    );
+    await page.getByRole('button', { name: 'Список проектов', exact: true }).click();
+    await page.getByRole('button', { name: 'Open synthetic project 27', exact: true }).waitFor();
+    assert.equal(await page.getByText('Closed synthetic project 27', { exact: true }).count(), 0);
+    await page.goto(base + '/?project=' + hidden.id);
+    await page.getByRole('alert').filter({ hasText: 'Нет доступа к проекту' }).waitFor();
+    assert.equal(await page.getByText('Closed synthetic project 27', { exact: true }).count(), 0);
+    assert.equal((await context.request.get(base + '/v1/projects/' + hidden.id)).status(), 403);
+  } catch (error) {
+    await page.screenshot({ path: 'artifacts/quality/project-ui-failure.png', fullPage: true });
+    throw error;
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+});
+
+test('28 append-only audit, bounded target/time query, correlation and canary-safe telemetry', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await new AccessService(pool, identity).create(actor, {
+    principalKind: 'user',
+    principalId: actor.userId,
+    action: 'audit.read',
+    effect: 'allow',
+    scope: {},
+    expiresAt: null,
+  });
+  const created = await http(
+    'POST',
+    '/../access/grants',
+    { principalKind: 'user', principalId: actor.userId, action: 'projects.read', effect: 'allow' },
+    admin,
+    { 'x-correlation-id': 'audit-stage28' },
+  );
+  assert.equal(created.status, 200);
+  const events = await http(
+    'GET',
+    '/../operations/audit?targetId=' + String(created.json.id),
+    undefined,
+    admin,
+  );
+  assert.equal(events.status, 200);
+  const rows = events.json.items as {
+    correlation_id: string;
+    action: string;
+    principal_id: string;
+  }[];
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]!.correlation_id, 'audit-stage28');
+  assert.equal(rows[0]!.action, 'access.created');
+  assert.equal(rows[0]!.principal_id, actor.userId);
+  await assert.rejects(pool.query("UPDATE audit_events SET outcome='deny'"));
+  await assert.rejects(pool.query('DELETE FROM audit_events'));
+  await assert.rejects(
+    pool.query(
+      "INSERT INTO audit_events(organization_id,principal_kind,action,target_kind,target_id,outcome,correlation_id) VALUES($1,'user','fake.event','project',$2,'allow','fake')",
+      [actor.organizationId, randomUUID()],
+    ),
+  );
+  const canary = 'CANARY_PASSWORD_AND_CONTENT_28_' + randomUUID();
+  const failed = await http('POST', '/login', { email: adminEmail, password: canary });
+  assert.equal(failed.status, 401);
+  assert.ok(!failed.body.includes(canary));
+  const metrics = await http('GET', '/../operations/metrics', undefined, admin);
+  assert.equal(metrics.status, 200);
+  assert.ok(!metrics.body.includes(canary));
+  const all = await http('GET', '/../operations/audit', undefined, admin);
+  assert.equal(all.status, 200);
+  assert.ok(!all.body.includes(canary));
+  assert.ok(
+    (all.json.items as { action: string }[]).some((row) => row.action === 'identity.login_failed'),
+  );
+  assert.ok(
+    (await owner.query("SELECT 1 FROM audit_events WHERE principal_kind='service'")).rowCount,
+  );
+  const ordinary = await member();
+  assert.equal(
+    (await http('GET', '/../operations/audit', undefined, ordinary.session)).status,
+    403,
+  );
+});
+
+test('29 administrative states, cancellation and structure-only duplication exclude grants and service keys', async () => {
+  const projects = new Projects(pool, identity),
+    actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const created = await projects.create(actor, {
+    name: 'Lifecycle source',
+    rightsHolder: { kind: 'person', name: 'Synthetic rights owner' },
+    approverUserId: actor.userId,
+  });
+  const root = randomUUID(),
+    child = randomUUID();
+  await projects.run(actor, async (client) => {
+    await client.query(
+      "INSERT INTO project_structure_nodes(id,organization_id,project_id,kind,name,position) VALUES($1,$2,$3,'folder','Synthetic structure',0)",
+      [root, actor.organizationId, created.id],
+    );
+    await client.query(
+      "INSERT INTO project_structure_nodes(id,organization_id,project_id,parent_id,kind,name,position) VALUES($1,$2,$3,$4,'studio','Storyboard studio',1)",
+      [child, actor.organizationId, created.id, root],
+    );
+  });
+  const accounts = new ServiceAccounts(pool, identity);
+  const key = await accounts.create(
+    actor,
+    'Source-only key',
+    [{ action: 'works.read', projectId: created.id }],
+    new Date(Date.now() + 60000),
+  );
+  const stranger = await member();
+  await new AccessService(pool, identity).create(actor, {
+    principalKind: 'user',
+    principalId: stranger.session.userId,
+    action: 'projects.read',
+    effect: 'allow',
+    scope: { projectId: created.id },
+    expiresAt: null,
+  });
+  assert.equal((await projects.lifecycle(actor, created.id, 'archive', 1)).status, 'archived');
+  await assert.rejects(
+    projects.run(actor, async (client) => projects.requireApprover(client, actor, created.id)),
+  );
+  await projects.lifecycle(actor, created.id, 'delete-request', 2);
+  assert.equal((await projects.get(actor, created.id)).previous_status, 'archived');
+  assert.equal(
+    (await projects.lifecycle(actor, created.id, 'cancel-delete', 3)).status,
+    'archived',
+  );
+  await projects.lifecycle(actor, created.id, 'restore', 4);
+  await projects.lifecycle(actor, created.id, 'delete-request', 5);
+  assert.equal((await projects.lifecycle(actor, created.id, 'cancel-delete', 6)).status, 'active');
+  await assert.rejects(projects.lifecycle(actor, created.id, 'restore', 7));
+  const copied = await projects.duplicate(actor, created.id, 'Structure copy', actor.userId);
+  const nodes = (
+    await owner.query(
+      'SELECT id,parent_id,kind,name FROM project_structure_nodes WHERE project_id=$1 ORDER BY position',
+      [copied.id],
+    )
+  ).rows;
+  assert.equal(nodes.length, 2);
+  assert.notEqual(nodes[0].id, root);
+  assert.equal(nodes[1].parent_id, nodes[0].id);
+  assert.equal(
+    (
+      await owner.query('SELECT 1 FROM access_grants WHERE project_id=$1 AND principal_id=$2', [
+        copied.id,
+        stranger.session.userId,
+      ])
+    ).rowCount,
+    0,
+  );
+  assert.equal(
+    (await owner.query('SELECT scopes FROM service_keys WHERE account_id=$1', [key.accountId]))
+      .rowCount,
+    1,
+  );
+  assert.ok(
+    !JSON.stringify((await owner.query('SELECT scopes FROM service_keys')).rows).includes(
+      copied.id,
+    ),
+  );
+  await assert.rejects(pool.query('DELETE FROM projects WHERE id=$1', [created.id]));
+  assert.equal(
+    (await http('GET', '/../projects/' + copied.id, undefined, admin)).headers.etag,
+    '"v1"',
+  );
+  assert.equal(
+    (
+      await http(
+        'POST',
+        '/../projects/' + copied.id + '/lifecycle',
+        { action: 'archive', expectedVersion: 1 },
+        admin,
+        {},
+        false,
+      )
+    ).status,
+    428,
+  );
+  assert.equal(
+    (
+      await http(
+        'POST',
+        '/../projects/' + copied.id + '/lifecycle',
+        { action: 'archive', expectedVersion: 1 },
+        admin,
+        { 'if-match': '"v999"' },
+      )
+    ).status,
+    412,
+  );
+  const packageSchema = JSON.parse(
+    readFileSync('docs/contracts/project-package.schema.json', 'utf8'),
+  );
+  assert.deepEqual(packageSchema.properties.project.properties.status.enum, [
+    'active',
+    'archived',
+    'deleting',
+  ]);
+  assert.equal(packageSchema.properties.schema_version.const, '1.1');
+  assert.equal(
+    (
+      await http(
+        'POST',
+        '/../projects/' + copied.id + '/lifecycle',
+        { action: 'archive', expectedVersion: 1 },
+        admin,
+      )
+    ).status,
+    200,
+  );
+});
+
+test('30 immutable complete revisions, stable node identity, composite FKs, parent cycles and HEAD concurrency', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!),
+    projects = new Projects(pool, identity),
+    repo = new WorksRepository();
+  const project = await projects.create(actor, {
+    name: 'Immutable revisions',
+    rightsHolder: { kind: 'organization', name: 'Synthetic owner' },
+    approverUserId: actor.userId,
+  });
+  const scope = await projects.run(actor, (client) =>
+    repo.create(client, actor.organizationId, project.id, 'Synthetic work'),
+  );
+  const other = await projects.run(actor, (client) =>
+    repo.create(client, actor.organizationId, project.id, 'Other work'),
+  );
+  const root = randomUUID(),
+    scene = randomUUID(),
+    shot = randomUUID();
+  const nodes: SnapshotNode[] = [
+    { id: root, parentId: null, kind: 'root', position: 0, data: {} },
+    {
+      id: scene,
+      parentId: root,
+      kind: 'scene',
+      position: 0,
+      data: { title: 'Синтетическая сцена', location: 'داخلي' },
+    },
+    {
+      id: shot,
+      parentId: scene,
+      kind: 'shot',
+      position: 0,
+      data: { camera: { movement: 'pan' }, sound: 'synthetic' },
+      text: 'Synthetic original bytes — привет — 안녕',
+    },
+  ];
+  const first = await projects.run(actor, (client) => repo.snapshot(client, scope, null, nodes));
+  const second = await projects.run(actor, (client) =>
+    repo.snapshot(
+      client,
+      scope,
+      first.id,
+      nodes.map((node) => (node.id === shot ? { ...node, text: 'Synthetic revised bytes' } : node)),
+    ),
+  );
+  const competitors = await Promise.allSettled([
+    projects.run(actor, (client) => repo.snapshot(client, scope, second.id, nodes)),
+    projects.run(actor, (client) => repo.snapshot(client, scope, second.id, nodes)),
+  ]);
+  assert.equal(competitors.filter((result) => result.status === 'fulfilled').length, 1);
+  const saved = await projects.run(actor, async (client) => {
+    assert.equal((await client.query('SELECT current_user AS role')).rows[0].role, 'vega_app');
+    const revision = (
+      await client.query('SELECT canonical_hash,schema_version FROM work_revisions WHERE id=$1', [
+        first.id,
+      ])
+    ).rows[0];
+    assert.equal(revision.canonical_hash, first.hash);
+    assert.equal(revision.schema_version, 1);
+    const text = (
+      await client.query(
+        'SELECT content,canonical_hash FROM text_versions WHERE revision_id=$1 AND node_id=$2',
+        [first.id, shot],
+      )
+    ).rows[0];
+    assert.equal(text.content, nodes[2]!.text);
+    assert.equal(text.canonical_hash, contentHash(nodes[2]!.text!));
+    await client.query("UPDATE works SET state='approved' WHERE id=$1", [scope.workId]);
+    return text.content;
+  });
+  for (const sql of [
+    'UPDATE text_versions SET content=content WHERE revision_id=$1',
+    'DELETE FROM text_versions WHERE revision_id=$1',
+    'UPDATE work_revisions SET manifest=manifest WHERE id=$1',
+    'DELETE FROM work_revisions WHERE id=$1',
+  ])
+    await assert.rejects(projects.run(actor, (client) => client.query(sql, [first.id])));
+  await assert.rejects(
+    projects.run(actor, (client) =>
+      client.query(
+        'INSERT INTO text_versions(organization_id,project_id,work_id,revision_id,node_id,schema_version,content,canonical_bytes) VALUES($1,$2,$3,$4,$5,1,$6,$7)',
+        [
+          scope.organizationId,
+          scope.projectId,
+          scope.workId,
+          first.id,
+          scene,
+          'Late append',
+          Buffer.from('Late append'),
+        ],
+      ),
+    ),
+    /Snapshot is frozen/,
+  );
+  await assert.rejects(
+    projects.run(actor, (client) =>
+      client.query('UPDATE work_branches SET head_revision_id=$1 WHERE id=$2', [
+        first.id,
+        other.branchId,
+      ]),
+    ),
+    (error: unknown) =>
+      typeof error === 'object' && error !== null && 'code' in error && error.code === '23503',
+  );
+  await assert.rejects(
+    projects.run(actor, (client) =>
+      repo.snapshot(
+        client,
+        other,
+        null,
+        [{ id: randomUUID(), parentId: null, kind: 'root', position: 0, data: {} }],
+        [first.id],
+      ),
+    ),
+    (error: unknown) =>
+      typeof error === 'object' && error !== null && 'code' in error && error.code === '23503',
+  );
+  const insertRevision = async (
+    client: import('../../packages/persistence/src/index.js').PoolClient,
+    id: string,
+  ) => {
+    const manifest = { nodes: [], parents: [] };
+    await client.query(
+      'INSERT INTO work_revisions(id,organization_id,project_id,work_id,branch_id,schema_version,manifest,canonical_bytes) VALUES($1,$2,$3,$4,$5,1,$6,$7)',
+      [
+        id,
+        scope.organizationId,
+        scope.projectId,
+        scope.workId,
+        scope.branchId,
+        JSON.stringify(manifest),
+        Buffer.from(canonicalJson(manifest)),
+      ],
+    );
+  };
+  await assert.rejects(
+    projects.run(actor, async (client) => {
+      const revision = randomUUID();
+      await insertRevision(client, revision);
+      const newShot = randomUUID();
+      await client.query(
+        "INSERT INTO work_nodes(id,organization_id,project_id,work_id,kind) VALUES($1,$2,$3,$4,'shot')",
+        [newShot, scope.organizationId, scope.projectId, scope.workId],
+      );
+      await client.query(
+        "INSERT INTO node_versions(organization_id,project_id,work_id,revision_id,node_id,kind,parent_node_id,position,schema_version,data,canonical_bytes) VALUES($1,$2,$3,$4,$5,'shot',$6,0,1,'{}',$7)",
+        [
+          scope.organizationId,
+          scope.projectId,
+          scope.workId,
+          revision,
+          newShot,
+          scene,
+          Buffer.from('{}'),
+        ],
+      );
+    }),
+    /same-revision scene/,
+  );
+  await assert.rejects(
+    projects.run(actor, async (client) => {
+      const a = randomUUID(),
+        b = randomUUID();
+      await insertRevision(client, a);
+      await insertRevision(client, b);
+      await client.query(
+        'INSERT INTO revision_parents(organization_id,project_id,work_id,revision_id,parent_revision_id,parent_order) VALUES($1,$2,$3,$4,$5,0)',
+        [scope.organizationId, scope.projectId, scope.workId, a, b],
+      );
+      await client.query(
+        'INSERT INTO revision_parents(organization_id,project_id,work_id,revision_id,parent_revision_id,parent_order) VALUES($1,$2,$3,$4,$5,0)',
+        [scope.organizationId, scope.projectId, scope.workId, b, a],
+      );
+    }),
+    /Revision parent cycle/,
+  );
+  await assert.rejects(
+    projects.run(actor, async (client) => insertRevision(client, randomUUID())),
+    /snapshot root required/,
+  );
+  assert.equal(
+    await projects.run(
+      actor,
+      async (client) =>
+        (
+          await client.query(
+            'SELECT content FROM text_versions WHERE revision_id=$1 AND node_id=$2',
+            [first.id, shot],
+          )
+        ).rows[0].content,
+    ),
+    saved,
+  );
+  await owner.query('GRANT UPDATE ON node_versions TO vega_app');
+  try {
+    await assert.rejects(
+      projects.run(actor, (client) =>
+        client.query('UPDATE node_versions SET position=position WHERE revision_id=$1', [first.id]),
+      ),
+      /Immutable version/,
+    );
+  } finally {
+    await owner.query('REVOKE UPDATE ON node_versions FROM vega_app');
+  }
+  assert.equal(canonicalJson({ z: 2, a: 1 }), canonicalJson({ a: 1, z: 2 }));
+  assert.throws(() => canonicalJson({ invalid: NaN }));
+  const duplicated = await projects.duplicate(
+    actor,
+    project.id,
+    'Containers without content',
+    actor.userId,
+  );
+  assert.equal(
+    (await owner.query('SELECT 1 FROM works WHERE project_id=$1', [duplicated.id])).rowCount,
+    2,
+  );
+  assert.equal(
+    (await owner.query('SELECT 1 FROM work_revisions WHERE project_id=$1', [duplicated.id]))
+      .rowCount,
+    0,
+  );
+});
+
+test('31 snapshots, typed diff, restore and HEAD HTTP preconditions on app-role', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyRevisions(pool, identity, actor, (method, path, body, headers) =>
+    http(method, path, body, admin, headers),
+  );
+});
+
+test('32 exact approval, work lifecycle and immutable release return', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const who = await member();
+  const other = await identity.authenticate(who.session.cookie.split('=')[1]!);
+  await verifyLifecycle(pool, owner, identity, actor, other);
+});
+
+test('33 working document ETag race, stable move, split/merge provenance and revision isolation', async () =>
+  verifyDocuments(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+test('34 bounded upload, interruption, idempotent finalize and private immutable S3 blob', async () => {
+  await verifyUploads(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  );
+});
+
+test('35 sandbox scanner limits, malformed input, timeout and quarantine transition', async () =>
+  verifyScanner(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!), storage));
+
+test('36 protected ranges, another session denial and measured active-stream revocation', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const who = await member();
+  await verifyDownloads(pool, identity, actor, storage, base, admin.cookie, who.session.cookie);
+});
+
+test('37 immutable asset/license versions, precise usage blockers and unknown rights', async () => {
+  await verifyRights(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  );
+});
+
+test('38 real browser upload, scanner, rights/evidence form and protected download isolation', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const who = await member();
+  await verifyAssetLibrary(pool, identity, actor, base, admin.cookie, who.session.cookie);
+});
+
+test('39 transactional business/audit/outbox and crash duplicate gap recovery', async () =>
+  verifyEvents(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!), storage));
+
+test('40 HTTP idempotency concurrency, stable committed replay, conflict and atomic rollback', async () =>
+  verifyIdempotency(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    (body, key) => http('POST', '/../assets/uploads', body, admin, { 'idempotency-key': key }),
+    base,
+    admin.cookie,
+    admin.csrf,
+  ));

@@ -1,0 +1,148 @@
+{
+  "stage": 31,
+  "date": "2026-10-18",
+  "local_only": true,
+  "status": "PASS",
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 469
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 618
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 634
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 800
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 556
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 588
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 4370
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 2610
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 36597
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 32093
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 3712
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 980
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 12833
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 1220
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 952
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 1303
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1602
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 45887
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 8793
+      }
+    ]
+  },
+  "security": {
+    "tests": 25,
+    "passed": 25,
+    "failed": 0,
+    "declared_routes_checked": 42,
+    "environment": "Real HTTPS + PostgreSQL vega_test/app-role + SMTP + Chrome"
+  },
+  "assertions": [
+    "scene move preserves UUID and is not add/delete",
+    "add/delete/move/type-change/update diff",
+    "restore creates new revision with HEAD and source parents",
+    "source nodes/hash/parents unchanged",
+    "invalid empty/duplicate/orphan/cyclic/shot-parent/position AST writes no revision",
+    "missing If-Match 428, invalid/stale 412",
+    "two concurrent HEAD writers produce 200/412",
+    "PATCH immutable revision 404",
+    "cross-work revision/restore rejected",
+    "explicit scoped deny 403 and cross-company scope 404"
+  ],
+  "initial_environment_failures": [
+    "Sandbox local TCP EACCES; retried with escalation",
+    "Docker Engine starting / PostgreSQL ECONNREFUSED; existing Docker started, dev:up then successful rerun",
+    "Unescalated quality:static reached test:http and failed local fetch EACCES; superseded by full escalated quality PASS"
+  ],
+  "not_run": [
+    "remote CI",
+    "user acceptance",
+    "large snapshot benchmark"
+  ],
+  "sha256": {
+    "packages/domain/src/works/index.ts": "50b873bb71e3e04d086c3ffbf71000a087e43e11cd9e25a70a179a1ddeca1521",
+    "packages/persistence/src/works/index.ts": "1e3552fcbf3f473ad082bc657fde284d2e87f9b21812dd7242ec42b7d030e765",
+    "packages/application/src/works/service.ts": "6a8f68e79e538ae136d2b49a3e0a303c30385255b0315c5af7088f51445dcb7c",
+    "packages/application/src/index.ts": "7ff0d6d5c11771fac12027723d447c6b8d16c148c7f4e8c7b786655510336b16",
+    "apps/api/src/modules/works/routes.ts": "dc0c5dbd91d62f72e7184ede061dac1b413e9a8255d9b45f4d6578dcd0498711",
+    "apps/api/src/http/application.ts": "11c2ba2089de003a28a857a1100f2bb92b62941c746d8c77d9bc957263a39025",
+    "apps/api/src/http/private-routes.ts": "61f3b689094d781ba84e339f80b06f20a0e748fa2b94b9bf6ec4936d26263709",
+    "docs/contracts/works.openapi.json": "75276d07f760bf1d1f81b637ab2cffe5914de52823cb8a0777e2e4c1d9e12f4a",
+    "docs/contracts/README.md": "abe8a83b4717fe0f4d9791d29d37ac544581b607cb4f98f1ca63da22580625f7",
+    "tests/integration/works/revisions.ts": "7c95160d12c24cbcc7b84d2b1c1a8ea3ba4764feef3ba99bd3522fd25c901ac8",
+    "tests/security/identity.test.ts": "e982c72d5aadae24fd6aa94913e38487d51425529e28142077d57f1db75670f9"
+  }
+}

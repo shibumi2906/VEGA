@@ -1,0 +1,22 @@
+[
+  {
+    "file": "RobotoStatic-Regular.ttf",
+    "sha256": "06cba01eb71ea5cbd3a7df498910624db68953beead4be18fd91f8ec7dc72351",
+    "license_metadata": "Copyright 2011 Google Inc. All Rights Reserved.\nLicensed under the Apache License, Version 2.0\nhttp://www.apache.org/licenses/LICENSE-2.0"
+  },
+  {
+    "file": "NotoNaskhArabic-Regular.ttf",
+    "sha256": "4a23dc5dea7f846fb274f7ebb256d25063bc432e2cb810fc9eeb964a3d7ae217",
+    "license_metadata": "Copyright 2014 Google Inc. All Rights Reserved.\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.\nhttp://scripts.sil.org/OFL"
+  },
+  {
+    "file": "NotoSansCJK-Regular.ttc",
+    "sha256": "3e7e5afaac2c6d872592d76abedac03a51c6f0fc42d11e311ff2816a6c368afe",
+    "license_metadata": "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org\nhttps://openfontlicense.org"
+  },
+  {
+    "file": "NotoSansEthiopic-VF.ttf",
+    "sha256": "93f223089e300b983dbfd693c7be619e0e76565a70d639e71a4fe0bfd72cf66f",
+    "license_metadata": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ethiopic)\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL\nhttps://scripts.sil.org/OFL"
+  }
+]

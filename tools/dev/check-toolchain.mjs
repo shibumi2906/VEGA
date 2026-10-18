@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 
 const root = new URL('../../', import.meta.url);
@@ -17,17 +17,17 @@ if (python.status !== 0 || python.stdout.trim() !== `Python ${lock.python}`) {
 const installedPnpm = await readJson('node_modules/pnpm/package.json');
 if (`pnpm@${installedPnpm.version}` !== lock.packageManager)
   throw new Error('Installed pnpm mismatch');
-for (const path of [
-  'package.json',
-  'apps/web/package.json',
-  'apps/api/package.json',
-  'packages/persistence/package.json',
-]) {
+const manifests = ['package.json'];
+for (const parent of ['apps', 'packages'])
+  for (const name of await readdir(new URL(parent + '/', root)))
+    manifests.push(`${parent}/${name}/package.json`);
+for (const path of manifests) {
   const manifest = await readJson(path);
   for (const [name, version] of Object.entries({
     ...manifest.dependencies,
     ...manifest.devDependencies,
   })) {
+    if (version.startsWith('workspace:')) continue;
     if (lock.packages[name]?.version !== version) throw new Error(`${path}: unpinned ${name}`);
   }
 }

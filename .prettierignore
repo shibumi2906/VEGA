@@ -6,7 +6,12 @@ artifacts
 pnpm-lock.yaml
 docs
 reviews
-prototype
+prototype/database
 *.txt
 12_Исходная_спецификация.md
+packages/contracts/src/index.ts
+packages/api-client/src/index.ts
+apps/api/src/modules/identity/generated-schemas.ts
 
+
+tests/fixtures

@@ -1,0 +1,18 @@
+id,invariant,enforcement,verification
+DB-W01,One company/project/work per reference,Composite foreign keys + FORCE RLS,security test 25/30
+DB-W02,Immutable node/revision/text/parent versions,No UPDATE/DELETE grants + immutable triggers,security test 30
+DB-W03,No append after snapshot commit,Unforgeable created_txid trigger + guard_snapshot_insert,security test 30 late text append
+DB-W04,Complete snapshot manifest,Deferred constraint triggers on revision and children,security test 30 incomplete snapshot
+DB-W05,Shot parent is same revision scene,Composite node_versions FK + kind check,security test 30 foreign scene
+DB-W06,Acyclic revision ancestry,Same-work composite FK + advisory-locked recursive guard,security test 30 cycle
+DB-W07,Separate mutable HEAD,Same-work branch FK + FOR UPDATE/CAS in repository,security test 30 competing writers
+DB-W08,Versioned byte integrity,schema_version=1 + byte/json equality + generated SHA-256,security test 30 Unicode bytes/hash
+DB-P01,Exactly one assigned approver,NOT NULL active membership pointer + deferred composite FK,security test 26
+DB-P02,Administrative states separate from work states,Separate SQL checks + package 1.1 enum,security test 29
+DB-W09,Exact approval and immutable decisions,Work version CAS + approver policy + revision hash,security test 32
+DB-W10,Working document identity and epoch,Separate working_documents + version CAS + command journal,security test 33
+DB-A01,Staging is never downloadable,Upload states + protected gateway + immutable conditional S3 keys,security tests 34-36
+DB-A02,Versioned rights block unknown usages,Immutable asset/license versions + scoped FK + typed blockers,security test 37
+DB-O01,Business audit and outbox atomicity,License insert trigger + immutable envelope,security test 39
+DB-O02,Inbox effect exactly once internally,Consumer receipt and projection in one transaction,security test 39
+DB-O03,Atomic HTTP replay result,Scoped key lock and nested content UnitOfWork + immutable result,security test 40

@@ -1,0 +1,110 @@
+@use '@carbon/react/scss/reset';
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/components/button';
+@use '@carbon/react/scss/components/text-input';
+@use '@carbon/react/scss/components/text-area';
+@use '@carbon/react/scss/components/notification';
+@use '@carbon/react/scss/components/tag';
+@use '@carbon/react/scss/components/tile';
+.vega-prototype {
+  min-height: 100vh;
+  background: #f4f4f4;
+  color: #161616;
+  font-family: system-ui, sans-serif;
+}
+.vega-prototype header {
+  background: #161616;
+  color: white;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.vega-prototype nav {
+  padding: 1rem 2rem;
+  background: #fff;
+}
+.vega-prototype nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  list-style: none;
+}
+.vega-prototype [aria-current='step'] {
+  font-weight: bold;
+  border-block-end: 3px solid #0f62fe;
+}
+.vega-prototype main {
+  max-width: 76rem;
+  margin: auto;
+  padding: 2rem;
+}
+.vega-prototype h1 {
+  font-size: 2rem;
+  margin-block-end: 1rem;
+}
+.vega-prototype h2 {
+  font-size: 1.4rem;
+  margin-block-end: 1rem;
+}
+.vega-prototype p {
+  margin-block: 1rem;
+  line-height: 1.6;
+}
+.vega-prototype form {
+  max-width: 32rem;
+}
+.vega-prototype form > div {
+  margin-block-end: 1rem;
+}
+.vega-prototype footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+.vega-prototype .editor {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 2rem;
+}
+.vega-prototype .table-scroll {
+  overflow: auto;
+}
+.vega-prototype table {
+  width: 100%;
+  background: white;
+  border-collapse: collapse;
+}
+.vega-prototype td,
+.vega-prototype th {
+  text-align: start;
+  padding: 1rem;
+  border: 1px solid #c6c6c6;
+}
+.vega-prototype caption {
+  padding: 1rem;
+  text-align: start;
+}
+.vega-prototype .skip {
+  position: absolute;
+  inset-block-start: -100px;
+  background: white;
+  padding: 1rem;
+}
+.vega-prototype .skip:focus {
+  inset-block-start: 0;
+  z-index: 10;
+}
+.vega-prototype .notice {
+  color: #525252;
+}
+@media (max-width: 48rem) {
+  .vega-prototype .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vega-prototype main {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,132 @@
+import { randomUUID } from 'node:crypto';
+import {
+  actions,
+  allowed,
+  type Action,
+  type Grant,
+  type Principal,
+  type Scope,
+} from '@vega/domain';
+import { UnitOfWork, type Pool, type PoolClient } from '@vega/persistence';
+import { IdentityError, type Actor, type IdentityService } from '../identity/service.js';
+
+export class AccessService {
+  private readonly uow: UnitOfWork;
+  constructor(
+    pool: Pool,
+    private readonly identity: IdentityService,
+    private readonly now: () => Date = () => new Date(),
+  ) {
+    this.uow = new UnitOfWork(pool);
+  }
+  async grants(client: PoolClient, principal: Principal): Promise<Grant[]> {
+    const rows = await client.query<{
+      principal_kind: 'user' | 'service';
+      principal_id: string;
+      action: Action;
+      effect: 'allow' | 'deny';
+      organization_id: string;
+      project_id: string | null;
+      work_id: string | null;
+      module: string | null;
+      expires_at: Date | null;
+    }>(
+      'SELECT * FROM access_grants WHERE organization_id=$1 AND principal_kind=$2 AND principal_id=$3',
+      [principal.organizationId, principal.kind, principal.id],
+    );
+    return rows.rows.map((row) => ({
+      principalKind: row.principal_kind,
+      principalId: row.principal_id,
+      action: row.action,
+      effect: row.effect,
+      scope: {
+        organizationId: row.organization_id,
+        ...(row.project_id ? { projectId: row.project_id } : {}),
+        ...(row.work_id ? { workId: row.work_id } : {}),
+        ...(row.module ? { module: row.module } : {}),
+      },
+      expiresAt: row.expires_at,
+    }));
+  }
+  async require(
+    client: PoolClient,
+    principal: Principal,
+    action: string,
+    target: Scope,
+  ): Promise<void> {
+    if (!allowed(principal, action, target, await this.grants(client, principal), this.now()))
+      throw new IdentityError(403, 'ACCESS_DENIED');
+  }
+  async check(principal: Principal, action: string, target: Scope): Promise<boolean> {
+    return await this.uow.run(
+      { organizationId: principal.organizationId, actorId: principal.id },
+      async (client) =>
+        allowed(principal, action, target, await this.grants(client, principal), this.now()),
+    );
+  }
+  async create(
+    actor: Actor,
+    grant: Omit<Grant, 'scope'> & { scope: Omit<Scope, 'organizationId'> },
+  ): Promise<{ id: string }> {
+    if (
+      !(actions as readonly string[]).includes(grant.action) ||
+      !['allow', 'deny'].includes(grant.effect) ||
+      !['user', 'service'].includes(grant.principalKind) ||
+      (grant.scope.workId && !grant.scope.projectId) ||
+      (grant.expiresAt !== null &&
+        (!Number.isFinite(grant.expiresAt.getTime()) || grant.expiresAt <= this.now()))
+    )
+      throw new IdentityError(422, 'GRANT_INVALID');
+    return await this.uow.run(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (client) => {
+        await this.identity.requireAdministrator(actor, client);
+        const id = randomUUID();
+        await client.query(
+          'INSERT INTO access_grants(id,organization_id,principal_kind,principal_id,action,effect,project_id,work_id,module,expires_at,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+          [
+            id,
+            actor.organizationId,
+            grant.principalKind,
+            grant.principalId,
+            grant.action,
+            grant.effect,
+            grant.scope.projectId ?? null,
+            grant.scope.workId ?? null,
+            grant.scope.module ?? null,
+            grant.expiresAt,
+            actor.userId,
+          ],
+        );
+        return { id };
+      },
+    );
+  }
+  async revoke(actor: Actor, id: string): Promise<void> {
+    await this.uow.run(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (client) => {
+        await this.identity.requireAdministrator(actor, client);
+        const result = await client.query(
+          'DELETE FROM access_grants WHERE id=$1 AND organization_id=$2 RETURNING id',
+          [id, actor.organizationId],
+        );
+        if (!result.rowCount) throw new IdentityError(404, 'GRANT_NOT_FOUND');
+      },
+    );
+  }
+  async list(actor: Actor) {
+    return await this.uow.run(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (client) => {
+        await this.identity.requireAdministrator(actor, client);
+        return (
+          await client.query(
+            'SELECT id,principal_kind,principal_id,action,effect,project_id,work_id,module,expires_at FROM access_grants WHERE organization_id=$1 ORDER BY created_at DESC,id LIMIT 500',
+            [actor.organizationId],
+          )
+        ).rows;
+      },
+    );
+  }
+}
