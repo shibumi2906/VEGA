@@ -54,7 +54,11 @@ export function privateRoutes(server: FastifyInstance, identity: IdentityService
               if (key === undefined) return action();
               const eligible =
                 method === 'POST' &&
-                (url.startsWith('/v1/resources') ||
+                (url.startsWith('/v1/projects/:id/canon') ||
+                  url.endsWith('/seed') ||
+                  url.includes('/assumptions') ||
+                  url.startsWith('/v1/jobs') ||
+                  url.startsWith('/v1/resources') ||
                   (url.startsWith('/v1/assets/uploads') &&
                     !url.endsWith('/content') &&
                     !url.endsWith('/scan')) ||

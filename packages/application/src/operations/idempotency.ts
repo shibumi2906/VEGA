@@ -55,7 +55,7 @@ export class Idempotency {
           [operationId, actor.organizationId, actor.userId, scope],
         );
         await c.query(
-          "INSERT INTO idempotency_records(organization_id,actor_id,scope,key,request_hash,operation_id,state,expires_at) VALUES($1,$2,$3,$4,$5,$6,'processing',clock_timestamp()+interval '24 hours')",
+          "INSERT INTO idempotency_records(organization_id,actor_id,scope,key,request_hash,operation_id,state,expires_at) VALUES($1,$2,$3,$4,$5,$6,'processing',clock_timestamp()+interval '7 days')",
           [actor.organizationId, actor.userId, scope, key, hash, operationId],
         );
         const result = await work();

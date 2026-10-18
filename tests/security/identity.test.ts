@@ -1,3 +1,15 @@
+import { jobFixture } from '../recovery/jobs/leases.js';
+import { verifyScreenplay } from '../integration/works/screenplay.js';
+import { verifyScreenplayUI } from '../e2e/screenplay.spec.js';
+import { verifyCanonExplorer } from '../e2e/canon-graph.spec.js';
+import { verifyCanonUI } from '../e2e/canon.spec.js';
+import { verifyCanonSnapshots } from '../integration/canon/snapshots.js';
+import { verifyContinuity } from '../integration/canon/continuity.js';
+import { verifyCanonVersions } from '../integration/canon/versions.js';
+import { verifySeeds } from '../integration/canon/seeds.js';
+import { verifyJobCenter } from '../e2e/jobs.spec.js';
+import { verifyRecovery } from '../recovery/jobs/recovery.js';
+import { verifyLeases } from '../recovery/jobs/leases.js';
 import { verifyIdempotency } from '../integration/idempotency/requests.js';
 import { verifyEvents } from '../integration/works/events.js';
 import { verifyAssetLibrary } from '../e2e/assets.spec.js';
@@ -488,7 +500,7 @@ test('contracts list only routes that actually exist, with no token fields in de
   );
   const server = app.getHttpAdapter().getInstance();
   let operations = 0;
-  for (const name of ['foundation', 'identity', 'platform', 'works', 'assets']) {
+  for (const name of ['foundation', 'identity', 'platform', 'works', 'assets', 'content']) {
     const spec = JSON.parse(readFileSync('docs/contracts/' + name + '.openapi.json', 'utf8')) as {
       servers: { url: string }[];
       paths: Record<string, Record<string, unknown>>;
@@ -505,7 +517,7 @@ test('contracts list only routes that actually exist, with no token fields in de
         operations++;
       }
   }
-  assert.equal(operations, 54);
+  assert.equal(operations, 77);
 });
 test('20 committed password change survives SMTP failure and its non-secret notice can be retried', async () => {
   const who = await member();
@@ -1708,3 +1720,97 @@ test('40 HTTP idempotency concurrency, stable committed replay, conflict and ato
     admin.cookie,
     admin.csrf,
   ));
+
+test('41 durable claim, fencing and restart checkpoints', async () =>
+  verifyLeases(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+test('42 retry cancellation and explicit simulator unknown outcome reconciliation', async () =>
+  verifyRecovery(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+test('43 job center partial reconciliation cancel reconnect and isolation', async () => {
+  const who = await member();
+  await verifyJobCenter(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+    who.session.cookie,
+  );
+});
+
+test('44 synopsis-only seed and explicit immutable assumption decisions', async () => {
+  await verifySeeds(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!));
+});
+
+test('45 typed canon versions and composite project/branch references', async () => {
+  await verifyCanonVersions(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  );
+});
+
+test('46 AC-004-007 conflicts branch isolation knowledge scenes and age after retime', async () => {
+  await verifyContinuity(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!));
+});
+
+test('47 proposed snapshots exact approval immutable and unresolved blockers', async () => {
+  const who = await member();
+  await verifyCanonSnapshots(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(who.session.cookie.split('=')[1]!),
+  );
+});
+
+test('48 real browser incomplete seed correction and proposed canon snapshot', async () =>
+  verifyCanonUI(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+
+test('49 keyboard conflict sources shared graph/list and versioned timeline retime', async () =>
+  verifyCanonExplorer(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+
+test('50 typed screenplay roundtrip keyboard stable IDs and hidden export', async () => {
+  verifyScreenplay();
+  const fixture = await new Projects(pool, identity).create(
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    {
+      name: 'Screenplay',
+      approverUserId: admin.userId,
+      rightsHolder: { kind: 'person', name: 'Synthetic' },
+    },
+  );
+  await verifyScreenplayUI(base, admin.cookie, fixture.id);
+});
+
+test('content HTTP job idempotency and durable progress API', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const f = await jobFixture(pool, identity, actor),
+    key = randomUUID(),
+    body = { projectId: f.projectId, items: ['safe'] };
+  const created = await http('POST', '/../jobs', body, admin, { 'idempotency-key': key });
+  assert.equal(created.status, 200);
+  const replay = await http('POST', '/../jobs', body, admin, { 'idempotency-key': key });
+  assert.deepEqual(replay.json, created.json);
+  assert.equal(
+    (await http('GET', '/../jobs/' + String(created.json.id), undefined, admin)).status,
+    200,
+  );
+  await new (await import('../../packages/application/dist/index.js')).JobRecovery(f.jobs).cancel(
+    actor,
+    String(created.json.id),
+  );
+});

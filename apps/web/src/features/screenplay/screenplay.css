@@ -1,0 +1,51 @@
+.screenplay-continuous {
+  max-width: 75ch;
+  margin: 1rem auto;
+  padding: 2rem;
+  border: 1px solid currentColor;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  min-height: 20rem;
+}
+.screenplay-block {
+  margin: 0.7rem 0;
+}
+.screenplay-act_heading,
+.screenplay-sequence_heading,
+.screenplay-scene_heading,
+.screenplay-character {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.screenplay-character {
+  margin-inline-start: 20ch;
+}
+.screenplay-dialogue,
+.screenplay-parenthetical {
+  margin-inline: 10ch;
+}
+.screenplay-transition {
+  text-align: end;
+}
+.screenplay-dual_dialogue {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.screenplay-dual_dialogue .screenplay-character,
+.screenplay-dual_dialogue .screenplay-dialogue {
+  margin-inline: 0;
+}
+.screenplay-hidden_note,
+.screenplay-block[data-hidden='true'] {
+  border-inline-start: 4px solid #f1c21b;
+  padding-inline-start: 1rem;
+}
+.screenplay-hidden_note::before {
+  content: 'Скрытая заметка · не экспортируется';
+  display: block;
+  font-size: 0.8em;
+}
+.screenplay-block[data-extension]:not([data-extension='none'])::after {
+  content: ' (' attr(data-extension) ')';
+}

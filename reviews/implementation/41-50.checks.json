@@ -1,0 +1,254 @@
+{
+  "stages": [
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "date": "2026-10-18",
+  "status": "PASS",
+  "local_only": true,
+  "base_commit": "47f00bb3c2456679c3e6285d8b9fe7157e27ff19",
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 412
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 550
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 483
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 510
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 379
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 490
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 2832
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 2253
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 21269
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 22409
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 2854
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 698
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 7932
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 866
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 653
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 992
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1464
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 63668
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 6839
+      }
+    ]
+  },
+  "security": {
+    "tests": 45,
+    "passed": 45,
+    "failed": 0,
+    "declared_routes_checked": 77,
+    "environment": [
+      "PostgreSQL app-role",
+      "private MinIO",
+      "SMTP",
+      "HTTPS",
+      "Chrome",
+      "Docker format scanner"
+    ],
+    "corpus": "vega.synthetic.v1: story/cases.json and universe.json"
+  },
+  "additional_worker_handler_test": {
+    "command": "pnpm exec tsx --test --test-name-pattern \"41 durable\" tests/security/identity.test.ts",
+    "passed": 1,
+    "failed": 0,
+    "notes": "After takeover actual handleSafeJob resumes confirmed checkpoint; direct stale SQL insert rejected by DB trigger"
+  },
+  "dev_migrations": {
+    "first": {
+      "applied": 9,
+      "previouslyApplied": 23
+    },
+    "second": {
+      "applied": 0,
+      "previouslyApplied": 32
+    }
+  },
+  "verified_cases": [
+    "SKIP LOCKED claim, heartbeat, takeover and monotonic fencing",
+    "DB clock lease validity and DB guard on checkpoint insert",
+    "bounded retries and visible dead-letter, idempotent cancel and late result rejection",
+    "explicit simulator: crash before call, after response and no duplicate internal charge",
+    "job center partial/reconciliation/reload and foreign job denial",
+    "synopsis-only seed and versioned explicit assumption decisions",
+    "typed project/branch/source/entity foreign keys and immutable fact versions",
+    "AC-004–007 corpus: two-source conflict, independent branch, early knowledge exact scenes, age after retime",
+    "proposed has no fake approver, significant assumptions and stale manifest block exact approval",
+    "keyboard source inspector, shared graph/table model, lazy pages and immutable event retime",
+    "all screenplay block types, corpus scenes, dialogue extensions, dual dialogue, hidden/custom roundtrip",
+    "keyboard block conversion preserves UUID, browser reload keeps hidden note, ordinary export excludes hidden content"
+  ],
+  "resolved_findings": [
+    "HTTP idempotency retention corrected to >=7 days per spec (0025)",
+    "DOM caret synchronized with ProseMirror selection before keyboard command",
+    "clock authority moved from Node to PostgreSQL for leases",
+    "strict job state transition table and DB checkpoint fencing (0031/0032)",
+    "canonical knowledge ordering, semantic branch comparison and latest-only relation paging",
+    "bounded 200-issue report flags truncation and blocks approval"
+  ],
+  "not_run": [
+    "Remote CI",
+    "User acceptance",
+    "Production deployment",
+    "Real paid external provider calls",
+    "Operator CLI against a real person account",
+    "Large screenplay/canon performance beyond bounded stage profile"
+  ],
+  "sha256": {
+    "apps/api/src/http/application.ts": "9fab8ad3f20e9e45cd78719ed11eeec7b27560a9e92f3b792cd5008ffc129a09",
+    "apps/api/src/http/private-routes.ts": "98c5f6d8fd53dc1902e7d9d551177147afeb813304b4daeae30b837df4449d97",
+    "apps/api/src/modules/canon/routes.ts": "f074cd1c4a02f250eb39b83663837d84b9dd086a96e632b8d9623da768c8a457",
+    "apps/api/src/modules/operations/jobs.routes.ts": "a8f824a415dbe8d4d980977a4e566c01adb21dd9a1f70bdc3ddb046006fe5931",
+    "apps/api/src/modules/projects/seed.routes.ts": "16d9663366eb8c295aac030ff26a25de6a19f729e8add1165520f5acbb4ac377",
+    "apps/web/package.json": "0f7a8c3c6a369d23734f51ad4d339bb4d58c3a8588f00693cc829e9c9e421c16",
+    "apps/web/src/features/canon/CanonExplorer.tsx": "e018abd2467cdd247b17e7d5b90d86e4b25ebc42cd0a61d9fc7bf1ab202c0941",
+    "apps/web/src/features/canon/graph/Relations.tsx": "0684f3c406e9285ba0ed066fb6894bb0aea2f6f40cea5c1db733b05e7bde62be",
+    "apps/web/src/features/canon/timeline/Timeline.tsx": "b14e1ae909f8b2908a8025efba139146b27c00d8e10d674963dbb372cb6fb451",
+    "apps/web/src/features/jobs/JobCenter.tsx": "0bead00de5f3ec1780dee2e6ab3d3b63918679beaa134c9fd858fca3a3476c3e",
+    "apps/web/src/features/projects/ProjectsScreen.tsx": "b91eaf5230219c672e1e946f0308e012f3d25de2300f787c65d3c15c0aa744ad",
+    "apps/web/src/features/screenplay/ScreenplayEditor.tsx": "cd06ff9c47751183104cc4db9ba9723225d66b421e57d7a29a9f0955e6e26e50",
+    "apps/web/src/features/screenplay/screenplay.css": "963d0d44de9f6e36276899c41e9b293070692d3cc0994db73b21041cb94a0452",
+    "apps/web/src/features/seed/SeedCanon.tsx": "f40e546dbdc838592c43d1a0806fd2ec1122268b5b3e7b77ca10b31ae7e9b207",
+    "apps/worker/src/handlers/safe-job.handler.ts": "1257ee8ba467aa0fb07175d1644760f968b186b1068907ed25ab9c7db0792dac",
+    "apps/worker/src/index.ts": "8cd943c0b998d618467985661f27879713d99f041beab737362164eb033e4d85",
+    "database/migrations/0024_durable_jobs.sql": "d0a6f0afb533b1870d0dc93e1148ae3af0c6d9e5119cbcaa2a7a813f0349419c",
+    "database/migrations/0025_idempotency_retention.sql": "797a1af2635d90be863ba1530f544c17d621051ab7a4bb24db5723699019fd1c",
+    "database/migrations/0026_job_recovery.sql": "3f47650d9f64be7006fd5a4f267fc5363f9c199690d91d777a6096ef79928a04",
+    "database/migrations/0027_seed_assumptions.sql": "42fe96e4df9f5a54870b772a6eb1aca9dc382c54ac9a284fc2a93ba3e8f88858",
+    "database/migrations/0028_canon_versions.sql": "3f6243864f67de9fd648e43302cea8e1af9111fcfc3d90ddadbf692265fa2ed4",
+    "database/migrations/0029_canon_continuity.sql": "1105a9d0ceaeaf4d864d20587b7274d4855e690abc460c37a55b2831b0635455",
+    "database/migrations/0030_canon_snapshots.sql": "1850f52363a65548e175bf14cc6ce548e2208a2c7112e632f99afc7c8c2d308c",
+    "database/migrations/0031_job_state_machine.sql": "127d1ec9eb7b6b9eb5036d8e35a54d142a502f281056ebda57958520c1daf4f0",
+    "database/migrations/0032_checkpoint_fencing.sql": "f5ee3acda326d5b3795818a709b03d708ae4eac1a39c5f8d278be2561b75bed4",
+    "docs/contracts/README.md": "573ca15d159accd610ab10743765ead771fdb6949e3a980208c292b553acaba0",
+    "docs/contracts/content.openapi.json": "900e8e75d6e3d2c024dce3c68ff76c022d9d49fd104aeba57957d681c17f5878",
+    "docs/contracts/schemas/canon/fact.schema.json": "f4f824bd8bf4e108af71beefc012486e1fdab0e3651863c14afdcda69878a8f8",
+    "docs/contracts/schemas/canon/snapshot.schema.json": "077e7e270782b203cf45f9f8581735e0bd4a927ffe2f2272ce57ec53e7a49e54",
+    "docs/contracts/schemas/jobs/job.schema.json": "7c1aebf4b6244322648f7802e2ae379fd45075d99233a9a9b788d6fb73a6c4e8",
+    "docs/contracts/schemas/projects/seed.schema.json": "41a8abfd7daa14aa9a6877a75ac2a7a6bfc834af4a47651c9a77cf1449ab5d1c",
+    "docs/contracts/schemas/works/screenplay.schema.json": "34120c2b292a2cfe4bcdb2d2d5931836912e6425c944470fec0d145e58dee025",
+    "docs/database/entity-map.csv": "1d93c9742bf1dcb39a2e67333dd6cb35581fb741dcd9621d6d20877436e2a26b",
+    "docs/database/invariants.csv": "d81e843dffd73d5d29f6424776f12208539cd90ebc64aaf7eb4f7eb95872d8d5",
+    "docs/runbooks/content-foundation.md": "22a81716e78a84dee5f123d594531ed2aa26dba322d29a8bef981ecdc1f478db",
+    "docs/runbooks/jobs-and-canon.md": "f375622dd7afa9d2bad0d054e4d8ae1dae7cc53c06f9da8a8591ed4595eb9ec5",
+    "package.json": "b781b731631d1704249d90f67cf4efe2cbcbb717611991735203d116770bbb4f",
+    "packages/application/src/canon/continuity.ts": "831c061bd68ad7a75156c2dd8355351abcc51e1337e45366f49ec30d18249739",
+    "packages/application/src/canon/service.ts": "d1ada87d2fc563532e575431e3e27150e0849def8f6856d075fd34497abbea33",
+    "packages/application/src/canon/snapshots.ts": "9183fdcfdada5b2b65bfac2a07fa20686d4cd1057d317f94e80cc3891d66bbfa",
+    "packages/application/src/index.ts": "754275bf0390b270dbe481af5ad2578e628d1635b7af611e240ae3f6e21e5842",
+    "packages/application/src/operations/idempotency.ts": "85557bb69c1bad2e2e7862f25684f459ca0a52a19e321ae32eebe5fec2102113",
+    "packages/application/src/operations/jobs/recovery.ts": "2cc8581525b3ddedc8c5354e408a6e385e056adff92cc818180888b575fb725c",
+    "packages/application/src/operations/jobs/service.ts": "7261405ec87ba788ee5eb6376ede216d930a84608a6556f30de7bd57f649cded",
+    "packages/application/src/projects/seed/service.ts": "ca1faa81d2fc6575bfca92137b39b73ea948488acd4f05a96a93a114d06177ee",
+    "packages/domain/package.json": "d252980df20b6166bd4715ef45f1bc40db1e7685a4b8ffe27a510f0f850776e5",
+    "packages/domain/src/canon/continuity.ts": "83a4c4167f206679ef73ff76b4cbe1587c1d8864d28116267ee879c868211b24",
+    "packages/domain/src/canon/index.ts": "6c654cbd1fd15f5603eb117dd61df35d8b3af3616211dcbf555366e63950205a",
+    "packages/domain/src/index.ts": "622601d8615f1b6f4529e0d5b269a33531cbd18eda6f505d7a55a06a5024ea98",
+    "packages/domain/src/screenplay/index.ts": "2412d19d29197137cbe81bfe0993df6f29c7541a507e7e5912a1d7fe892a11b5",
+    "packages/editor/package.json": "cd4940089088d29a3b577cdca00d336f0c8083fc0e5009029b39b64e10b38637",
+    "packages/editor/src/index.ts": "23dc354cd72992d63aac4e705d1ee0fbef7a13986cba3904d197cdd38ed4911b",
+    "packages/editor/tsconfig.json": "d2c2a0b2a388d5708306a2f620ccbb566150ba4e14940fa642e80183c964cae0",
+    "packages/persistence/src/canon/index.ts": "5e85067bce91d620a1fb87788abafa4f87acc9ddebd5fbeb22a051990b38828b",
+    "packages/persistence/src/index.ts": "a911905b46a9967ae860b6566e5f7dddb7faf045bd9f8ebaf542a06dbd5216cf",
+    "packages/ui/package.json": "294235faaadbb56ffc36a743de69d228e7de23ac43766044cf889b3baa76f944",
+    "packages/ui/src/index.ts": "75d78caa5cec48996177c946b5590015ea21f62fe2fa044fa5b3902054808d3d",
+    "packages/ui/tsconfig.json": "68f53a1a0a2c145cff2f31f4ab9e855795f7ebb1999c054ce57435258b2dd127",
+    "pnpm-lock.yaml": "7855b00e904244a8d1e6b9cd5e9a5aad16ec3660a6152231aa84db4c9befd42d",
+    "tests/e2e/canon-graph.spec.ts": "4eac4a8b5790b3466632ee9a6fa16315434fd5868375fad57e44393382b8e77a",
+    "tests/e2e/canon.spec.ts": "fa145498464069d98e4e8a07e19f877009b7f98445aeb8af6141e108c12c4343",
+    "tests/e2e/jobs.spec.ts": "955d9efd121ccfc5bdf0389962304793894eb7c0533652785404db0127f33d53",
+    "tests/e2e/screenplay.spec.ts": "1e11c525a44cc69dd6bf02b924716ef3fb819ca9c9f58d08e309fe75bd0db6d2",
+    "tests/integration/canon/continuity.ts": "d1cd5f0be7999504a2bd768b8476acaacd99fda99a351219cc104c72e617b71e",
+    "tests/integration/canon/seeds.ts": "ae51da1abcdb62ef7b83881afada065ffe08b65505447a24b101998cc518a87a",
+    "tests/integration/canon/snapshots.ts": "9da1ec30a9ff6d0db9d3b9db180e58490b9e5fc8060f7d357a2fbd661fc5e262",
+    "tests/integration/canon/versions.ts": "4b12931d549be4a0bd4bca1e95a8e26939bbbffda28d3f236c2c8f8fe762fac7",
+    "tests/integration/works/screenplay.ts": "74bc1319ebded9c2bf967372133e0fb079315421922c4d8fca6ffb981e833711",
+    "tests/recovery/jobs/leases.ts": "ecf6f8bce796a88a3086e6bf7308c4f7412f6747032d4fc78dace8cbb6c19a64",
+    "tests/recovery/jobs/recovery.ts": "9e8e785997797d0ce5b08bcbc6dcc5459eefbf5d0808bb8f008e0c44e72c14bf",
+    "tests/security/identity.test.ts": "d9a848191b172b0dc245e13292696dc975400cf134541895966ca56d931127f0",
+    "tools/operator/run-safe-worker.ts": "1f6b5b29860e6ad00df4d47d203e61cac34715d5779e6ddd1ec752a69de6e6ed",
+    "tools/tsconfig.json": "1456a93ea6121baffdaa23cdd5a430f3740b0b0902944f888d65d64fb0847f05"
+  }
+}

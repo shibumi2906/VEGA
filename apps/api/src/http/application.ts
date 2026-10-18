@@ -1,3 +1,9 @@
+import { configureCanon } from '../modules/canon/routes.js';
+import { Canon } from '@vega/application';
+import { configureSeeds } from '../modules/projects/seed.routes.js';
+import { Seeds } from '@vega/application';
+import { configureJobs } from '../modules/operations/jobs.routes.js';
+import { Jobs } from '@vega/application';
 import { configureIdempotency } from './private-routes.js';
 import { Idempotency } from '@vega/application';
 import { configureAssets } from '../modules/assets/routes.js';
@@ -82,6 +88,24 @@ export async function createApplication(
         new Projects(options.contentPool ?? options.identity.pool, options.identity),
         options.storage,
       ),
+    );
+  if (options.identity)
+    configureJobs(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Jobs(new Projects(options.contentPool ?? options.identity.pool, options.identity)),
+    );
+  if (options.identity)
+    configureSeeds(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Seeds(new Projects(options.contentPool ?? options.identity.pool, options.identity)),
+    );
+  if (options.identity)
+    configureCanon(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Canon(new Projects(options.contentPool ?? options.identity.pool, options.identity)),
     );
   if (options.identity) configureIdentity(app.getHttpAdapter().getInstance(), options.identity);
   if (options.webDirectory) configureWeb(app.getHttpAdapter().getInstance(), options.webDirectory);

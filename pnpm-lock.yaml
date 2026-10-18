@@ -115,6 +115,15 @@ importers:
       '@vega/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@vega/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@vega/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
+      '@vega/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -169,6 +178,24 @@ importers:
 
   packages/domain: {}
 
+  packages/editor:
+    dependencies:
+      '@vega/domain':
+        specifier: workspace:*
+        version: link:../domain
+      prosemirror-keymap:
+        specifier: 1.2.3
+        version: 1.2.3
+      prosemirror-model:
+        specifier: 1.25.12
+        version: 1.25.12
+      prosemirror-state:
+        specifier: 1.4.4
+        version: 1.4.4
+      prosemirror-view:
+        specifier: 1.42.6
+        version: 1.42.6
+
   packages/observability: {}
 
   packages/persistence:
@@ -190,6 +217,8 @@ importers:
   packages/platform: {}
 
   packages/testing: {}
+
+  packages/ui: {}
 
 packages:
 

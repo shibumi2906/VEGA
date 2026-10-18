@@ -1,3 +1,7 @@
+import { ScreenplayEditor } from '../screenplay/ScreenplayEditor';
+import { CanonExplorer } from '../canon/CanonExplorer';
+import { SeedCanon } from '../seed/SeedCanon';
+import { JobCenter } from '../jobs/JobCenter';
 import { AssetLibrary } from '../assets/AssetLibrary';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiClient } from '@vega/api-client';
@@ -224,6 +228,20 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       )}
       {project && <AssetLibrary key={project.id} projectId={project.id} csrf={session.csrfToken} />}
       {selected && !project && !error && <p role="status">Загрузка проекта…</p>}
+      {project && <ScreenplayEditor key={'screenplay-' + project.id} projectId={project.id} />}
+      {project && (
+        <CanonExplorer
+          key={'explorer-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <SeedCanon key={'canon-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
+        <JobCenter key={'jobs-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
       {project && (
         <>
           <h2>{project.name}</h2>

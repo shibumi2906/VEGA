@@ -43,7 +43,8 @@
     "test:quality-runner": "tsx --test tools/dev/check.test.ts",
     "test:security": "tsx --test tests/security/identity.test.ts",
     "mail:retry-notices": "tsx tools/operator/retry-notices.ts",
-    "admin:mfa-recovery": "tsx tools/operator/mfa-recovery.ts"
+    "admin:mfa-recovery": "tsx tools/operator/mfa-recovery.ts",
+    "worker:once": "tsx tools/operator/run-safe-worker.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

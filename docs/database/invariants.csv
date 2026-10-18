@@ -16,3 +16,11 @@ DB-A02,Versioned rights block unknown usages,Immutable asset/license versions + 
 DB-O01,Business audit and outbox atomicity,License insert trigger + immutable envelope,security test 39
 DB-O02,Inbox effect exactly once internally,Consumer receipt and projection in one transaction,security test 39
 DB-O03,Atomic HTTP replay result,Scoped key lock and nested content UnitOfWork + immutable result,security test 40
+DB-J01,One current lease and fencing,SKIP LOCKED claim and DB clock fencing guard,security test 41
+DB-J02,Immutable checkpoints,job_steps primary key and DB guard_job_checkpoint,security test 41
+DB-J03,No blind external retry,provider_requests durable external ID and reconciliation_required,security test 42
+DB-C01,No silent assumption promotion,Separate seed and immutable assumption decisions,security test 44
+DB-C02,Canon branch isolation,Composite source subject object and branch foreign keys,security test 45
+DB-C03,Conflicts preserve evidence,Immutable facts events and checks with both sources,security test 46 AC-004-007
+DB-C04,Proposed has no fake approver,Snapshot and approval stored separately,security test 47
+DB-C05,Exact canon approval,Serialized project writers and canonical manifest comparison,security test 47

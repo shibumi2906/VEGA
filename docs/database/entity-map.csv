@@ -23,3 +23,24 @@ InboxReceipt,public.inbox_receipts,0020_outbox_inbox.sql,append only consumer re
 LicenseProjection,public.license_projection,0020_outbox_inbox.sql,transactional ordered consumer effect
 BusinessOperation,public.business_operations,0021_http_idempotency.sql,permanent operation id
 IdempotencyRecord,public.idempotency_records,0021_http_idempotency.sql,scoped atomic result
+Job,public.jobs,0024_durable_jobs.sql,lease and fencing
+JobStep,public.job_steps,0024_durable_jobs.sql,immutable checkpoint DB fencing
+JobAttempt,public.job_attempts,0024_durable_jobs.sql,immutable worker attempt
+ProviderRequest,public.provider_requests,0026_job_recovery.sql,unknown outcome and external ID
+ProviderSimulatorEffect,public.provider_simulator_effects,0026_job_recovery.sql,explicit simulator only
+ProjectSeed,public.project_seeds,0027_seed_assumptions.sql,immutable input version
+SeedInput,public.seed_inputs,0027_seed_assumptions.sql,scoped asset version reference
+Assumption,public.assumptions,0027_seed_assumptions.sql,explicit origin and significant flag
+AssumptionVersion,public.assumption_versions,0027_seed_assumptions.sql,immutable decision with author
+CanonBranch,public.canon_branches,0028_canon_versions.sql,project branch isolation
+CanonEntity,public.canon_entities,0028_canon_versions.sql,stable typed entity
+CanonEntityVersion,public.canon_entity_versions,0028_canon_versions.sql,immutable branch version
+CanonFact,public.canon_facts,0028_canon_versions.sql,stable branch fact
+CanonFactVersion,public.canon_fact_versions,0028_canon_versions.sql,typed exact subject and object versions
+CanonFactSource,public.canon_fact_sources,0028_canon_versions.sql,typed composite source foreign keys
+CanonEvent,public.canon_events,0029_canon_continuity.sql,stable event
+CanonEventVersion,public.canon_event_versions,0029_canon_continuity.sql,immutable time and scene references
+CanonKnowledge,public.canon_knowledge,0029_canon_continuity.sql,typed learned and used state
+CanonCheck,public.canon_checks,0029_canon_continuity.sql,immutable issue evidence
+CanonSnapshot,public.canon_snapshots,0030_canon_snapshots.sql,immutable manifest/hash
+CanonApproval,public.canon_approvals,0030_canon_snapshots.sql,separate exact approval

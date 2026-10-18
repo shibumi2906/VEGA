@@ -5,3 +5,4 @@ export { Argon2PasswordHasher } from './identity/password.js';
 export type { TransactionContext } from './unit-of-work.js';
 export * from './works/index.js';
 export * from './operations/events.js';
+export * from './canon/index.js';

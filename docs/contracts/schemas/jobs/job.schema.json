@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "state",
+    "version",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "policy_check",
+        "running",
+        "waiting_external",
+        "validating",
+        "completed",
+        "waiting_user",
+        "retry_wait",
+        "cancel_requested",
+        "cancelled",
+        "failed",
+        "reconciliation_required"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

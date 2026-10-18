@@ -14,7 +14,10 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@vega/api-client": "workspace:*",
-    "@vega/contracts": "workspace:*"
+    "@vega/contracts": "workspace:*",
+    "@vega/ui": "workspace:*",
+    "@vega/editor": "workspace:*",
+    "@vega/domain": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

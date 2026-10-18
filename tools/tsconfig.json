@@ -18,6 +18,7 @@
     "../prototype/collaboration/model.ts",
     "../prototype/collaboration/collaboration.test.ts",
     "../prototype/screens/*.ts",
-    "../tests/e2e/**/*.ts"
+    "../tests/e2e/**/*.ts",
+    "../tests/recovery/**/*.ts"
   ]
 }

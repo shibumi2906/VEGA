@@ -1,0 +1,220 @@
+import { randomUUID } from 'node:crypto';
+import { canonicalJson, contentHash } from '@vega/domain';
+import type { PoolClient } from '@vega/persistence';
+import { Projects } from '../../projects/service.js';
+import { IdentityError, type Actor } from '../../identity/service.js';
+export interface Job {
+  id: string;
+  organization_id: string;
+  project_id: string;
+  operation_id: string;
+  state: string;
+  input: { items: string[] };
+  input_hash: string;
+  version: number;
+  lease_owner: string | null;
+  lease_until: Date | null;
+  lease_valid?: boolean;
+  fencing_token: string;
+  attempt: number;
+  max_attempts: number;
+  result: unknown;
+  error_class: string | null;
+}
+export interface Lease {
+  id: string;
+  workerId: string;
+  token: string;
+}
+export class Jobs {
+  constructor(readonly projects: Projects) {}
+  async create(actor: Actor, projectId: string, items: string[]) {
+    if (
+      !Array.isArray(items) ||
+      !items.length ||
+      items.length > 100 ||
+      items.some((x) => typeof x !== 'string' || x.length > 10000)
+    )
+      throw new IdentityError(422, 'JOB_INPUT_INVALID');
+    return this.projects.run(actor, async (c) => {
+      const p = await this.projects.load(c, actor, projectId, 'works.write');
+      if (p.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
+      const id = randomUUID(),
+        input = { items };
+      await c.query(
+        `INSERT INTO jobs(id,organization_id,project_id,created_by,kind,input,input_hash) VALUES($1,$2,$3,$4,'safe.checksum',$5,$6)`,
+        [
+          id,
+          actor.organizationId,
+          projectId,
+          actor.userId,
+          JSON.stringify(input),
+          contentHash(canonicalJson(input)),
+        ],
+      );
+      return { id, state: 'queued' };
+    });
+  }
+  async load(c: PoolClient, actor: Actor, id: string, write = false) {
+    const job = (
+      await c.query<Job>(
+        'SELECT *,lease_until>clock_timestamp() AS lease_valid FROM jobs WHERE organization_id=$1 AND id=$2' +
+          (write ? ' FOR UPDATE' : ''),
+        [actor.organizationId, id],
+      )
+    ).rows[0];
+    if (!job) throw new IdentityError(404, 'JOB_NOT_FOUND');
+    await this.projects.load(c, actor, job.project_id, write ? 'works.write' : 'works.read');
+    return job;
+  }
+  async list(actor: Actor, projectId: string) {
+    return this.projects.run(actor, async (c) => {
+      await this.projects.load(c, actor, projectId, 'works.read');
+      return {
+        items: (
+          await c.query(
+            `SELECT j.id,j.state,j.version,j.attempt,j.max_attempts,j.error_class,j.result,jsonb_array_length(j.input->'items') AS total,(SELECT count(*)::int FROM job_steps s WHERE s.job_id=j.id) AS completed FROM jobs j WHERE organization_id=$1 AND project_id=$2 ORDER BY created_at DESC,id LIMIT 50`,
+            [actor.organizationId, projectId],
+          )
+        ).rows,
+      };
+    });
+  }
+  async get(actor: Actor, id: string) {
+    return this.projects.run(actor, async (c) => {
+      const j = await this.load(c, actor, id);
+      const steps = (
+        await c.query(
+          'SELECT step,output_hash,checkpoint FROM job_steps WHERE job_id=$1 ORDER BY step',
+          [id],
+        )
+      ).rows;
+      return {
+        ...j,
+        input: undefined,
+        input_hash: undefined,
+        lease_owner: undefined,
+        steps,
+        providerRequests: (
+          await c.query(
+            'SELECT id,step,status,external_id,response,simulator FROM provider_requests WHERE job_id=$1 ORDER BY step',
+            [id],
+          )
+        ).rows,
+        partial: steps.length > 0 && j.state !== 'completed',
+      };
+    });
+  }
+  async claim(actor: Actor, workerId: string, leaseMs = 30000) {
+    if (!Number.isInteger(leaseMs) || leaseMs < 10 || leaseMs > 60000)
+      throw new IdentityError(422, 'LEASE_INVALID');
+    return this.projects.run(actor, async (c) => {
+      const candidates = (
+        await c.query<Job>(
+          "SELECT * FROM jobs WHERE organization_id=$1 AND state IN ('queued','retry_wait','running') AND next_attempt_at<=clock_timestamp() AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 100",
+          [actor.organizationId],
+        )
+      ).rows;
+      for (const j of candidates) {
+        try {
+          await this.projects.load(c, actor, j.project_id, 'works.write');
+        } catch (error) {
+          if (error instanceof IdentityError && error.status === 403) continue;
+          throw error;
+        }
+        if (j.attempt >= j.max_attempts) {
+          await c.query(
+            "UPDATE jobs SET state='failed',error_class='attempt_limit',lease_until=NULL,version=version+1 WHERE id=$1",
+            [j.id],
+          );
+          continue;
+        }
+        if (['queued', 'retry_wait'].includes(j.state))
+          await c.query("UPDATE jobs SET state='policy_check' WHERE id=$1", [j.id]);
+        const row = (
+          await c.query<Job>(
+            "UPDATE jobs SET state='running',lease_owner=$2,lease_until=clock_timestamp()+$3*interval '1 millisecond',fencing_token=fencing_token+1,attempt=attempt+1,version=version+1,updated_at=clock_timestamp() WHERE id=$1 RETURNING *",
+            [j.id, workerId, leaseMs],
+          )
+        ).rows[0]!;
+        await c.query(
+          'INSERT INTO job_attempts(organization_id,job_id,attempt,worker_id,fencing_token) VALUES($1,$2,$3,$4,$5)',
+          [actor.organizationId, j.id, row.attempt, workerId, row.fencing_token],
+        );
+        return row;
+      }
+      return null;
+    });
+  }
+  async fenced(c: PoolClient, actor: Actor, lease: Lease) {
+    const j = await this.load(c, actor, lease.id, true);
+    if (
+      j.state !== 'running' ||
+      j.lease_owner !== lease.workerId ||
+      j.fencing_token !== lease.token ||
+      !j.lease_valid
+    )
+      throw new IdentityError(409, 'STALE_JOB_LEASE');
+    return j;
+  }
+  async heartbeat(actor: Actor, lease: Lease) {
+    return this.projects.run(actor, async (c) => {
+      await this.fenced(c, actor, lease);
+      await c.query(
+        "UPDATE jobs SET lease_until=clock_timestamp()+interval '30 seconds' WHERE id=$1",
+        [lease.id],
+      );
+    });
+  }
+  async step(actor: Actor, lease: Lease, step: number) {
+    return this.projects.run(actor, async (c) => {
+      const j = await this.fenced(c, actor, lease);
+      if (!Number.isInteger(step) || step < 0 || step >= j.input.items.length)
+        throw new IdentityError(422, 'JOB_STEP_INVALID');
+      const prior = (
+        await c.query('SELECT * FROM job_steps WHERE job_id=$1 AND step=$2', [j.id, step])
+      ).rows[0];
+      if (prior) return prior;
+      const count = Number(
+        (await c.query('SELECT count(*) AS n FROM job_steps WHERE job_id=$1', [j.id])).rows[0].n,
+      );
+      if (step !== count) throw new IdentityError(409, 'JOB_STEP_GAP');
+      const hash = contentHash(j.input.items[step]!);
+      await c.query(
+        'INSERT INTO job_steps(organization_id,job_id,step,input_hash,output_hash,checkpoint,fencing_token) VALUES($1,$2,$3,$4,$4,$5,$6)',
+        [
+          actor.organizationId,
+          j.id,
+          step,
+          hash,
+          JSON.stringify({ index: step, hash }),
+          lease.token,
+        ],
+      );
+      await c.query('UPDATE jobs SET version=version+1,updated_at=clock_timestamp() WHERE id=$1', [
+        j.id,
+      ]);
+      return { step, output_hash: hash };
+    });
+  }
+  async complete(actor: Actor, lease: Lease) {
+    return this.projects.run(actor, async (c) => {
+      const j = await this.fenced(c, actor, lease);
+      await c.query("UPDATE jobs SET state='validating' WHERE id=$1", [j.id]);
+      const outputs = (
+        await c.query<{ output_hash: string }>(
+          'SELECT output_hash FROM job_steps WHERE job_id=$1 ORDER BY step',
+          [j.id],
+        )
+      ).rows;
+      if (outputs.length !== j.input.items.length)
+        throw new IdentityError(409, 'JOB_STEPS_INCOMPLETE');
+      const result = { hashes: outputs.map((x) => x.output_hash) };
+      await c.query(
+        "UPDATE jobs SET state='completed',result=$2,lease_until=NULL,version=version+1,updated_at=clock_timestamp() WHERE id=$1",
+        [j.id, JSON.stringify(result)],
+      );
+      return result;
+    });
+  }
+}

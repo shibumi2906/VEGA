@@ -5,4 +5,4 @@
 
 License event имеет точный ID/time/correlation/schema/payload, хранится отдельно от attempts/ack. Events.dispatch вызывает publish port; worker outbox.handler применяет durable PostgreSQL consumer. Retry после crash безопасен; gap не создаёт receipt. Events.metrics показывает pending/attempts/oldest. Production broker/cron/service deployment не настраивались.
 
-Idempotency-Key допустим на content POST из contracts README. Внутренний operation ID постоянен, replay хранится 24 h; истёкший ключ не переиспользуется. UoW одного content pool/company/actor присоединяется к текущей транзакции; иной pool/context получает отдельную. Ошибка откатывает и объект, и ключ. Без ключа сохраняется прежнее поведение API.
+Idempotency-Key допустим на content POST из contracts README. Внутренний operation ID постоянен, replay хранится минимум 7 суток; истёкший ключ не переиспользуется. UoW одного content pool/company/actor присоединяется к текущей транзакции; иной pool/context получает отдельную. Ошибка откатывает и объект, и ключ. Без ключа сохраняется прежнее поведение API.

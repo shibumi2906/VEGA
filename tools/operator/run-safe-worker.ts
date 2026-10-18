@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
+import {
+  Jobs,
+  JobRecovery,
+  Projects,
+  IdentityService,
+  LocalSmtpMail,
+  identityDefaults,
+  type Actor,
+} from '../../packages/application/dist/index.js';
+import { handleSafeJob } from '../../apps/worker/dist/index.js';
+import { configuration } from '../database/config.js';
+const { values } = parseArgs({
+  options: {
+    organization: { type: 'string' },
+    user: { type: 'string' },
+    limit: { type: 'string', default: '10' },
+  },
+});
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!uuid.test(values.organization ?? '') || !uuid.test(values.user ?? ''))
+  throw new Error('Provide real --organization and --user UUIDs for on-behalf execution');
+const limit = Number(values.limit);
+if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('limit must be 1..100');
+const pool = new Pool(configuration('vega_dev', 'app')),
+  authPool = new Pool(configuration('vega_dev', 'identity'));
+try {
+  const user = (
+    await authPool.query<{ security_version: number; role: 'admin' | 'member' }>(
+      "SELECT u.security_version,m.role FROM users u JOIN memberships m ON m.organization_id=u.organization_id AND m.user_id=u.id WHERE u.id=$1 AND u.organization_id=$2 AND u.state='active' AND m.state='active'",
+      [values.user, values.organization],
+    )
+  ).rows[0];
+  if (!user) throw new Error('Active real user/membership required');
+  const identity = new IdentityService(authPool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
+    ...identityDefaults,
+    mfaEncryptionKey: readFileSync('var/dev/mfa-key', 'utf8'),
+    csrfSecret: readFileSync('var/dev/csrf-secret', 'utf8'),
+    publicOrigin: 'https://127.0.0.1:3443',
+  });
+  // Trusted operator CLI on behalf of the named real user; it does not fabricate an authenticated session.
+  const actor: Actor = {
+    organizationId: values.organization!,
+    userId: values.user!,
+    sessionId: '',
+    securityVersion: user.security_version,
+    role: user.role,
+  };
+  const jobs = new Jobs(new Projects(pool, identity)),
+    recovery = new JobRecovery(jobs),
+    workerId = randomUUID();
+  await recovery.recoverExpired(actor);
+  let processed = 0;
+  for (; processed < limit; processed++) {
+    const job = await jobs.claim(actor, workerId);
+    if (!job) break;
+    try {
+      await handleSafeJob(jobs, actor, job);
+      console.log(JSON.stringify({ id: job.id, state: 'completed' }));
+    } catch (error) {
+      if ((await jobs.get(actor, job.id)).state === 'cancel_requested')
+        await recovery.settleCancel(actor, job.id);
+      else throw error;
+    }
+  }
+  console.log(JSON.stringify({ processed, workerId }));
+} finally {
+  await pool.end();
+  await authPool.end();
+}
