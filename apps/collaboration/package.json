@@ -1,0 +1,16 @@
+{
+  "name": "@vega/collaboration",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vega/application": "workspace:*",
+    "@vega/persistence": "workspace:*",
+    "yjs": "13.6.33"
+  }
+}

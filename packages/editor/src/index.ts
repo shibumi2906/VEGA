@@ -206,3 +206,6 @@ export function setCustomName(view: EditorView, name: string) {
     }),
   );
 }
+export * from './collaboration/client.js';
+export * from './commands/outline.js';
+export { clearRecent } from './collaboration/buffer.js';

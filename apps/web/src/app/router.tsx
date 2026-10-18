@@ -356,6 +356,7 @@ export function Router() {
                   onClick={() =>
                     void run(async () => {
                       await api.logoutAll({}, session.csrfToken);
+                      await clearRecent();
                       setSession(null);
                       setMfa(null);
                       setSecret('');
@@ -374,3 +375,4 @@ export function Router() {
     </div>
   );
 }
+import { clearRecent } from '@vega/editor';

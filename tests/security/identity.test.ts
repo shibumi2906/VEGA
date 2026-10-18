@@ -1,4 +1,14 @@
 import { jobFixture } from '../recovery/jobs/leases.js';
+import { verifyCollaboration } from '../recovery/collaboration/sync.js';
+import { verifyOffline } from '../e2e/collaboration.spec.js';
+import { verifyBarrier } from '../recovery/collaboration/barrier.js';
+import { verifyComments } from '../recovery/collaboration/comments.js';
+import { verifyTasks } from '../recovery/collaboration/tasks.js';
+import { verifyStructure } from '../e2e/screenplay-structure.spec.js';
+import { verifyPagination } from '../e2e/screenplay-pagination.spec.js';
+import { verifyProduction } from '../integration/screenplay/production.js';
+import { verifyTools } from '../integration/screenplay/tools.js';
+import { verifyVersions } from '../e2e/versions.spec.js';
 import { verifyScreenplay } from '../integration/works/screenplay.js';
 import { verifyScreenplayUI } from '../e2e/screenplay.spec.js';
 import { verifyCanonExplorer } from '../e2e/canon-graph.spec.js';
@@ -500,7 +510,15 @@ test('contracts list only routes that actually exist, with no token fields in de
   );
   const server = app.getHttpAdapter().getInstance();
   let operations = 0;
-  for (const name of ['foundation', 'identity', 'platform', 'works', 'assets', 'content']) {
+  for (const name of [
+    'foundation',
+    'identity',
+    'platform',
+    'works',
+    'assets',
+    'content',
+    'editorial',
+  ]) {
     const spec = JSON.parse(readFileSync('docs/contracts/' + name + '.openapi.json', 'utf8')) as {
       servers: { url: string }[];
       paths: Record<string, Record<string, unknown>>;
@@ -517,7 +535,7 @@ test('contracts list only routes that actually exist, with no token fields in de
         operations++;
       }
   }
-  assert.equal(operations, 77);
+  assert.equal(operations, 101);
 });
 test('20 committed password change survives SMTP failure and its non-secret notice can be retried', async () => {
   const who = await member();
@@ -1812,5 +1830,98 @@ test('content HTTP job idempotency and durable progress API', async () => {
   await new (await import('../../packages/application/dist/index.js')).JobRecovery(f.jobs).cancel(
     actor,
     String(created.json.id),
+  );
+});
+
+test('51: two real browser WebSockets converge, commit ACK dedup and reject foreign structure', async () => {
+  await verifyCollaboration(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('52: encrypted recent buffer survives offline tab close and replays to cloud ACK', async () => {
+  await verifyOffline(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('53: snapshot barrier, safe compaction, restart and restored epoch preserve immutable content', async () => {
+  await verifyBarrier(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    owner,
+  );
+});
+
+test('54: scoped comments, relative anchors, replies and proposal change only working content', async () => {
+  const who = await member();
+  await verifyComments(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(who.session.cookie.split('=')[1]!),
+  );
+});
+
+test('55: issue/comment tasks, scoped notifications and SMTP event dedup do not approve works', async () => {
+  const who = await member();
+  await verifyTasks(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(who.session.cookie.split('=')[1]!),
+  );
+});
+
+test('56: one structure projection, UUID-preserving scene commands and guarded undo in Chrome', async () => {
+  await verifyStructure(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('57: deterministic page profile preserves long dialogue, page breaks and cursor mapping in Chrome', async () => {
+  await verifyPagination(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('58: locked scene/page numbers, revision sets and semantic content marks', async () => {
+  await verifyProduction(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!));
+});
+
+test('59: previewed scoped replacement and print reports preserve approved revisions', async () => {
+  const who = await member();
+  await verifyTools(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(who.session.cookie.split('=')[1]!),
+  );
+});
+
+test('60: typed history and confirmed restore create new revision/epoch, preserve approved hash in Chrome', async () => {
+  await verifyVersions(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
   );
 });

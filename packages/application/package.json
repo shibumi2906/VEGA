@@ -12,6 +12,8 @@
     "@vega/domain": "workspace:*",
     "@vega/persistence": "workspace:*",
     "@vega/observability": "workspace:*",
-    "@vega/platform": "workspace:*"
+    "@vega/platform": "workspace:*",
+    "yjs": "13.6.33",
+    "@vega/rendering": "workspace:*"
   }
 }

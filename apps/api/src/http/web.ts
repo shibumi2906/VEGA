@@ -5,6 +5,9 @@ import type { FastifyInstance } from 'fastify';
 /** Only the fixed SPA routes and generated asset filenames are served; never arbitrary paths. */
 export function configureWeb(server: FastifyInstance, directory: string): void {
   const root = resolve(directory);
+  server.get('/fonts/DroidSansMono.ttf', async (_request, reply) =>
+    reply.type('font/ttf').send(await readFile(resolve(root, 'fonts', 'DroidSansMono.ttf'))),
+  );
   for (const url of [
     '/',
     '/account/invite',

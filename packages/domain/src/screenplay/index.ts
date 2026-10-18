@@ -157,3 +157,4 @@ export function exportScreenplayText(doc: ScreenplayDocument) {
   for (const block of doc.content) visit(block);
   return lines.join('\n');
 }
+export * from './structure.js';

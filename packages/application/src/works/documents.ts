@@ -78,6 +78,14 @@ export class WorkingDocuments {
       if (!doc) throw new IdentityError(404, 'DOCUMENT_NOT_FOUND');
       if (doc.epoch !== input.epoch || doc.version !== input.expectedVersion)
         throw new IdentityError(412, 'DOCUMENT_VERSION_CONFLICT');
+      if (
+        (
+          await c.query('SELECT document_id FROM collaboration_state WHERE document_id=$1', [
+            doc.id,
+          ])
+        ).rowCount
+      )
+        throw new IdentityError(409, 'USE_COLLABORATIVE_COMMAND');
       const cmd = input.command,
         nodes = doc.nodes,
         node = nodes.find((n) => n.id === cmd.nodeId);

@@ -17,7 +17,8 @@
     "@vega/contracts": "workspace:*",
     "@vega/ui": "workspace:*",
     "@vega/editor": "workspace:*",
-    "@vega/domain": "workspace:*"
+    "@vega/domain": "workspace:*",
+    "@vega/rendering": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

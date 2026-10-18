@@ -19,6 +19,7 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
     [relations, setRelations] = useState<RelationRow[]>([]),
     [events, setEvents] = useState<TimelineRow[]>([]),
     [issues, setIssues] = useState<Issue[]>([]),
+    [checkId, setCheckId] = useState(''),
     [truncated, setTruncated] = useState(false),
     [filter, setFilter] = useState(''),
     [detail, setDetail] = useState<unknown>(null),
@@ -65,8 +66,13 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
   async function load(branchId: string) {
     setLeft(branchId);
     await Promise.all([page(branchId, 'relations'), page(branchId, 'events')]);
-    const r = (await api('/check', { branchId })) as { issues: Issue[]; truncated: boolean };
+    const r = (await api('/check', { branchId })) as {
+      id: string;
+      issues: Issue[];
+      truncated: boolean;
+    };
     setIssues(r.issues);
+    setCheckId(r.id);
     setTruncated(r.truncated);
   }
   return (
@@ -174,6 +180,17 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
             {issues.map((issue, i) => (
               <li key={i}>
                 <article aria-label={'Конфликт ' + issue.type}>
+                  <button
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent('vega-task-source', {
+                          detail: { projectId, source: { checkId, issueIndex: i } },
+                        }),
+                      )
+                    }
+                  >
+                    Создать задачу
+                  </button>
                   <h5>{issue.type}</h5>
                   <p>
                     Персонаж: {issue.characterId ?? '—'} · Факт: {issue.factId ?? '—'} · Сцены:{' '}

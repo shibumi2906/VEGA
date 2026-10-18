@@ -24,3 +24,10 @@ DB-C02,Canon branch isolation,Composite source subject object and branch foreign
 DB-C03,Conflicts preserve evidence,Immutable facts events and checks with both sources,security test 46 AC-004-007
 DB-C04,Proposed has no fake approver,Snapshot and approval stored separately,security test 47
 DB-C05,Exact canon approval,Serialized project writers and canonical manifest comparison,security test 47
+DB-S01,Text ACK after commit,Document lock sequence unique message ID hash and scoped lease fence,security tests 51-53
+DB-S02,No arbitrary CRDT structure,Y.Text roots only server-owned UUID plain text limits,security test 51
+DB-S03,Safe compaction,Payload deletion requires immutable checkpoint covering sequence,security test 53
+DB-S04,Offline epoch fence,Restore creates new epoch and stale updates rejected,security tests 52-53 and 60
+DB-S05,No indirect editorial disclosure,Thread task notification target scope rechecked,security tests 54-55 and 59
+DB-S06,No unsafe undo,CAS structural version and latest sequence plus actor,security test 56
+DB-S07,Immutable production profile,Exact revision FK plus frozen baseline and separate visual metadata,security test 58

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { WorksRepository, type PoolClient, type WorkScope, type Pool } from '@vega/persistence';
 import {
   workTransition,
@@ -235,6 +236,18 @@ export class Works {
           nodes,
           parents,
         );
+        if (source)
+          await client.query(
+            'UPDATE working_documents SET epoch=$5,version=version+1,nodes=$6 WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND branch_id=$4',
+            [
+              scope.organizationId,
+              scope.projectId,
+              scope.workId,
+              scope.branchId,
+              randomUUID(),
+              JSON.stringify(nodes),
+            ],
+          );
         return { ...revision, head: revision.id, etag: headEtag(revision.id) };
       } catch (error) {
         if (error instanceof Error && error.message === 'REVISION_HEAD_CONFLICT')

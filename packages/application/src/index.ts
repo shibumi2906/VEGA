@@ -17,3 +17,12 @@ export * from './projects/seed/service.js';
 export * from './canon/service.js';
 export * from './canon/continuity.js';
 export * from './canon/snapshots.js';
+export * from './collaboration/service.js';
+export * from './collaboration/comments.js';
+export * from './operations/tasks/service.js';
+export * from './operations/tasks/notifications.js';
+export * from './works/screenplay-commands.js';
+export * from './works/production.js';
+
+export * from './screenplay/reports/index.js';
+export * from './works/history.js';

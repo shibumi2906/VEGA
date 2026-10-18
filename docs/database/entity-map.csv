@@ -44,3 +44,12 @@ CanonKnowledge,public.canon_knowledge,0029_canon_continuity.sql,typed learned an
 CanonCheck,public.canon_checks,0029_canon_continuity.sql,immutable issue evidence
 CanonSnapshot,public.canon_snapshots,0030_canon_snapshots.sql,immutable manifest/hash
 CanonApproval,public.canon_approvals,0030_canon_snapshots.sql,separate exact approval
+CollaborationState,public.collaboration_state,0033_collaboration.sql,document lease fencing epoch and durable sequence
+CollaborationUpdate,public.collaboration_updates,0033_collaboration.sql,immutable dedup ledger after checkpoint compaction
+TextCheckpoint,public.collaboration_checkpoints,0034_collaboration_checkpoints.sql,immutable revision barrier state and safe payload truncation
+CommentThread,public.comment_threads,0036_editorial_threads.sql,scoped relative anchor revision fallback and proposal state
+EditorialTask,public.editorial_tasks,0037_editorial_tasks.sql,typed comment or canon issue source owner due priority
+EditorialNotification,public.editorial_notifications,0037_editorial_tasks.sql,recipient event dedup with explicit uncertain SMTP state
+ScreenplayCommand,public.screenplay_commands,0038_editorial_structure.sql,immutable structural journal and guarded undo
+ProductionSet,public.screenplay_production,0039_production_profiles.sql,immutable exact revision visual profile
+RevisionAuthor,public.revision_authors,0040_revision_authorship.sql,trusted server author separate from immutable revision bytes

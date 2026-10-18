@@ -11,7 +11,8 @@
   "dependencies": {
     "pg": "8.23.1",
     "@vega/domain": "workspace:*",
-    "@vega/observability": "workspace:*"
+    "@vega/observability": "workspace:*",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"

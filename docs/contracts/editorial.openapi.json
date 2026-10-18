@@ -1,0 +1,720 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VEGA editorial collaboration",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/v1"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-vega_session"
+      }
+    }
+  },
+  "paths": {
+    "/projects/{projectId}/text-documents": {
+      "get": {
+        "operationId": "get__projects_projectId_text_documents",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      },
+      "post": {
+        "operationId": "post__projects_projectId_text_documents",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/snapshot-barrier": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_snapshot_barrier",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/scene-commands": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_scene_commands",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/comments": {
+      "get": {
+        "operationId": "get__projects_projectId_works_workId_branches_branchId_comments",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      },
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_comments",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/comments/{id}/replies": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_comments_id_replies",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/comments/{id}/decision": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_comments_id_decision",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/tasks": {
+      "get": {
+        "operationId": "get__projects_projectId_tasks",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      },
+      "post": {
+        "operationId": "post__projects_projectId_tasks",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/tasks/{id}/status": {
+      "post": {
+        "operationId": "post__projects_projectId_tasks_id_status",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "get__notifications",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/notifications/settings": {
+      "get": {
+        "operationId": "get__notifications_settings",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      },
+      "post": {
+        "operationId": "post__notifications_settings",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/notifications/deliver": {
+      "post": {
+        "operationId": "post__notifications_deliver",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "post": {
+        "operationId": "post__notifications_id_read",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/production": {
+      "get": {
+        "operationId": "get__projects_projectId_works_workId_branches_branchId_production",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      },
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_production",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/replace-preview": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_replace_preview",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/replace": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_replace",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/screenplay-report": {
+      "get": {
+        "operationId": "get__projects_projectId_works_workId_branches_branchId_screenplay_report",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/history": {
+      "get": {
+        "operationId": "get__projects_projectId_works_workId_branches_branchId_history",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/restore-preview": {
+      "get": {
+        "operationId": "get__projects_projectId_works_workId_branches_branchId_restore_preview",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/restore-confirm": {
+      "post": {
+        "operationId": "post__projects_projectId_works_workId_branches_branchId_restore_confirm",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

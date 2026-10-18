@@ -1,4 +1,10 @@
 import { configureCanon } from '../modules/canon/routes.js';
+import { attachCollaboration } from '@vega/collaboration';
+import { configureTextDocuments } from '../modules/works/text.routes.js';
+import { configureSyncRoutes } from '../modules/works/sync.routes.js';
+import { configureComments } from '../modules/works/comments.routes.js';
+import { configureTasks } from '../modules/operations/tasks.routes.js';
+import { Collaboration } from '@vega/application';
 import { Canon } from '@vega/application';
 import { configureSeeds } from '../modules/projects/seed.routes.js';
 import { Seeds } from '@vega/application';
@@ -50,7 +56,37 @@ export async function createApplication(
     { logger: false, ...(options.https ? { httpsOptions: options.https } : {}) },
   );
   await app.init();
+  if (options.identity) {
+    const collaboration = new Collaboration(
+      new Works(options.contentPool ?? options.identity.pool, options.identity),
+    );
+    const close = attachCollaboration(
+      app.getHttpAdapter().getInstance().server,
+      options.identity,
+      collaboration,
+    );
+    configureSyncRoutes(app.getHttpAdapter().getInstance(), options.identity, collaboration);
+    configureComments(app.getHttpAdapter().getInstance(), options.identity, collaboration);
+    app
+      .getHttpAdapter()
+      .getInstance()
+      .addHook('preClose', async () => {
+        close();
+      });
+  }
   configureFoundation(app.getHttpAdapter().getInstance(), options);
+  if (options.identity)
+    configureTasks(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Projects(options.contentPool ?? options.identity.pool, options.identity),
+    );
+  if (options.identity)
+    configureTextDocuments(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Works(options.contentPool ?? options.identity.pool, options.identity),
+    );
   if (options.identity)
     configureIdempotency(
       app.getHttpAdapter().getInstance(),

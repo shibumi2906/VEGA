@@ -1,0 +1,75 @@
+@font-face {
+  font-family: VegaDroidMono;
+  src: url('/fonts/DroidSansMono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+.screenplay-pages {
+  overflow: auto;
+  max-height: 85vh;
+  background: #ddd;
+  padding: 1rem;
+}
+.script-page {
+  box-sizing: border-box;
+  width: 612pt;
+  height: 792pt;
+  padding: 72pt;
+  margin: 1rem auto;
+  background: white;
+  color: #111;
+  position: relative;
+  overflow: hidden;
+}
+.vega-prototype .script-page header {
+  background: transparent;
+  color: #111;
+  width: auto;
+  height: auto;
+  padding: 0;
+  display: block;
+  position: absolute;
+  right: 72pt;
+  top: 36pt;
+  font: 12pt VegaDroidMono;
+}
+.script-line {
+  box-sizing: border-box;
+  height: 12pt;
+  line-height: 12pt;
+  white-space: pre;
+  font: 12pt/12pt VegaDroidMono;
+}
+.script-line button {
+  font: inherit;
+  line-height: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  white-space: pre;
+  max-width: none;
+  display: block;
+}
+.script-cell {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 7.2pt;
+  text-align: left;
+}
+.script-line button:focus-visible {
+  outline: 1px solid blue;
+}
+@media print {
+  .screenplay-pages {
+    overflow: visible;
+    max-height: none;
+    padding: 0;
+    background: white;
+  }
+  .script-page {
+    margin: 0;
+    break-after: page;
+  }
+}
