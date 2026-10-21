@@ -170,6 +170,9 @@ importers:
       '@vega/application':
         specifier: workspace:*
         version: link:../../packages/application
+      '@vega/rendering':
+        specifier: workspace:*
+        version: link:../../packages/rendering
 
   packages/api-client:
     dependencies:

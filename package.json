@@ -42,6 +42,7 @@
     "quality:integration": "tsx tools/dev/check.ts --profile integration",
     "test:quality-runner": "tsx --test tools/dev/check.test.ts",
     "test:security": "tsx --test tests/security/identity.test.ts",
+    "test:ai": "tsx --test tests/integration/ai/registry.test.ts tests/security/ai/context.test.ts",
     "mail:retry-notices": "tsx tools/operator/retry-notices.ts",
     "admin:mfa-recovery": "tsx tools/operator/mfa-recovery.ts",
     "worker:once": "tsx tools/operator/run-safe-worker.ts"

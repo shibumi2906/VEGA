@@ -85,7 +85,11 @@ export function screenplayLines(nodes: ScriptBlock[], includeHidden = false): Sc
   }
   return lines;
 }
-export function paginateScreenplay(nodes: ScriptBlock[], includeHidden = false): ScriptPage[] {
+export function paginateScreenplay(
+  nodes: ScriptBlock[],
+  includeHidden = false,
+  rows: number = screenplayProfile.rows,
+): ScriptPage[] {
   const pages: ScriptPage[] = [{ label: '1', lines: [] }];
   for (const line of screenplayLines(nodes, includeHidden)) {
     if (line.type === 'page_break') {
@@ -93,9 +97,7 @@ export function paginateScreenplay(nodes: ScriptBlock[], includeHidden = false):
       pages.push({ label: String(pages.length + 1), lines: [] });
       continue;
     }
-    if (
-      pages.at(-1)!.lines.filter((l) => l.type !== 'page_break').length === screenplayProfile.rows
-    )
+    if (pages.at(-1)!.lines.filter((l) => l.type !== 'page_break').length === rows)
       pages.push({ label: String(pages.length + 1), lines: [] });
     pages.at(-1)!.lines.push(line);
   }

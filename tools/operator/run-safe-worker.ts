@@ -4,6 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
 import {
   Jobs,
+  Works,
+  ScreenplayExports,
+  AiService,
   JobRecovery,
   Projects,
   IdentityService,
@@ -11,8 +14,10 @@ import {
   identityDefaults,
   type Actor,
 } from '../../packages/application/dist/index.js';
-import { handleSafeJob } from '../../apps/worker/dist/index.js';
+import { handleSafeJob, handleExport, handleAi } from '../../apps/worker/dist/index.js';
+import { FakeProvider } from '../../apps/worker/src/adapters/fake-provider.js';
 import { configuration } from '../database/config.js';
+import { ChromeExportRenderer } from '../../apps/worker/src/adapters/chrome-export.js';
 const { values } = parseArgs({
   options: {
     organization: { type: 'string' },
@@ -58,7 +63,16 @@ try {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      await handleSafeJob(jobs, actor, job);
+      if (job.kind === 'screenplay.export')
+        await handleExport(
+          new ScreenplayExports(new Works(pool, identity), new ChromeExportRenderer()),
+          actor,
+          job,
+        );
+      else if (job.kind === 'safe.checksum') await handleSafeJob(jobs, actor, job);
+      else if (job.kind === 'ai.generate')
+        await handleAi(new AiService(new Works(pool, identity)), new FakeProvider(), actor, job);
+      else throw new Error('No handler for job kind: ' + job.kind);
       console.log(JSON.stringify({ id: job.id, state: 'completed' }));
     } catch (error) {
       if ((await jobs.get(actor, job.id)).state === 'cancel_requested')

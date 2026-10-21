@@ -2022,3 +2022,39 @@ test('cross-stage 24/32/33/39/53/55/57/60: scoped tasks, revision outbox, tree p
     admin.cookie,
   );
 });
+import { verifyExports } from '../integration/works/exports.js';
+
+test('screenplay exports immutable artifact', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyExports(pool, identity, actor);
+});
+import { verifyAiBudget } from '../integration/ai/budget.js';
+
+test('AI budget atomic reserves and journal', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyAiBudget(pool, identity, actor);
+});
+import { verifyAiJobs } from '../integration/ai/jobs.js';
+
+test('AI jobs validation repair timeout duplicate', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyAiJobs(pool, identity, actor);
+});
+import { verifyAiProposals } from '../e2e/ai-proposals.spec.js';
+
+test('AI proposals browser quote compare accept reject stale', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyAiProposals(pool, identity, actor, base, admin.cookie);
+});
+import { verifyStoryPlans } from '../integration/ai/story-plan.js';
+
+test('AI story plan empty partial seed optional review', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyStoryPlans(pool, identity, actor);
+});
+import { verifyScreenplayGeneration } from '../integration/ai/screenplay/generation.js';
+
+test('AI screenplay complete checkpoints crash chunk retry', async () => {
+  const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
+  await verifyScreenplayGeneration(pool, identity, actor);
+});

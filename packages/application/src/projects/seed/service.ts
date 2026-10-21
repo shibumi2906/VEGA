@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { PoolClient } from '@vega/persistence';
 import { Projects } from '../service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
 export interface SeedInput {
@@ -9,46 +10,56 @@ export interface SeedInput {
 }
 export class Seeds {
   constructor(readonly projects: Projects) {}
-  async create(actor: Actor, projectId: string, input: SeedInput) {
+  async create(actor: Actor, projectId: string, input: SeedInput, allowEmptyForGeneration = false) {
+    return this.projects.run(actor, (c) =>
+      this.createIn(c, actor, projectId, input, allowEmptyForGeneration),
+    );
+  }
+  async createIn(
+    c: PoolClient,
+    actor: Actor,
+    projectId: string,
+    input: SeedInput,
+    allowEmptyForGeneration = false,
+  ) {
     if (
-      !input.synopsis?.trim() ||
+      typeof input.synopsis !== 'string' ||
+      (!allowEmptyForGeneration && !input.synopsis.trim()) ||
       input.synopsis.length > 100000 ||
       (input.world?.length ?? 0) > 100000 ||
       (input.characters?.length ?? 0) > 100000 ||
       (input.inputs?.length ?? 0) > 100
     )
       throw new IdentityError(422, 'SEED_INVALID');
-    return this.projects.run(actor, async (c) => {
-      const p = await this.projects.load(c, actor, projectId, 'works.write', true);
-      if (p.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
-      await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,44))', [projectId]);
-      const version = Number(
-        (
-          await c.query(
-            'SELECT coalesce(max(version),0)+1 AS n FROM project_seeds WHERE project_id=$1',
-            [projectId],
-          )
-        ).rows[0].n,
-      );
-      const id = randomUUID();
-      await c.query(
-        'INSERT INTO project_seeds(id,organization_id,project_id,version,data,author_id) VALUES($1,$2,$3,$4,$5,$6)',
-        [
-          id,
-          actor.organizationId,
-          projectId,
-          version,
-          JSON.stringify({ ...input, origin: 'user' }),
-          actor.userId,
-        ],
-      );
-      for (const ref of [...new Set(input.inputs ?? [])])
+    const p = await this.projects.load(c, actor, projectId, 'works.write', true);
+    if (p.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
+    await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,44))', [projectId]);
+    const version = Number(
+      (
         await c.query(
-          'INSERT INTO seed_inputs(organization_id,project_id,seed_id,asset_version_id) VALUES($1,$2,$3,$4)',
-          [actor.organizationId, projectId, id, ref],
-        );
-      return { id, version };
-    });
+          'SELECT coalesce(max(version),0)+1 AS n FROM project_seeds WHERE project_id=$1',
+          [projectId],
+        )
+      ).rows[0].n,
+    );
+    const id = randomUUID();
+    await c.query(
+      'INSERT INTO project_seeds(id,organization_id,project_id,version,data,author_id) VALUES($1,$2,$3,$4,$5,$6)',
+      [
+        id,
+        actor.organizationId,
+        projectId,
+        version,
+        JSON.stringify({ ...input, origin: 'user' }),
+        actor.userId,
+      ],
+    );
+    for (const ref of [...new Set(input.inputs ?? [])])
+      await c.query(
+        'INSERT INTO seed_inputs(organization_id,project_id,seed_id,asset_version_id) VALUES($1,$2,$3,$4)',
+        [actor.organizationId, projectId, id, ref],
+      );
+    return { id, version };
   }
   async list(actor: Actor, projectId: string) {
     return this.projects.run(actor, async (c) => {

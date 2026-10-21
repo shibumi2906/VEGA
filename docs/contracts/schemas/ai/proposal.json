@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VEGA fake scene proposal v1",
+  "type": "object",
+  "required": ["schemaVersion", "sceneId", "heading", "text", "assumptions"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "sceneId": {"type": "string", "minLength": 1, "maxLength": 100},
+    "heading": {"type": "string", "minLength": 1, "maxLength": 200},
+    "text": {"type": "string", "minLength": 1, "maxLength": 100000},
+    "assumptions": {"type": "array", "maxItems": 100, "items": {"type": "string", "maxLength": 1000}}
+  }
+}

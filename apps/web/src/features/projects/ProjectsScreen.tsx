@@ -24,6 +24,8 @@ const actionLabels: Record<string, string> = {
   'access.manage': 'Управление доступом',
   'works.read': 'Чтение текстов',
   'works.write': 'Редактирование текстов',
+  'works.export': 'Экспорт текстов',
+  'ai.run': 'Запуск AI',
   'works.approve': 'Утверждение',
   'audit.read': 'Просмотр аудита',
 };
@@ -260,6 +262,21 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         <JobCenter key={'jobs-' + project.id} projectId={project.id} csrf={session.csrfToken} />
       )}
       {project && (
+        <AiPanel
+          key={'ai-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+          admin={session.role === 'admin'}
+        />
+      )}
+      {project && (
+        <StoryPlanPanel
+          key={'plan-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
         <>
           <h2>{project.name}</h2>
           <p>
@@ -440,6 +457,8 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                           <option value="projects.manage">Управление проектом</option>
                           <option value="works.read">Чтение текстов</option>
                           <option value="works.write">Редактирование текстов</option>
+                          <option value="works.export">Экспорт текстов</option>
+                          <option value="ai.run">Запуск AI</option>
                           <option value="works.approve">
                             Утверждение (также требуется назначение)
                           </option>
@@ -510,3 +529,5 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
     </section>
   );
 }
+import { AiPanel } from '../jobs/proposals/AiPanel';
+import { StoryPlanPanel } from '../jobs/proposals/StoryPlanPanel';

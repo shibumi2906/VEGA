@@ -79,6 +79,20 @@ export async function createApplication(
   }
   configureFoundation(app.getHttpAdapter().getInstance(), options);
   if (options.identity)
+    configureAi(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new AiService(new Works(options.contentPool ?? options.identity.pool, options.identity)),
+    );
+  if (options.identity)
+    configureExports(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new ScreenplayExports(
+        new Works(options.contentPool ?? options.identity.pool, options.identity),
+      ),
+    );
+  if (options.identity)
     configureTasks(
       app.getHttpAdapter().getInstance(),
       options.identity,
@@ -159,3 +173,7 @@ export async function createApplication(
   if (options.webDirectory) configureWeb(app.getHttpAdapter().getInstance(), options.webDirectory);
   return app;
 }
+import { configureExports } from '../modules/works/exports.routes.js';
+import { ScreenplayExports } from '@vega/application';
+import { configureAi } from '../modules/operations/ai.routes.js';
+import { AiService } from '@vega/application';

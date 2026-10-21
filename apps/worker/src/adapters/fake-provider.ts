@@ -1,0 +1,45 @@
+import { createHash } from 'node:crypto';
+import type { AiProvider, ProviderInput, ProviderOutput } from '@vega/application';
+export type FakeBehavior =
+  'valid' | 'invalid-json' | 'invalid-schema' | 'timeout' | 'late' | 'invalid-once';
+export class FakeProvider implements AiProvider {
+  readonly id = 'fake' as const;
+  calls: ProviderInput[] = [];
+  constructor(readonly behavior: FakeBehavior = 'valid') {}
+  async generate(input: ProviderInput, signal: AbortSignal): Promise<ProviderOutput> {
+    this.calls.push(structuredClone(input));
+    if (this.behavior === 'timeout') {
+      await new Promise((_resolve, reject) => {
+        if (signal.aborted) reject(new Error('TIMEOUT'));
+        else signal.addEventListener('abort', () => reject(new Error('TIMEOUT')), { once: true });
+      });
+    }
+    if (this.behavior === 'late') await new Promise((r) => setTimeout(r, 100));
+    const token = createHash('sha256').update(JSON.stringify(input.task)).digest('hex').slice(0, 8);
+    const text = 'The keeper examines the light and makes a choice. '.repeat(
+      Math.ceil((input.task.targetWords ?? 40) / 10),
+    );
+    const value = {
+      schemaVersion: 1,
+      sceneId: input.task.sceneId ?? 'rewrite',
+      heading: input.task.heading ?? 'INT. LIGHTHOUSE - DAY',
+      text,
+      assumptions: ['Synthetic generated proposal ' + token],
+    };
+    const invalid =
+      this.behavior === 'invalid-json' ||
+      (this.behavior === 'invalid-once' && this.calls.length === 1);
+    return {
+      json: invalid ? '{broken' : this.behavior === 'invalid-schema' ? '{}' : JSON.stringify(value),
+      units: Math.min(input.maxUnits, Math.ceil(text.length / 4)),
+      requestId: input.requestId,
+      modelId: input.route.model.id,
+      modelVersion: input.route.model.version,
+      fake: true,
+      routeId: input.route.id,
+      routeVersion: input.route.version,
+      promptId: input.route.prompt.id,
+      promptVersion: input.route.prompt.version,
+    };
+  }
+}

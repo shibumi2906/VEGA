@@ -5,6 +5,8 @@ export const actions = [
   'access.manage',
   'works.read',
   'works.write',
+  'works.export',
+  'ai.run',
   'works.approve',
   'audit.read',
 ] as const;

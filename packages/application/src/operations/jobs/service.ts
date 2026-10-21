@@ -4,6 +4,7 @@ import type { PoolClient } from '@vega/persistence';
 import { Projects } from '../../projects/service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
 export interface Job {
+  kind: string;
   id: string;
   organization_id: string;
   project_id: string;
@@ -26,6 +27,18 @@ export interface Lease {
   workerId: string;
   token: string;
 }
+export type JobSummary = Pick<
+  Job,
+  | 'id'
+  | 'kind'
+  | 'project_id'
+  | 'state'
+  | 'version'
+  | 'attempt'
+  | 'max_attempts'
+  | 'error_class'
+  | 'result'
+> & { total: number; completed: number };
 export class Jobs {
   constructor(readonly projects: Projects) {}
   async create(actor: Actor, projectId: string, items: string[]) {
@@ -64,20 +77,76 @@ export class Jobs {
       )
     ).rows[0];
     if (!job) throw new IdentityError(404, 'JOB_NOT_FOUND');
-    await this.projects.load(c, actor, job.project_id, write ? 'works.write' : 'works.read');
+    await this.projects.load(
+      c,
+      actor,
+      job.project_id,
+      write
+        ? job.kind === 'screenplay.export'
+          ? 'works.export'
+          : job.kind === 'ai.generate'
+            ? 'ai.run'
+            : 'works.write'
+        : 'works.read',
+    );
+    await this.authorizeContent(c, actor, job, write);
     return job;
+  }
+  async authorizeContent(
+    c: PoolClient,
+    actor: Actor,
+    job: Pick<Job, 'id' | 'kind' | 'project_id'>,
+    write: boolean,
+  ) {
+    if (!['screenplay.export', 'ai.generate'].includes(job.kind)) return;
+    const query =
+      job.kind === 'screenplay.export'
+        ? 'SELECT work_id FROM screenplay_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+        : 'SELECT work_id FROM ai_tasks WHERE job_id=$1 AND organization_id=$2 AND project_id=$3';
+    const row = (
+      await c.query<{ work_id: string }>(query, [job.id, actor.organizationId, job.project_id])
+    ).rows[0];
+    if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+    const scope = {
+        organizationId: actor.organizationId,
+        projectId: job.project_id,
+        workId: row.work_id,
+      },
+      principal = this.projects.principal(actor);
+    if (write)
+      await this.projects.access.require(
+        c,
+        principal,
+        job.kind === 'screenplay.export' ? 'works.export' : 'ai.run',
+        scope,
+      );
+    await this.projects.access.require(
+      c,
+      principal,
+      write && job.kind === 'ai.generate' ? 'works.write' : 'works.read',
+      scope,
+    );
   }
   async list(actor: Actor, projectId: string) {
     return this.projects.run(actor, async (c) => {
       await this.projects.load(c, actor, projectId, 'works.read');
-      return {
-        items: (
-          await c.query(
-            `SELECT j.id,j.state,j.version,j.attempt,j.max_attempts,j.error_class,j.result,jsonb_array_length(j.input->'items') AS total,(SELECT count(*)::int FROM job_steps s WHERE s.job_id=j.id) AS completed FROM jobs j WHERE organization_id=$1 AND project_id=$2 ORDER BY created_at DESC,id LIMIT 50`,
-            [actor.organizationId, projectId],
-          )
-        ).rows,
-      };
+      const rows = (
+        await c.query<JobSummary>(
+          `SELECT j.id,j.kind,j.project_id,j.state,j.version,j.attempt,j.max_attempts,j.error_class,j.result,jsonb_array_length(j.input->'items') AS total,(SELECT count(*)::int FROM job_steps s WHERE s.job_id=j.id) AS completed FROM jobs j WHERE organization_id=$1 AND project_id=$2 ORDER BY created_at DESC,id LIMIT 50`,
+          [actor.organizationId, projectId],
+        )
+      ).rows;
+      const items = [];
+      for (const row of rows) {
+        try {
+          await this.authorizeContent(c, actor, row, false);
+          items.push(row);
+        } catch (error) {
+          if (error instanceof IdentityError && error.status === 403) continue;
+          throw error;
+        }
+      }
+      return { items };
     });
   }
   async get(actor: Actor, id: string) {
@@ -117,7 +186,17 @@ export class Jobs {
       ).rows;
       for (const j of candidates) {
         try {
-          await this.projects.load(c, actor, j.project_id, 'works.write');
+          await this.projects.load(
+            c,
+            actor,
+            j.project_id,
+            j.kind === 'screenplay.export'
+              ? 'works.export'
+              : j.kind === 'ai.generate'
+                ? 'ai.run'
+                : 'works.write',
+          );
+          await this.authorizeContent(c, actor, j, true);
         } catch (error) {
           if (error instanceof IdentityError && error.status === 403) continue;
           throw error;

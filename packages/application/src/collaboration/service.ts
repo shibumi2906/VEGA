@@ -23,17 +23,35 @@ export class Collaboration {
     )
       throw new IdentityError(422, 'MESSAGE_INVALID');
     return this.works.projects.run(actor, async (c) => {
-      await this.works.authorize(c, actor, scope, true);
-      const work = await this.works.lockWork(c, scope);
-      if (!['working', 'editing'].includes(work.state))
-        throw new IdentityError(409, 'NEW_DRAFT_REQUIRED');
+      if (scope.organizationId !== actor.organizationId)
+        throw new IdentityError(404, 'WORK_NOT_FOUND');
+      // Read and lock the same scope once. Project/work/document locks and the current
+      // grant check are retained; no authority or content is cached between messages.
       const d = (
-        await c.query<WorkingDocument>(
-          'SELECT id,epoch,version,nodes FROM working_documents WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND branch_id=$4 AND id=$5 FOR UPDATE',
+        await c.query<WorkingDocument & { work_state: string; project_status: string }>(
+          `SELECT d.id,d.epoch,d.version,d.nodes,w.state AS work_state,p.status AS project_status
+           FROM projects p JOIN works w ON w.organization_id=p.organization_id AND w.project_id=p.id
+           JOIN work_branches b ON b.organization_id=w.organization_id AND b.project_id=w.project_id AND b.work_id=w.id
+           JOIN working_documents d ON d.organization_id=b.organization_id AND d.project_id=b.project_id AND d.work_id=b.work_id AND d.branch_id=b.id
+           WHERE d.organization_id=$1 AND d.project_id=$2 AND d.work_id=$3 AND d.branch_id=$4 AND d.id=$5
+           FOR SHARE OF p FOR UPDATE OF w,d`,
           [scope.organizationId, scope.projectId, scope.workId, scope.branchId, input.documentId],
         )
       ).rows[0];
-      if (!d) throw new IdentityError(404, 'DOCUMENT_NOT_FOUND');
+      if (!d) {
+        // Preserve the scoped not-found contract without extra reads on the ACK path.
+        await this.works.authorize(c, actor, scope, true);
+        throw new IdentityError(404, 'DOCUMENT_NOT_FOUND');
+      }
+      await this.works.projects.access.require(
+        c,
+        this.works.projects.principal(actor),
+        'works.write',
+        scope,
+      );
+      if (d.project_status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
+      if (!['working', 'editing'].includes(d.work_state))
+        throw new IdentityError(409, 'NEW_DRAFT_REQUIRED');
       if (d.epoch !== input.epoch) throw new IdentityError(409, 'STALE_EPOCH');
       const ids = new Set(d.nodes.map((n) => n.id));
       type State = {

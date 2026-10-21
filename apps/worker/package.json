@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@vega/rendering": "workspace:*",
     "@vega/application": "workspace:*"
   }
 }

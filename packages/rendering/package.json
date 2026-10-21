@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./dist/screenplay/index.js",
+  "exports": {
+    ".": "./dist/screenplay/index.js",
+    "./exports": "./dist/screenplay/export-index.js"
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit"

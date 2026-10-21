@@ -1,0 +1,20 @@
+{
+  "profile": "vega-export-letter-v1",
+  "fonts": [
+    {
+      "file": "DroidSansMono.ttf",
+      "sha256": "db19a1fdaba41cc4a2fec0330e5c15e71c6dd68a3ef074f4f28268828b45c862",
+      "license": "Apache-2.0",
+      "licenseFile": "DroidSansMono-LICENSE.txt",
+      "origin": "Existing apps/web/public/fonts/DroidSansMono.ttf"
+    },
+    {
+      "file": "NotoNaskhArabic-Regular.ttf",
+      "sha256": "4a23dc5dea7f846fb274f7ebb256d25063bc432e2cb810fc9eeb964a3d7ae217",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoNaskhArabic-OFL.txt",
+      "copyright": "Copyright 2014 Google Inc. All Rights Reserved.",
+      "origin": "Existing Android Studio layoutlib fonts; prototype/rendering/font-origins.json"
+    }
+  ]
+}

@@ -44,4 +44,5 @@ def rtf(data,encoding):
     for destination in sorted(set(re.findall(r'\\(header\w*|footer\w*|pict|object|field|footnote|annotation)\b',raw))):
         unsupported.append('rtf-destination-may-be-excluded:'+destination)
     text=rtf_to_text(raw,encoding=ENCODINGS[encoding],errors='strict')
+    text=text.encode('utf-16-le',errors='surrogatepass').decode('utf-16-le',errors='strict')
     return normalized(text,'vega-rtf-striprtf-0.0.29-v1',unsupported)

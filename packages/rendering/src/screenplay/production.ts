@@ -57,7 +57,11 @@ export function contentChanges(nodes: ScriptBlock[], baseline: ProductionBaselin
     })
     .sort();
 }
-export function lockedPages(nodes: ScriptBlock[], baseline: ProductionBaseline): ScriptPage[] {
+export function lockedPages(
+  nodes: ScriptBlock[],
+  baseline: ProductionBaseline,
+  rows = 54,
+): ScriptPage[] {
   const natural = paginateScreenplay(nodes),
     byNode = new Map<string, number>(),
     byLine = new Map<string, number>();
@@ -79,10 +83,10 @@ export function lockedPages(nodes: ScriptBlock[], baseline: ProductionBaseline):
       result.push({ ...p });
       continue;
     }
-    for (let i = 0; i < p.lines.length; i += 54)
+    for (let i = 0; i < p.lines.length; i += rows)
       result.push({
-        label: i === 0 ? p.label : p.label + letters(i / 54),
-        lines: p.lines.slice(i, i + 54),
+        label: i === 0 ? p.label : p.label + letters(i / rows),
+        lines: p.lines.slice(i, i + rows),
       });
   }
   return result;

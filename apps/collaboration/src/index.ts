@@ -10,6 +10,7 @@ export function attachCollaboration(
   service: Collaboration,
 ) {
   const sockets = new Set<Duplex>();
+  const roomWrites = new Map<string, { pending: number; started: number }>();
   server.on('upgrade', (request, socket, head) => {
     void connect(request, socket, head);
   });
@@ -186,7 +187,28 @@ export function attachCollaboration(
             continue;
           }
           if (first === 0x8a) continue;
-          chain = chain.then(() => processMessage(data)).catch(fail);
+          let updateQueued = false;
+          try {
+            updateQueued =
+              (JSON.parse(data.toString('utf8')) as { type?: unknown } | null)?.type === 'update';
+          } catch {
+            /* The authenticated decoder reports malformed frames. */
+          }
+          if (updateQueued) {
+            const state = roomWrites.get(room) ?? { pending: 0, started: Date.now() };
+            if (!state.pending) state.started = Date.now();
+            state.pending++;
+            roomWrites.set(room, state);
+          }
+          chain = chain
+            .then(() => processMessage(data))
+            .catch(fail)
+            .finally(() => {
+              if (updateQueued) {
+                const state = roomWrites.get(room);
+                if (state && !--state.pending) roomWrites.delete(room);
+              }
+            });
         }
       };
       const room = [scope.organizationId, input.documentId, input.epoch].join(':');
@@ -197,6 +219,15 @@ export function attachCollaboration(
         wakeTimer = undefined;
         wakeDeadline = 0;
         if (socket.destroyed || wakeQueued) return;
+        // Keep polling transactions behind an already queued edit burst. This gate
+        // never blocks a connection's message chain or skips fresh authorization.
+        // A continuous writer yields to peer catch-up after at most 500 ms.
+        const writes = roomWrites.get(room);
+        if (writes?.pending && Date.now() - writes.started < 500) {
+          wakeTimer = setTimeout(enqueueWake, Math.min(25, 500 - (Date.now() - writes.started)));
+          wakeTimer.unref();
+          return;
+        }
         wakeQueued = true;
         chain = chain
           .then(async () => {
@@ -214,7 +245,7 @@ export function attachCollaboration(
           .catch(fail);
       };
       // Coalesce a typing burst before opening another authorized database transaction per peer.
-      // A continuous stream still publishes at least every 200 ms; ACK transactions keep priority.
+      // Idle debounce is bounded at 200 ms; queued writes have the bounded gate above.
       const wake = () => {
         if (socket.destroyed || wakeQueued) return;
         if (!wakeDeadline) wakeDeadline = Date.now() + 200;

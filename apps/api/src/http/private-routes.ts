@@ -64,7 +64,9 @@ export function privateRoutes(server: FastifyInstance, identity: IdentityService
                   (url.startsWith('/v1/assets/uploads') &&
                     !url.endsWith('/content') &&
                     !url.endsWith('/scan')) ||
-                  url.startsWith('/v1/projects/:projectId/works/'));
+                  url.startsWith('/v1/projects/:projectId/works/') ||
+                  url.startsWith('/v1/projects/:projectId/ai/') ||
+                  url.startsWith('/v1/ai/jobs/'));
               const service = idempotency.get(server);
               if (!eligible || !service || typeof key !== 'string')
                 throw new IdentityError(422, 'IDEMPOTENCY_UNSUPPORTED');

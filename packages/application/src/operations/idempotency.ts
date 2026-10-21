@@ -33,16 +33,16 @@ export class Idempotency {
             result: unknown;
             empty_result: boolean;
             expires_at: Date;
+            expired: boolean;
           }>(
-            'SELECT * FROM idempotency_records WHERE organization_id=$1 AND actor_id=$2 AND scope=$3 AND key=$4',
+            'SELECT *,expires_at<=clock_timestamp() AS expired FROM idempotency_records WHERE organization_id=$1 AND actor_id=$2 AND scope=$3 AND key=$4',
             [actor.organizationId, actor.userId, scope, key],
           )
         ).rows[0];
         if (prior) {
           if (prior.request_hash !== hash)
             throw new IdentityError(409, 'IDEMPOTENCY_BODY_CONFLICT');
-          if (prior.expires_at.getTime() <= Date.now())
-            throw new IdentityError(410, 'IDEMPOTENCY_KEY_EXPIRED');
+          if (prior.expired) throw new IdentityError(410, 'IDEMPOTENCY_KEY_EXPIRED');
           if (prior.state !== 'completed') throw new IdentityError(409, 'IDEMPOTENCY_IN_PROGRESS');
           return {
             result: prior.empty_result ? undefined : prior.result,

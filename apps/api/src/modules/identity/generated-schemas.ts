@@ -264,7 +264,9 @@ export const identitySchemas = {
           "works.read",
           "works.write",
           "works.approve",
-          "audit.read"
+          "audit.read",
+          "works.export",
+          "ai.run"
         ]
       },
       "effect": {

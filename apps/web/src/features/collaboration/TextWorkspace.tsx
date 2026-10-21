@@ -18,7 +18,12 @@ export interface OpenDocument {
   version: number;
   nodes: TextNode[];
 }
-export async function textRequest(path: string, csrf: string, body?: unknown) {
+export async function textRequest(
+  path: string,
+  csrf: string,
+  body?: unknown,
+  idempotencyKey?: string,
+) {
   const r = await fetch(
     path,
     body === undefined
@@ -28,6 +33,7 @@ export async function textRequest(path: string, csrf: string, body?: unknown) {
           headers: {
             'content-type': 'application/json',
             'x-csrf-token': csrf,
+            ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
             ...(typeof body === 'object' && body !== null && 'expectedVersion' in body
               ? { 'if-match': `"v${body.expectedVersion}"` }
               : {}),

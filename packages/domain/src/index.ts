@@ -6,3 +6,4 @@ export * from './works/merge.js';
 export * from './rights/index.js';
 export * from './canon/index.js';
 export * from './canon/continuity.js';
+export * from './ai/registry.js';
