@@ -60,6 +60,7 @@ export function attachCollaboration(
       );
       sockets.add(socket);
       const send = (body: unknown) => {
+        if (socket.destroyed) return;
         const bytes = Buffer.from(JSON.stringify(body));
         const header =
           bytes.length < 126
@@ -87,12 +88,15 @@ export function attachCollaboration(
         lastSequence = initial.sequence,
         lastVersion = initial.version;
       const fail = (error: unknown) => {
+        if (socket.destroyed) return;
         send({ type: 'error', code: error instanceof Error ? error.message : 'SYNC_FAILED' });
         socket.end(Buffer.from([0x88, 2, 0x03, 0xf0]));
       };
       const processMessage = async (bytes: Buffer) => {
+        if (socket.destroyed) return;
         // Reauthenticate on every message; a connected socket grants no continuing authority.
         const current = await identity.authenticate(token);
+        if (socket.destroyed) return;
         const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as Record<
           string,
           unknown
@@ -186,10 +190,20 @@ export function attachCollaboration(
         }
       };
       const room = [scope.organizationId, input.documentId, input.epoch].join(':');
-      const wake = () => {
+      let wakeQueued = false;
+      let wakeTimer: ReturnType<typeof setTimeout> | undefined;
+      let wakeDeadline = 0;
+      const enqueueWake = () => {
+        wakeTimer = undefined;
+        wakeDeadline = 0;
+        if (socket.destroyed || wakeQueued) return;
+        wakeQueued = true;
         chain = chain
           .then(async () => {
+            wakeQueued = false;
+            if (socket.destroyed) return;
             const current = await identity.authenticate(token);
+            if (socket.destroyed) return;
             const result = await service.exchange(current, scope, input);
             if (result.sequence !== lastSequence || result.version !== lastVersion) {
               lastVersion = result.version;
@@ -199,12 +213,22 @@ export function attachCollaboration(
           })
           .catch(fail);
       };
+      // Coalesce a typing burst before opening another authorized database transaction per peer.
+      // A continuous stream still publishes at least every 200 ms; ACK transactions keep priority.
+      const wake = () => {
+        if (socket.destroyed || wakeQueued) return;
+        if (!wakeDeadline) wakeDeadline = Date.now() + 200;
+        if (wakeTimer) clearTimeout(wakeTimer);
+        wakeTimer = setTimeout(enqueueWake, Math.max(0, Math.min(25, wakeDeadline - Date.now())));
+        wakeTimer.unref();
+      };
       const peer = { scope: room, socket, send, wake };
       peers.add(peer);
       socket.on('data', consume);
       socket.on('error', () => socket.destroy());
       socket.on('close', () => {
         if (timer) clearInterval(timer);
+        if (wakeTimer) clearTimeout(wakeTimer);
         sockets.delete(socket);
         peers.delete(peer);
         for (const other of peers)

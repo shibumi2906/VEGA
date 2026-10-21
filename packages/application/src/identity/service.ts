@@ -433,30 +433,15 @@ export class IdentityService {
       id: string;
       security_version: number;
       role: 'admin' | 'member';
+      mfa_allowed: boolean;
     }>(
-      `UPDATE auth_sessions s SET last_seen_at=$2 FROM users u,memberships m WHERE s.token_digest=$1 AND s.user_id=u.id AND m.user_id=u.id AND m.organization_id=s.organization_id AND u.state='active' AND m.state='active' AND s.revoked_at IS NULL AND s.security_version=u.security_version AND s.absolute_expires_at>$2 AND s.last_seen_at>$3 RETURNING s.user_id,s.organization_id,s.id,s.security_version,m.role`,
+      `UPDATE auth_sessions s SET last_seen_at=$2 FROM users u,memberships m WHERE s.token_digest=$1 AND s.user_id=u.id AND m.user_id=u.id AND m.organization_id=s.organization_id AND u.state='active' AND m.state='active' AND s.revoked_at IS NULL AND s.security_version=u.security_version AND s.absolute_expires_at>$2 AND s.last_seen_at>$3 RETURNING s.user_id,s.organization_id,s.id,s.security_version,m.role,
+      (s.mfa_verified_at IS NOT NULL OR (NOT u.mfa_required AND NOT EXISTS(SELECT 1 FROM identity_private.mfa_factor(u.id) f WHERE f.confirmed_at IS NOT NULL))) AS mfa_allowed`,
       [digest(token), now, new Date(now.getTime() - this.config.idleTtlMs)],
     );
     const row = result.rows[0];
     if (!row) throw new IdentityError(401, 'SESSION_REQUIRED');
-    const factor = (
-      await this.pool.query<{ confirmed_at: Date | null }>(
-        'SELECT confirmed_at FROM identity_private.mfa_factor($1)',
-        [row.user_id],
-      )
-    ).rows[0];
-    if (
-      (factor?.confirmed_at ||
-        (await this.pool.query('SELECT 1 FROM users WHERE id=$1 AND mfa_required', [row.user_id]))
-          .rowCount) &&
-      !allowPendingMfa
-    ) {
-      const verified = await this.pool.query(
-        'SELECT 1 FROM auth_sessions WHERE id=$1 AND mfa_verified_at IS NOT NULL',
-        [row.id],
-      );
-      if (!verified.rowCount) throw new IdentityError(403, 'MFA_REQUIRED');
-    }
+    if (!row.mfa_allowed && !allowPendingMfa) throw new IdentityError(403, 'MFA_REQUIRED');
     return {
       userId: row.user_id,
       organizationId: row.organization_id,

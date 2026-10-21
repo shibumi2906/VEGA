@@ -1,0 +1,52 @@
+[
+  {
+    "page": 1,
+    "text": "VEGA HEADER",
+    "type": "note"
+  },
+  {
+    "page": 1,
+    "text": "INT. ROOM - DAY",
+    "type": "scene_heading"
+  },
+  {
+    "page": 1,
+    "text": "ALICE",
+    "type": "character"
+  },
+  {
+    "page": 1,
+    "text": "Hello there.",
+    "type": "dialogue"
+  },
+  {
+    "page": 1,
+    "text": "A door opens.",
+    "type": "action"
+  },
+  {
+    "page": 2,
+    "text": "VEGA HEADER",
+    "type": "note"
+  },
+  {
+    "page": 2,
+    "text": "EXT. PORT - NIGHT",
+    "type": "scene_heading"
+  },
+  {
+    "page": 2,
+    "text": "BOB",
+    "type": "character"
+  },
+  {
+    "page": 2,
+    "text": "The ship arrives.",
+    "type": "dialogue"
+  },
+  {
+    "page": 2,
+    "text": "He walks away.",
+    "type": "action"
+  }
+]

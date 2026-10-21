@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FinalDraft DocumentType="Script" Version="3"><Content>
+<Paragraph Type="Scene Heading" Number="12A" ID="external-scene"><Text>INT. ROOM - DAY</Text></Paragraph>
+<Paragraph Type="Action"><Text Style="Bold" RevisionID="1">Door &amp; window.</Text></Paragraph>
+<Paragraph><DualDialogue><Paragraph Type="Character"><Text>ALICE</Text></Paragraph><Paragraph Type="Dialogue"><Text>Hello.</Text></Paragraph><Paragraph Type="Character"><Text>BOB</Text></Paragraph><Paragraph Type="Dialogue"><Text>Hi.</Text></Paragraph></DualDialogue></Paragraph>
+<Paragraph Type="Vendor Custom"><Text>Preserved custom content.</Text><VendorExtension Value="1"/></Paragraph>
+</Content><Revisions><Revision ID="1" Color="Blue"/></Revisions></FinalDraft>

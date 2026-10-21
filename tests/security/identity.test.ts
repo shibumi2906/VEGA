@@ -1,5 +1,15 @@
 import { jobFixture } from '../recovery/jobs/leases.js';
 import { verifyStageConsistency } from '../integration/works/stage-consistency.js';
+import { verifyMerge } from '../integration/works/merge.js';
+import { verifyImports } from '../integration/works/imports.js';
+import { verifyFountain } from '../integration/works/fountain.js';
+import { verifyFdx } from '../integration/works/fdx.js';
+import { verifyDocx } from '../integration/works/docx.js';
+import { verifyTextImport } from '../integration/works/text-import.js';
+import { verifyPdfImport } from '../integration/works/pdf-import.js';
+import { verifyOcrImport } from '../integration/works/ocr-import.js';
+import { verifyImportReview } from '../e2e/import-review.spec.js';
+import { verifyTwentyClients } from '../performance/collaboration/twenty-clients.js';
 import { verifyCollaboration } from '../recovery/collaboration/sync.js';
 import { verifyOffline } from '../e2e/collaboration.spec.js';
 import { verifyBarrier } from '../recovery/collaboration/barrier.js';
@@ -536,7 +546,7 @@ test('contracts list only routes that actually exist, with no token fields in de
         operations++;
       }
   }
-  assert.equal(operations, 101);
+  assert.equal(operations, 111);
 });
 test('20 committed password change survives SMTP failure and its non-secret notice can be retried', async () => {
   const who = await member();
@@ -1919,6 +1929,80 @@ test('59: previewed scoped replacement and print reports preserve approved revis
 
 test('60: typed history and confirmed restore create new revision/epoch, preserve approved hash in Chrome', async () => {
   await verifyVersions(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('61: three-way stable-ID merge preserves parents, conflicts and immutable provenance', async () => {
+  await verifyMerge(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+test('62: twenty real WebSocket clients measure durable ACK and recover after API restart', async () => {
+  await verifyTwentyClients(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+    admin.csrf,
+    async () => {
+      const port = Number(new URL(base).port);
+      // Simulate process loss, including persistent HTTP connections owned by the browser.
+      app.getHttpAdapter().getInstance().server.closeAllConnections();
+      await app.close();
+      await new Promise((resolve) => setTimeout(resolve, 5500));
+      app = await createApplication({
+        storage,
+        identity,
+        contentPool: pool,
+        https: localCertificate(),
+        ready: async () => true,
+        webDirectory: 'apps/web/dist',
+      });
+      await app.listen(port, '127.0.0.1');
+    },
+  );
+});
+
+test('63: import review preserves source mapping, rejects missing review and deduplicates commit', async () => {
+  await verifyImports(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!));
+});
+
+test(
+  '64: Fountain 1.1 import/export preserves typed dual dialogue and escaped literals in isolated converter',
+  verifyFountain,
+);
+
+test('65: safe FDX round-trip retains IDs/numbers/marks and rejects XXE', verifyFdx);
+
+test('66: DOCX retains paragraphs/table/header/link text and reports uncertain styles', verifyDocx);
+
+test(
+  '67: RTF/TXT/paste preserve nonempty text with explicit encoding and reviewable exceptions',
+  verifyTextImport,
+);
+
+test(
+  '68: text PDF preserves annotated text/page order, geometry and mandatory ambiguity review',
+  verifyPdfImport,
+);
+
+test('69: scanned PDF uses bounded real Tesseract with mandatory review and timeout creates no revision', async () => {
+  await verifyOcrImport(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!));
+});
+
+test('70: Chrome corrects ambiguous PDF dialogue and order, confirms review and reopens persisted revision', async () => {
+  await verifyImportReview(
     pool,
     identity,
     await identity.authenticate(admin.cookie.split('=')[1]!),

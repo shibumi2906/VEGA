@@ -1,4 +1,5 @@
 import { ScreenplayEditor } from '../screenplay/ScreenplayEditor';
+import { ImportReview } from '../imports/ImportReview';
 import { TextWorkspace } from '../collaboration/TextWorkspace';
 import { TasksPanel } from '../tasks/TasksPanel';
 import { CanonExplorer } from '../canon/CanonExplorer';
@@ -231,6 +232,14 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {project && <AssetLibrary key={project.id} projectId={project.id} csrf={session.csrfToken} />}
       {selected && !project && !error && <p role="status">Загрузка проекта…</p>}
       {project && <ScreenplayEditor key={'screenplay-' + project.id} projectId={project.id} />}
+      {project && (
+        <ImportReview
+          key={'imports-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+          userId={session.userId}
+        />
+      )}
       {project && (
         <TasksPanel projectId={project.id} csrf={session.csrfToken} userId={session.userId} />
       )}

@@ -565,63 +565,96 @@
     },
     {
       "id": 61,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/61.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 62,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/62.md",
+        "reviews/implementation/62.checks.json",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 63,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/63.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 64,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/64.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 65,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/65.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 66,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/66.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 67,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/67.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 68,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/68.md",
+        "reviews/implementation/68.checks.json",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 69,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/69.md",
+        "reviews/implementation/69.checks.json",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 70,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/70.md",
+        "reviews/implementation/61-70.checks.json"
+      ]
     },
     {
       "id": 71,

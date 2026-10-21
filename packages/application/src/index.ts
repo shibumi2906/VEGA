@@ -26,3 +26,7 @@ export * from './works/production.js';
 
 export * from './screenplay/reports/index.js';
 export * from './works/history.js';
+export * from './works/merge.js';
+export * from './imports/contract.js';
+export * from './imports/service.js';
+export * from './imports/parser.js';

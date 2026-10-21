@@ -36,32 +36,40 @@ export class Collaboration {
       if (!d) throw new IdentityError(404, 'DOCUMENT_NOT_FOUND');
       if (d.epoch !== input.epoch) throw new IdentityError(409, 'STALE_EPOCH');
       const ids = new Set(d.nodes.map((n) => n.id));
-      const seed = new Y.Doc();
-      for (const n of d.nodes) seed.getText(n.id).insert(0, n.text ?? '');
-      await c.query(
-        "INSERT INTO collaboration_state(organization_id,document_id,epoch,state,owner_id,lease_until) VALUES($1,$2,$3,$4,$5,clock_timestamp()+interval '5 seconds') ON CONFLICT DO NOTHING",
-        [
-          scope.organizationId,
-          d.id,
-          d.epoch,
-          Buffer.from(Y.encodeStateAsUpdate(seed)),
-          this.ownerId,
-        ],
-      );
-      seed.destroy();
-      const s = (
-        await c.query<{
-          epoch: string;
-          state: Buffer;
-          sequence: number;
-          owner_id: string;
-          available: boolean;
-          fencing_token: string;
-        }>(
+      type State = {
+        epoch: string;
+        state: Buffer;
+        sequence: number;
+        owner_id: string;
+        available: boolean;
+        fencing_token: string;
+      };
+      let s = (
+        await c.query<State>(
           'SELECT *,lease_until<=clock_timestamp() AS available FROM collaboration_state WHERE document_id=$1 FOR UPDATE',
           [d.id],
         )
-      ).rows[0]!;
+      ).rows[0];
+      if (!s) {
+        const seed = new Y.Doc();
+        for (const n of d.nodes) seed.getText(n.id).insert(0, n.text ?? '');
+        try {
+          s = (
+            await c.query<State>(
+              "INSERT INTO collaboration_state(organization_id,document_id,epoch,state,owner_id,lease_until) VALUES($1,$2,$3,$4,$5,clock_timestamp()+interval '5 seconds') RETURNING *,false AS available",
+              [
+                scope.organizationId,
+                d.id,
+                d.epoch,
+                Buffer.from(Y.encodeStateAsUpdate(seed)),
+                this.ownerId,
+              ],
+            )
+          ).rows[0]!;
+        } finally {
+          seed.destroy();
+        }
+      }
       if (s.owner_id !== this.ownerId && !s.available)
         throw new IdentityError(409, 'ROOM_OWNER_BUSY');
       const token = Number(s.fencing_token) + (s.owner_id === this.ownerId ? 0 : 1);
@@ -117,9 +125,19 @@ export class Collaboration {
             "UPDATE collaboration_state SET epoch=$2,sequence=$3,state=$4,owner_id=$5,fencing_token=$6,lease_until=clock_timestamp()+interval '5 seconds' WHERE document_id=$1",
             [d.id, d.epoch, sequence, state, this.ownerId, token],
           );
+          // Keep structural commands and snapshots on the same materialized text.
+          for (const n of d.nodes)
+            if (doc.getText(n.id).length || n.text !== undefined)
+              n.text = doc.getText(n.id).toString();
           if (!old)
             await c.query(
-              'INSERT INTO collaboration_updates(organization_id,document_id,epoch,message_id,sequence,update_hash,actor_id,fencing_token) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+              `WITH ledger AS (
+            INSERT INTO collaboration_updates(organization_id,document_id,epoch,message_id,sequence,update_hash,actor_id,fencing_token)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING document_id,epoch,message_id,sequence
+          ), payload AS (
+            INSERT INTO collaboration_payloads(organization_id,document_id,epoch,message_id,sequence,bytes)
+            SELECT $1,document_id,epoch,message_id,sequence,$9 FROM ledger RETURNING document_id
+          ) UPDATE working_documents SET nodes=$10 WHERE id=$2 AND EXISTS(SELECT 1 FROM payload)`,
               [
                 scope.organizationId,
                 d.id,
@@ -129,21 +147,10 @@ export class Collaboration {
                 hash,
                 actor.userId,
                 token,
+                bytes,
+                JSON.stringify(d.nodes),
               ],
             );
-          if (!old)
-            await c.query(
-              'INSERT INTO collaboration_payloads(organization_id,document_id,epoch,message_id,sequence,bytes) VALUES($1,$2,$3,$4,$5,$6)',
-              [scope.organizationId, d.id, d.epoch, input.messageId, sequence, bytes],
-            );
-          // Keep structural commands and snapshots on the same materialized text.
-          for (const n of d.nodes)
-            if (doc.getText(n.id).length || n.text !== undefined)
-              n.text = doc.getText(n.id).toString();
-          await c.query('UPDATE working_documents SET nodes=$2 WHERE id=$1', [
-            d.id,
-            JSON.stringify(d.nodes),
-          ]);
         } else
           await c.query(
             "UPDATE collaboration_state SET epoch=$2,sequence=$3,state=$4,owner_id=$5,fencing_token=$6,lease_until=clock_timestamp()+interval '5 seconds' WHERE document_id=$1",

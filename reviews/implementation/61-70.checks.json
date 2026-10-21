@@ -1,0 +1,525 @@
+{
+  "stages": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+  ],
+  "date": "2026-10-21",
+  "status": "PASS",
+  "local_only": true,
+  "base_commit": "553e6cc72fa2c6bedf50ab3906ac25215bd97230",
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 414
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 516
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 495
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 512
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 410
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 381
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 3514
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 3246
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 29704
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 28920
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 3100
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 686
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 9457
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 855
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 829
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 1065
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1582
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 155434
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 7924
+      }
+    ]
+  },
+  "security": {
+    "tests": 66,
+    "pass": 66,
+    "fail": 0
+  },
+  "supplementary": [
+    {
+      "command": "tsx --test --test-name-pattern=21MFA/51/53/61/62/63/70",
+      "pass": 7,
+      "fail": 0
+    },
+    {
+      "command": "tsx --test --test-name-pattern=70: tests/security/identity.test.ts (expanded Fountain/paste)",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "command": "tsc -p tools/tsconfig.json --noEmit",
+      "exit_code": 0
+    },
+    {
+      "command": "69: final converter image OCR/review/timeout smoke",
+      "pass": 1,
+      "fail": 0
+    }
+  ],
+  "dev_migrations": [
+    {
+      "applied": 2,
+      "previouslyApplied": 42
+    },
+    {
+      "applied": 0,
+      "previouslyApplied": 44
+    }
+  ],
+  "ack": {
+    "date": "2026-10-21T15:15:06.166Z",
+    "clients": 20,
+    "simultaneousUpdates": 20,
+    "updateLimitBytes": 8192,
+    "ackMilliseconds": [
+      48.59999996423721,
+      62.19999998807907,
+      80.59999996423721,
+      101.69999998807907,
+      124.69999998807907,
+      144.89999997615814,
+      161.89999997615814,
+      182.19999998807907,
+      204.60000002384186,
+      236.69999998807907,
+      264.10000002384186,
+      291,
+      309.80000001192093,
+      326.4000000357628,
+      349.4000000357628,
+      383.2999999523163,
+      448,
+      462.0999999642372,
+      473.19999998807907,
+      508.4000000357628
+    ],
+    "p95": 473.19999998807907,
+    "threshold": 500,
+    "recoveredSequence": 21,
+    "offlineSequence": 22,
+    "snapshotHash": "7dc919809f3a0743424e0c0de0a7f0416bbde2fda5e58fdc00bc52c33075e232",
+    "scope": "bounded local Chrome/PostgreSQL; not production soak",
+    "pass": true,
+    "auth_sessions": 1,
+    "browser_contexts": 1,
+    "websocket_connections": 20
+  },
+  "runtime_evidence": "reviews/implementation/61-70.runtime.json",
+  "known_limits": [
+    "bounded local performance, not production soak",
+    "PDF/OCR mandatory review; corpus metrics are not general accuracy claims",
+    "rich/nested ProseMirror-CRDT integration remains open",
+    "existing converter Python 3.12.12 retained"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/http/application.ts",
+      "sha256": "cc9784b14e9d7693617bc06acbe86e072bf298c78b792d24758b36245c38b1fd"
+    },
+    {
+      "path": "apps/api/src/http/private-routes.ts",
+      "sha256": "7d1849e110f623ea038b9d8ea4c70496db4f5cf5517c9040cde50bd0ad70ac6a"
+    },
+    {
+      "path": "apps/api/src/modules/imports/routes.ts",
+      "sha256": "36f14ce562436ae21d1020b141fb29538981af2c3647871b003eb5c614112e79"
+    },
+    {
+      "path": "apps/api/src/modules/works/sync.routes.ts",
+      "sha256": "b15595650007cc45082ff9f7118455d5c0969e6ff2a8200a6d2fc86bffa9dad3"
+    },
+    {
+      "path": "apps/collaboration/src/index.ts",
+      "sha256": "e9d034120c49368476055754f9d2d3b4de404054af04781e1fb1173ed5432b1f"
+    },
+    {
+      "path": "apps/converter/pyproject.toml",
+      "sha256": "36310f2dd3c14316d2de2c1d904a623cb9c4d659c4f262924a05df52d3543a35"
+    },
+    {
+      "path": "apps/converter/requirements.lock",
+      "sha256": "9e0a0ae29dff956e32fc734eb9a3592616d7e2dc2a2654959fc518427ad3e1b5"
+    },
+    {
+      "path": "apps/converter/vega_converter/__main__.py",
+      "sha256": "9c2155e37457fd0308ff531fd728888c8df5fbde37d619aa62a02817b950d28f"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/__init__.py",
+      "sha256": "ba1478f300dd8fa8c9b3067a1f50c796f245d48f644f1e304c30ebd93df011f4"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/docx.py",
+      "sha256": "d6c3737179d43cc67bda1ba12df05a6da2c017a7ddf529bed37d6fe6359084a3"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/fdx.py",
+      "sha256": "f34a4622a10b0cbc969820b24cac859757fc17cf1897eaa5a97365d08cd895a3"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/fountain.py",
+      "sha256": "60182c2bc6808dfea5a9661decd903a042db92794f42b49f905ebd65bfaa1698"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/ocr.py",
+      "sha256": "fbefa6e061afb5143bce156f89a9e4657284df05a9f8f0f53072e7c2fc17a31e"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/pdf.py",
+      "sha256": "a194b5f989a75b7239644d8339c08b73b1ae3cf275db300e9bff7ba81d3377ce"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/source_page.py",
+      "sha256": "c88c83d8543317f0bc89afa023a02b5f4ad6cc63bc7e9278cd7823017355ecef"
+    },
+    {
+      "path": "apps/converter/vega_converter/imports/text.py",
+      "sha256": "ebf1c7d98852e5f1e1aeea049a9a229b9774fa7c9e96cfa2d48e26f985a38e18"
+    },
+    {
+      "path": "apps/web/src/features/imports/ImportReview.tsx",
+      "sha256": "bcec2d26abbd1209bd6b6134b2b29856fe074567b69da1ba57d395af37d9cf3b"
+    },
+    {
+      "path": "apps/web/src/features/imports/imports.css",
+      "sha256": "7ca3625bb9281f4ed5f2fd2d97e7c6866bf24f8d453952c6e31996be7b00199d"
+    },
+    {
+      "path": "apps/web/src/features/projects/ProjectsScreen.tsx",
+      "sha256": "701714f814b5f7254ba613bb4fa48aa697d02dc7ef4bfdf721461a1f8493139a"
+    },
+    {
+      "path": "apps/web/src/features/versions/MergePanel.tsx",
+      "sha256": "73841237aa10215761a003dd9acc49e38d1aef55d460d5ceea911d1d8a3f4d4d"
+    },
+    {
+      "path": "apps/web/src/features/versions/VersionsPanel.tsx",
+      "sha256": "c1a25125058694750a446f211477ff1e6136c1d7e671232ed3124a9eacd0cd1c"
+    },
+    {
+      "path": "database/migrations/0043_merge_provenance.sql",
+      "sha256": "1860703828d5b7f4f8442cd19a29d176c8b5dac358a9b0e912ac8780c88fe388"
+    },
+    {
+      "path": "database/migrations/0044_import_review.sql",
+      "sha256": "6aa247ad26281f3df10a0788582333eefef54aea7d120f1273362d6e9fdae89c"
+    },
+    {
+      "path": "docs/acceptance/datasets/fdx.md",
+      "sha256": "82bcfec7de2f5c9b56aabff73853a38905ce36acf962883ee0a0050871795a92"
+    },
+    {
+      "path": "docs/acceptance/datasets/pdf.md",
+      "sha256": "e163049566f22ddd467df4f3af983d0801eb1c3dcd16035be716843b8fbd66e9"
+    },
+    {
+      "path": "docs/acceptance/datasets/text-import.md",
+      "sha256": "811287867b5294b71d518d0e48273a9ed6eb8c6ea3bdc217a461125894ea80de"
+    },
+    {
+      "path": "docs/contracts/editorial.openapi.json",
+      "sha256": "3825ba25a34ebb02c2eca3612bba9e03858eae30c2da4d41a6a8c6280b866eb8"
+    },
+    {
+      "path": "docs/contracts/schemas/imports/result.schema.json",
+      "sha256": "b73c4cbe0207ae9ad22b3880a3ea5c3d019e2465300ed486c4892ac865e9251e"
+    },
+    {
+      "path": "docs/implementation/README.md",
+      "sha256": "6a7ca11a185cd287872504706ebb7635dcaf83090aba1dc31d595488bad2f69e"
+    },
+    {
+      "path": "docs/implementation/status.json",
+      "sha256": "c3beb762c2a6f54f910acdea4bc7fe4bc2fde7f09330b90ed6440d57c3ac4424"
+    },
+    {
+      "path": "infra/containers/converter.Dockerfile",
+      "sha256": "2774ad5dc432c96cfd07a68dfdee705b14d556d0e9374fed4e6efa88d527e62d"
+    },
+    {
+      "path": "packages/application/src/assets/scanner.ts",
+      "sha256": "1e13ceb06e205e740aa2ed5883e4e955f42de14e45203135236b64d4c82089d5"
+    },
+    {
+      "path": "packages/application/src/collaboration/service.ts",
+      "sha256": "45cc2252386bbaa41b8796f83fc94f4c59388617a2e82c0feb2206a98056836b"
+    },
+    {
+      "path": "packages/application/src/identity/service.ts",
+      "sha256": "fe9814b58324f22b072639345131598787f49bfbf043d697a25a4bc1f6f5e03e"
+    },
+    {
+      "path": "packages/application/src/imports/contract.ts",
+      "sha256": "f65b00e72bed647aaa36e4b7ea70e790ed444aef5ab9c5b9d15c39412d877839"
+    },
+    {
+      "path": "packages/application/src/imports/parser.ts",
+      "sha256": "97e44aa63ece602f6e51e9371098839471894970d819ae5b4d0aea1b22076ad7"
+    },
+    {
+      "path": "packages/application/src/imports/service.ts",
+      "sha256": "a8b97e8b4168bdcd6f33703b958e90679ce034d804a0da58d409be6887fd11e2"
+    },
+    {
+      "path": "packages/application/src/index.ts",
+      "sha256": "bc38950cd426e2321535dfb1bb03f0b4d37868aa6c4756181aaefe5b6f4574f3"
+    },
+    {
+      "path": "packages/application/src/works/merge.ts",
+      "sha256": "4147b8fda19378a2b516b621fb3fae258a5bbf642cbc202b55d0f982b7f31e21"
+    },
+    {
+      "path": "packages/domain/src/index.ts",
+      "sha256": "771c1de086b15452ba618da5f6062726df02e1b992b8ea5d15107ac76ef9e782"
+    },
+    {
+      "path": "packages/domain/src/works/merge.ts",
+      "sha256": "9b4172c1ac40a063f14222a6a8033f9c6e1700c4274e14e3f60fb56dff547d9b"
+    },
+    {
+      "path": "packages/rendering/src/fdx/index.ts",
+      "sha256": "5c620c89f188c76116eaeccd5c34fb018a00f1893681bbbc000d6fe80983e338"
+    },
+    {
+      "path": "packages/rendering/src/fountain/index.ts",
+      "sha256": "218a3d8188e6d4e42b58e00e1b2346e0ee274c2055d580624c6c78248afde955"
+    },
+    {
+      "path": "packages/rendering/src/screenplay/index.ts",
+      "sha256": "f993e804f4876f1e53a9b16df1d3bf7e6f26a038046d1ac15c9b0884e84e441e"
+    },
+    {
+      "path": "reviews/implementation/61-70.md",
+      "sha256": "f3cd007147d6874a8358325618a62f5b7e18af3169c1840ddcf0a6e75a05d6bd"
+    },
+    {
+      "path": "reviews/implementation/61-70.runtime.json",
+      "sha256": "a0ad8664c2c22f51ac6b7d959dc639bd15394cb1607ced0f0a8f40952f5fd5f0"
+    },
+    {
+      "path": "reviews/implementation/61.md",
+      "sha256": "6abfa744a36794c588a5a266e20625f314b10a117b01591542d91d3fa2248c32"
+    },
+    {
+      "path": "reviews/implementation/62.checks.json",
+      "sha256": "6f00b2873c1e27f2039aa1b29b2e774924ce66b48b5c38426d77c3125d3144ba"
+    },
+    {
+      "path": "reviews/implementation/62.md",
+      "sha256": "28537073e25c1f6a3d4c34e3741fc714a2a9591b31fde8b2daf554f26a2b33e6"
+    },
+    {
+      "path": "reviews/implementation/63.md",
+      "sha256": "4fc48f24fd44b56f77ad09a3b56bb051759af03462fad96175126ad1f0bf80cf"
+    },
+    {
+      "path": "reviews/implementation/64.md",
+      "sha256": "24d2394c2313885cbe16ae4c805de2d790b252e29948324da86c0842afbcaa4f"
+    },
+    {
+      "path": "reviews/implementation/65.md",
+      "sha256": "050f85f0399a33dacdc91e6409563662fdf18943e6be364bc9f187ca896e0719"
+    },
+    {
+      "path": "reviews/implementation/66.md",
+      "sha256": "38392d2b8f73be7741c1512b8fcce87e05a0c39797467bfc4fa6616448ab2fe1"
+    },
+    {
+      "path": "reviews/implementation/67.md",
+      "sha256": "db155d8c797ab5b635af176e15ac0a2810b985b488bb90b81e5b22691e8b8e88"
+    },
+    {
+      "path": "reviews/implementation/68.checks.json",
+      "sha256": "1c326012e163e689e6ed0e867b4778899b02871a85e1cd2738654bf19ea29390"
+    },
+    {
+      "path": "reviews/implementation/68.md",
+      "sha256": "f3e4bde85110ee57a662005a7eca04051c9700b8e773c263cf119340df38d438"
+    },
+    {
+      "path": "reviews/implementation/69.checks.json",
+      "sha256": "da24b87e9a68373d346744c8c87834addd0d8529f293026d0a05dee6933bcffe"
+    },
+    {
+      "path": "reviews/implementation/69.md",
+      "sha256": "e5f5b5f162f5c1e685623bcdce83736bfb48e1da78a2db2af30e394b216c610f"
+    },
+    {
+      "path": "reviews/implementation/70.md",
+      "sha256": "ce6d92709f778cec8c2891e68adb3914f32d04e006a44c2b373b5397c7505a61"
+    },
+    {
+      "path": "tests/e2e/import-review.spec.ts",
+      "sha256": "67161be466a2a37c5ffbec1ad506ea39f621154218ced64d489704a0a7af6191"
+    },
+    {
+      "path": "tests/fixtures/import/fdx/profile.fdx",
+      "sha256": "41cb160d33f7b9e58ed707ffca8e2d0e0302020cab437cf6f822f230a72a70e5"
+    },
+    {
+      "path": "tests/fixtures/import/fountain/profile.fountain",
+      "sha256": "0a0567f04cca975cbc9cc6b643c0b7009fadb8b011e775ff56aeecc56324f97f"
+    },
+    {
+      "path": "tests/fixtures/import/ocr/build.py",
+      "sha256": "6f680d2b11567ea2162bd5ab893bb2847ace229db4650e9067833187af17c8bd"
+    },
+    {
+      "path": "tests/fixtures/import/ocr/expected.txt",
+      "sha256": "1375f4dba47aa8009771a5ab3804d355c7e990c91a7913f4b01416a8a1d53b4c"
+    },
+    {
+      "path": "tests/fixtures/import/ocr/scanned.pdf",
+      "sha256": "561a3fb560041d3748358c5109c04738c1a8bcaa8313027f1458e15c2d302a8b"
+    },
+    {
+      "path": "tests/fixtures/import/pdf/annotations.json",
+      "sha256": "4dd2b8f63ce2ff18ba42eb555384a25ccef4fcd1acbe13d556ac05d59d437c0b"
+    },
+    {
+      "path": "tests/fixtures/import/pdf/build.py",
+      "sha256": "8e3f2260e8111d4de7f83162a0fde6d1a8a4a88e36939f0da18d8ebaef0da5fe"
+    },
+    {
+      "path": "tests/fixtures/import/pdf/profile.pdf",
+      "sha256": "becc15a613b859819c1fe27f1ec5dd88be9f461df4c00b494047af890ddd1c02"
+    },
+    {
+      "path": "tests/fixtures/import/text/build.py",
+      "sha256": "8a0d4ef8f84381e4b8af621748d6f4d5cc3ff27bd4eeb5175465ac9e4d270c51"
+    },
+    {
+      "path": "tests/fixtures/import/text/profile.docx",
+      "sha256": "c51269d661b9fb0b1b04742336a83a418876c1dce814faf7398011ebdd6718a0"
+    },
+    {
+      "path": "tests/fixtures/import/text/profile.rtf",
+      "sha256": "b815166cc65d2de7b746dace6e1a877e7c2159c4b7ba6e52e9f48940d5aa6857"
+    },
+    {
+      "path": "tests/integration/works/docx.ts",
+      "sha256": "821f8b95588938ee46c43a3cb0d3506aacf355d8494e8c5b8b4b5589b7921787"
+    },
+    {
+      "path": "tests/integration/works/fdx.ts",
+      "sha256": "d042080e2c80b146320ca087ca84bf30ad1dcb3e6b170bdb07841d5b7c32b6b2"
+    },
+    {
+      "path": "tests/integration/works/fountain.ts",
+      "sha256": "51a2b41dd5fd0c7d5855c036e807731342f9a642d4b1bf27b6ef1742666ac249"
+    },
+    {
+      "path": "tests/integration/works/imports.ts",
+      "sha256": "b3203eceb0ef5655f12c33d22167c61464a8c7d83a86d81448f9a6658d202a67"
+    },
+    {
+      "path": "tests/integration/works/merge.ts",
+      "sha256": "b3809fe910f802fc97301b8fe8e1f2e1b9739777defe74aea61863d48904b003"
+    },
+    {
+      "path": "tests/integration/works/ocr-import.ts",
+      "sha256": "2b264d0d9081ed510fa6186c1da93f0c328691a6d11880b8261745d7f37a5766"
+    },
+    {
+      "path": "tests/integration/works/pdf-import.ts",
+      "sha256": "ae2621316d9bb55c14cd6565115cf616ad91f2258de406e4ac59b0a71c2e22b3"
+    },
+    {
+      "path": "tests/integration/works/text-import.ts",
+      "sha256": "298f016c13aff4f97598367865b496f65be2bcf5bb56eb7f38b73553bdccde12"
+    },
+    {
+      "path": "tests/performance/collaboration/twenty-clients.ts",
+      "sha256": "c0a4b1f39dace0c6cdd61e4ad7964e5749341c8ca33e0acc099210c32675d0e7"
+    },
+    {
+      "path": "tests/security/identity.test.ts",
+      "sha256": "6a5416df52105711059d03a6b53a88de2161a570102a31593f1f20cc3cebf056"
+    }
+  ]
+}

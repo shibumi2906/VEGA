@@ -1,4 +1,6 @@
 import { configureCanon } from '../modules/canon/routes.js';
+import { configureImports } from '../modules/imports/routes.js';
+import { Imports, DockerImportParser, type ImportParser } from '@vega/application';
 import { attachCollaboration } from '@vega/collaboration';
 import { configureTextDocuments } from '../modules/works/text.routes.js';
 import { configureSyncRoutes } from '../modules/works/sync.routes.js';
@@ -45,6 +47,7 @@ export async function createApplication(
     contentPool?: IdentityService['pool'];
     webDirectory?: string;
     https?: { key: Buffer; cert: Buffer };
+    importParser?: ImportParser;
   } = { ready: async () => false },
 ) {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -144,6 +147,15 @@ export async function createApplication(
       new Canon(new Projects(options.contentPool ?? options.identity.pool, options.identity)),
     );
   if (options.identity) configureIdentity(app.getHttpAdapter().getInstance(), options.identity);
+  if (options.identity)
+    configureImports(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Imports(
+        new Works(options.contentPool ?? options.identity.pool, options.identity),
+        options.importParser ?? new DockerImportParser(),
+      ),
+    );
   if (options.webDirectory) configureWeb(app.getHttpAdapter().getInstance(), options.webDirectory);
   return app;
 }

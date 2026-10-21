@@ -57,6 +57,14 @@ def main():
         elif request.get('operation')=='inspect':
             if set(request)!={'operation','mime','bytes'}: raise ValueError('protocol_fields')
             inspect(base64.b64decode(request['bytes'],validate=True),request['mime']);result={'state':'clean','scanner':'vega-format-policy-v1'}
+        elif request.get('operation')=='import':
+            if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
+            from .imports import parse
+            result=parse(request['format'],base64.b64decode(request['bytes'],validate=True),request['encoding'])
+        elif request.get('operation')=='source_page':
+            if set(request)!={'operation','bytes','page'}: raise ValueError('protocol_fields')
+            from .imports.source_page import render
+            result=render(base64.b64decode(request['bytes'],validate=True),request['page'])
         else: raise ValueError('operation')
     except (ValueError,KeyError,TypeError,UnicodeError,zipfile.BadZipFile,binascii.Error,zlib.error,struct.error): result={'state':'rejected','scanner':'vega-format-policy-v1'}
     print(json.dumps(result))

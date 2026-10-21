@@ -715,6 +715,236 @@
           }
         ]
       }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/branches": {
+      "get": {
+        "operationId": "get_branch_branches",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/fork": {
+      "post": {
+        "operationId": "post_branch_fork",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/merge-preview": {
+      "post": {
+        "operationId": "post_branch_merge_preview",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/works/{workId}/branches/{branchId}/merge-commit": {
+      "post": {
+        "operationId": "post_branch_merge_commit",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/imports": {
+      "post": {
+        "operationId": "post_import_0",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/imports/{id}": {
+      "get": {
+        "operationId": "get_import_1",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
+    },
+    "/projects/{projectId}/imports/{id}/corrections": {
+      "post": {
+        "operationId": "post_import_2",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/imports/{id}/commit": {
+      "post": {
+        "operationId": "post_import_3",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/imports/{id}/cancel": {
+      "post": {
+        "operationId": "post_import_4",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.write"
+      }
+    },
+    "/projects/{projectId}/imports/{id}/source-page": {
+      "get": {
+        "operationId": "get_import_source_page",
+        "responses": {
+          "200": {
+            "description": "Scoped result"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "412": {
+            "description": "Stale version/sequence/preview"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "x-action": "works.read"
+      }
     }
   }
 }

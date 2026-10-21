@@ -106,3 +106,5 @@ export function locatePage(pages: ScriptPage[], nodeId: string, offset: number) 
     p.lines.some((l) => l.nodeId === nodeId && offset >= l.from && offset <= l.to),
   );
 }
+export * from '../fountain/index.js';
+export * from '../fdx/index.js';

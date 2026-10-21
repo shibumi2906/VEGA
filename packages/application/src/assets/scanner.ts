@@ -10,6 +10,8 @@ export class DockerScanner implements ScannerPort {
   constructor(
     readonly image = 'vega-converter:local',
     readonly timeoutMs = 10000,
+    readonly maxOutputBytes = 4096,
+    readonly limits = { memory: '64m', tmpfs: '/tmp:rw,noexec,nosuid,size=1048576', pids: '32' },
   ) {}
   run(request: Record<string, unknown>): Promise<Record<string, unknown>> {
     return new Promise((resolve) => {
@@ -27,13 +29,13 @@ export class DockerScanner implements ScannerPort {
           'none',
           '--read-only',
           '--memory',
-          '64m',
+          this.limits.memory,
           '--memory-swap',
-          '64m',
+          this.limits.memory,
           '--cpus',
           '0.5',
           '--pids-limit',
-          '32',
+          this.limits.pids,
           '--cap-drop',
           'ALL',
           '--security-opt',
@@ -43,7 +45,7 @@ export class DockerScanner implements ScannerPort {
           '--ulimit',
           'nofile=64:64',
           '--tmpfs',
-          '/tmp:rw,noexec,nosuid,size=1048576',
+          this.limits.tmpfs,
           '-i',
           this.image,
         ],
@@ -65,7 +67,7 @@ export class DockerScanner implements ScannerPort {
       child.stdin.on('error', () => {});
       child.stdout.on('data', (data: Buffer) => {
         output += data.toString('utf8');
-        if (output.length > 4096) child.kill();
+        if (output.length > this.maxOutputBytes) child.kill();
       });
       child.on('exit', (code) => {
         try {

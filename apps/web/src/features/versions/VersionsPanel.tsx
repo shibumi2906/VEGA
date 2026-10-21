@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MergePanel } from './MergePanel';
 import { textBase, textRequest, type TextScope } from '../collaboration/TextWorkspace';
 interface Revision {
   id: string;
@@ -201,6 +202,7 @@ export function VersionsPanel({
         </>
       )}
       {message && <p role="status">{message}</p>}
+      {documentId && <MergePanel scope={scope} csrf={csrf} />}
       {error && <p role="alert">{error}</p>}
     </section>
   );

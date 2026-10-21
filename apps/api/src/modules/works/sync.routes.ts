@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import {
   RevisionHistory,
+  BranchMerge,
   ScreenplayTools,
   Production,
   ScreenplayCommands,
@@ -27,6 +28,66 @@ export function configureSyncRoutes(
     ...(value as { projectId: string; workId: string; branchId: string }),
   });
   const history = new RevisionHistory(service.works);
+  const merge = new BranchMerge(service.works);
+  route('GET', base + '/branches', { params }, async (a, _b, _id, r) =>
+    merge.branches(a, scope(a.organizationId, r.params)),
+  );
+  route(
+    'POST',
+    base + '/fork',
+    {
+      params,
+      body: {
+        type: 'object',
+        required: ['name', 'revisionId'],
+        properties: { name: { type: 'string', minLength: 1, maxLength: 100 }, revisionId: uuid },
+        additionalProperties: false,
+      },
+    },
+    async (a, b, _id, r) =>
+      merge.fork(
+        a,
+        scope(a.organizationId, r.params),
+        b as unknown as Parameters<BranchMerge['fork']>[2],
+      ),
+  );
+  for (const operation of ['preview', 'commit'] as const) {
+    route(
+      'POST',
+      base + '/merge-' + operation,
+      {
+        params,
+        body: {
+          type: 'object',
+          required: ['sourceBranchId', 'choices', ...(operation === 'commit' ? ['token'] : [])],
+          properties: {
+            sourceBranchId: uuid,
+            choices: {
+              type: 'object',
+              maxProperties: 10000,
+              additionalProperties: { enum: ['target', 'source'] },
+            },
+            ...(operation === 'commit'
+              ? { token: { type: 'string', pattern: '^[a-f0-9]{64}$' } }
+              : {}),
+          },
+          additionalProperties: false,
+        },
+      },
+      async (a, b, _id, r) =>
+        operation === 'preview'
+          ? merge.preview(
+              a,
+              scope(a.organizationId, r.params),
+              b as unknown as Parameters<BranchMerge['preview']>[2],
+            )
+          : merge.commit(
+              a,
+              scope(a.organizationId, r.params),
+              b as unknown as Parameters<BranchMerge['commit']>[2],
+            ),
+    );
+  }
   route(
     'GET',
     base + '/history',

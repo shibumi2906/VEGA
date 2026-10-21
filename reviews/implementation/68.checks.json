@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-21T15:15:32.981Z",
+  "dataset": "synthetic two-page profile.pdf",
+  "blocks": 10,
+  "textRecall": 1,
+  "typeAccuracy": 0.8,
+  "typeCorrect": 8,
+  "threshold": 0.8,
+  "pages": 2,
+  "geometry": "baseline estimate; not exact glyph bounds",
+  "requiredReview": true
+}

@@ -1,0 +1,29 @@
+.import-review-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.import-review-columns img {
+  width: 100%;
+  height: auto;
+  border: 1px solid #666;
+}
+.import-review-columns pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.import-review-columns textarea {
+  width: 100%;
+  min-height: 5rem;
+}
+.import-review-columns article {
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #666;
+}
+@media (max-width: 800px) {
+  .import-review-columns {
+    grid-template-columns: 1fr;
+  }
+}

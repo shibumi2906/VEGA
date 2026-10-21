@@ -2,4 +2,4 @@
 name = "vega-converter"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = ["striprtf==0.0.29", "pypdf==6.21.1"]

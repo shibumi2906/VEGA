@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vega:imports:result:v1",
+  "type": "object",
+  "required": ["parserVersion", "sourceText", "extractedTextHash", "blocks", "issues", "unsupported"],
+  "additionalProperties": false,
+  "properties": {
+    "parserVersion": {"type": "string", "minLength": 1, "maxLength": 100},
+    "sourceText": {"type": "string", "maxLength": 1000000},
+    "extractedTextHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "blocks": {"type": "array", "minItems": 1, "maxItems": 9999, "items": {"$ref": "#/$defs/block"}},
+    "issues": {"type": "array", "maxItems": 10000, "items": {"type": "object", "required": ["id", "blockId", "code", "required"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "blockId": {"type": ["string", "null"], "format": "uuid"}, "code": {"type": "string"}, "required": {"type": "boolean"}}}},
+    "unsupported": {"type": "array", "items": {"type": "string", "maxLength": 1000}}
+  },
+  "$defs": {
+    "block": {"type": "object", "required": ["id", "parentId", "type", "text", "source", "confidence", "extensions"], "additionalProperties": false, "properties": {
+      "id": {"type": "string", "format": "uuid"}, "parentId": {"type": ["string", "null"], "format": "uuid"},
+      "type": {"enum": ["act_heading", "sequence_heading", "scene_heading", "action", "character", "dialogue", "parenthetical", "transition", "shot", "montage", "note", "hidden_note", "custom", "dual_dialogue", "dialogue_group"]},
+      "text": {"type": "string", "maxLength": 100000}, "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "extensions": {"type": "object"},
+      "source": {"type": "object", "required": ["start", "end", "page", "bbox"], "additionalProperties": false, "properties": {"start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 0}, "page": {"type": ["integer", "null"], "minimum": 1}, "bbox": {"type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": {"type": "number"}}}}
+    }}
+  }
+}

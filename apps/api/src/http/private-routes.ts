@@ -20,11 +20,13 @@ export function privateRoutes(server: FastifyInstance, identity: IdentityService
       id: string,
       request: FastifyRequest,
     ) => Promise<unknown>,
+    bodyLimit = 1048576,
   ) => {
     server.route({
       method,
       url,
       schema,
+      bodyLimit,
       preValidation: async (request) => {
         if (method !== 'GET') guard.origin(request);
       },
