@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "format": {
+      "enum": [
+        "film",
+        "series",
+        "vertical",
+        "shorts",
+        "book",
+        "comic",
+        "manhwa",
+        "coloring",
+        "education",
+        "storyboard",
+        "animatic",
+        "animation",
+        "video",
+        "game"
+      ]
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "locale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000
+      }
+    },
+    "style": {
+      "type": "string",
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "format",
+    "audience",
+    "locale",
+    "constraints",
+    "style"
+  ],
+  "additionalProperties": false
+}

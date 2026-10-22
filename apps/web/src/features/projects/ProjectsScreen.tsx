@@ -1,3 +1,5 @@
+import { DirectorTable } from '../director/DirectorTable';
+import { ApprovalBundle } from '../versions/approval/ApprovalBundle';
 import { ScreenplayEditor } from '../screenplay/ScreenplayEditor';
 import { ImportReview } from '../imports/ImportReview';
 import { TextWorkspace } from '../collaboration/TextWorkspace';
@@ -267,6 +269,20 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
           projectId={project.id}
           csrf={session.csrfToken}
           admin={session.role === 'admin'}
+        />
+      )}
+      {project && (
+        <DirectorTable
+          key={'director-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <ApprovalBundle
+          key={'approval-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
         />
       )}
       {project && (

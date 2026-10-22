@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.js",
-    "./screenplay": "./dist/screenplay/index.js"
+    "./screenplay": "./dist/screenplay/index.js",
+    "./director": "./dist/director/browser.js"
   },
   "scripts": {
     "build": "tsc",

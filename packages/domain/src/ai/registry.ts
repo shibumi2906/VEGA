@@ -1,4 +1,9 @@
-export const aiCapabilities = ['story.plan', 'screenplay.scene', 'text.rewrite'] as const;
+export const aiCapabilities = [
+  'story.plan',
+  'screenplay.scene',
+  'text.rewrite',
+  'director.plan',
+] as const;
 export type AiCapability = (typeof aiCapabilities)[number];
 export interface ModelRoute {
   id: string;
@@ -43,7 +48,7 @@ export const modelRoutes: readonly ModelRoute[] = Object.freeze(
           id: 'synthetic-usd',
           version: 1,
           currency: 'USD' as const,
-          microsPerUnit: version,
+          microsPerUnit: capability === 'director.plan' ? 0 : version,
         },
         eval: { id: 'fake-contract', version: 1, corpus: 'synthetic-vega-ai-v1' },
         maxUnits: 10000,

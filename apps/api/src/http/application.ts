@@ -1,3 +1,7 @@
+import { configureAdaptations } from '../modules/works/adaptations.routes.js';
+import { Adaptations } from '@vega/application';
+import { configureDirector } from '../modules/works/director.routes.js';
+import { Director } from '@vega/application';
 import { configureCanon } from '../modules/canon/routes.js';
 import { configureImports } from '../modules/imports/routes.js';
 import { Imports, DockerImportParser, type ImportParser } from '@vega/application';
@@ -78,6 +82,18 @@ export async function createApplication(
       });
   }
   configureFoundation(app.getHttpAdapter().getInstance(), options);
+  if (options.identity)
+    configureAdaptations(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Adaptations(new Works(options.contentPool ?? options.identity.pool, options.identity)),
+    );
+  if (options.identity)
+    configureDirector(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Director(new Works(options.contentPool ?? options.identity.pool, options.identity)),
+    );
   if (options.identity)
     configureAi(
       app.getHttpAdapter().getInstance(),

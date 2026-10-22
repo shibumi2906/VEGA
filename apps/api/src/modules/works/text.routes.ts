@@ -20,8 +20,8 @@ export function configureTextDocuments(
       const projectId = (request.params as { projectId: string }).projectId;
       await works.projects.load(c, actor, projectId, 'projects.read');
       const rows = (
-        await c.query<{ workId: string; branchId: string; title: string }>(
-          'SELECT w.id AS "workId",b.id AS "branchId",w.title FROM works w JOIN work_branches b ON b.work_id=w.id AND b.organization_id=w.organization_id WHERE w.project_id=$1 ORDER BY w.id LIMIT 100',
+        await c.query<{ workId: string; branchId: string; title: string; branchName: string }>(
+          `SELECT w.id AS "workId",b.id AS "branchId",w.title,b.name AS "branchName" FROM works w JOIN work_branches b ON b.work_id=w.id AND b.organization_id=w.organization_id WHERE w.project_id=$1 ORDER BY w.id,(b.name='main') DESC,b.name,b.id LIMIT 100`,
           [projectId],
         )
       ).rows;

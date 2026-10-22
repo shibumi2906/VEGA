@@ -1,3 +1,4 @@
+import { GenerationFormats } from '../../seed/generate/Formats';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 import { BudgetPanel, type AiQuote } from '../../budgets/BudgetPanel';
@@ -12,6 +13,12 @@ interface PlanView {
   };
 }
 export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: string }) {
+  const [batch, setBatch] = useState<{
+    id: string;
+    jobs: { id: string; format: string; state: string; error: string | null }[];
+    partialSuccess: boolean;
+  } | null>(null);
+  const [formats, setFormats] = useState(['screenplay']);
   const base = `/v1/projects/${projectId}/ai/plans`;
   const [quote, setQuote] = useState<AiQuote | null>(null),
     [message, setMessage] = useState('');
@@ -107,6 +114,12 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
       ))}
       {plan && (
         <section aria-label="Содержание плана">
+          <GenerationFormats
+            projectId={projectId}
+            csrf={csrf}
+            selected={formats}
+            onChange={setFormats}
+          />
           <h4>Предложенный канон</h4>
           {plan.document.proposedFacts.map((f, i) => (
             <p key={i}>Из замысла, предложено: {f.statement}</p>
@@ -167,14 +180,18 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
                 disabled={busy || (plan.document.strictMode && !plan.confirmed_at)}
                 onClick={() =>
                   void run(async () => {
-                    await textRequest(
-                      `/v1/projects/${projectId}/ai/screenplay`,
-                      csrf,
-                      {
-                        planId: plan.id,
-                        quoteId: quote.id,
-                      },
-                      quote.id,
+                    setBatch(
+                      await textRequest(
+                        `/v1/projects/${projectId}/ai/batches`,
+                        csrf,
+                        {
+                          key: quote.id,
+                          formats,
+                          planId: plan.id,
+                          quoteId: quote.id,
+                        },
+                        quote.id,
+                      ),
                     );
                     setQuote(null);
                     setMessage(
@@ -187,6 +204,29 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
               </button>
             </>
           )}
+        </section>
+      )}
+      {batch && (
+        <section aria-label="Статус общего batch">
+          <button
+            onClick={() =>
+              void run(async () =>
+                setBatch(
+                  await textRequest(`/v1/projects/${projectId}/ai/batches/${batch.id}`, csrf),
+                ),
+              )
+            }
+          >
+            Обновить общий batch
+          </button>
+          {batch.partialSuccess && <p>Часть результатов готова</p>}
+          <ul>
+            {batch.jobs.map((j) => (
+              <li key={j.id}>
+                {j.format}: {j.state} {j.error}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {message && <p role="status">{message}</p>}

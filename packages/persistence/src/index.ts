@@ -7,3 +7,5 @@ export * from './works/index.js';
 export * from './operations/events.js';
 export * from './canon/index.js';
 export * from './collaboration/index.js';
+export * from './director/index.js';
+export * from './adaptations/index.js';

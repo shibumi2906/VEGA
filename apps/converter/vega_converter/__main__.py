@@ -61,6 +61,10 @@ def main():
             if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
             from .imports import parse
             result=parse(request['format'],base64.b64decode(request['bytes'],validate=True),request['encoding'])
+        elif request.get('operation')=='render_director_docx':
+            if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
+            from .renders.director import docx
+            result={'bytes':base64.b64encode(docx(request['document'])).decode('ascii'),'toolchain':'vega-director-docx-1/python-'+sys.version.split()[0]}
         elif request.get('operation')=='render_docx':
             if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
             from .renders.screenplay import docx

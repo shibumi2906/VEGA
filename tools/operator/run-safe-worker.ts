@@ -7,6 +7,14 @@ import {
   Works,
   ScreenplayExports,
   AiService,
+  Events,
+  ImpactAnalysis,
+  AdaptationMappings,
+  Adaptations,
+  DirectorGeneration,
+  Director,
+  DirectorExports,
+  GenerationBatches,
   JobRecovery,
   Projects,
   IdentityService,
@@ -14,9 +22,16 @@ import {
   identityDefaults,
   type Actor,
 } from '../../packages/application/dist/index.js';
-import { handleSafeJob, handleExport, handleAi } from '../../apps/worker/dist/index.js';
+import {
+  handleSafeJob,
+  handleExport,
+  handleAi,
+  handleDirector,
+  handleOutbox,
+} from '../../apps/worker/dist/index.js';
 import { FakeProvider } from '../../apps/worker/src/adapters/fake-provider.js';
 import { configuration } from '../database/config.js';
+import { ChromeDirectorRenderer } from '../../apps/worker/src/adapters/director-export.js';
 import { ChromeExportRenderer } from '../../apps/worker/src/adapters/chrome-export.js';
 const { values } = parseArgs({
   options: {
@@ -58,20 +73,41 @@ try {
     recovery = new JobRecovery(jobs),
     workerId = randomUUID();
   await recovery.recoverExpired(actor);
+  const batchAi = new AiService(new Works(pool, identity));
+  const pending = await batchAi.works.projects.run(actor, (c) =>
+    c.query(
+      "SELECT b.screenplay_job_id FROM generation_batches b JOIN jobs j ON j.id=b.screenplay_job_id LEFT JOIN generation_batch_children ch ON ch.batch_id=b.id WHERE j.state='completed' AND b.formats ? 'director' AND ch.batch_id IS NULL",
+    ),
+  );
+  for (const b of pending.rows)
+    await new GenerationBatches(batchAi).advance(actor, b.screenplay_job_id);
   let processed = 0;
   for (; processed < limit; processed++) {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      if (job.kind === 'screenplay.export')
+      if (job.kind === 'director.export')
+        await new DirectorExports(
+          new Director(new Works(pool, identity)),
+          new ChromeDirectorRenderer(),
+        ).execute(actor, { id: job.id, workerId: job.lease_owner!, token: job.fencing_token });
+      else if (job.kind === 'screenplay.export')
         await handleExport(
           new ScreenplayExports(new Works(pool, identity), new ChromeExportRenderer()),
           actor,
           job,
         );
       else if (job.kind === 'safe.checksum') await handleSafeJob(jobs, actor, job);
-      else if (job.kind === 'ai.generate')
-        await handleAi(new AiService(new Works(pool, identity)), new FakeProvider(), actor, job);
+      else if (job.kind === 'ai.generate') {
+        const ai = new AiService(new Works(pool, identity));
+        await handleAi(ai, new FakeProvider(), actor, job);
+        await new GenerationBatches(ai).advance(actor, job.id);
+      } else if (job.kind === 'director.generate')
+        await handleDirector(
+          new DirectorGeneration(new AiService(new Works(pool, identity))),
+          actor,
+          job,
+        );
       else throw new Error('No handler for job kind: ' + job.kind);
       console.log(JSON.stringify({ id: job.id, state: 'completed' }));
     } catch (error) {
@@ -80,6 +116,11 @@ try {
       else throw error;
     }
   }
+  await handleOutbox(
+    new Events(pool),
+    actor,
+    new ImpactAnalysis(new AdaptationMappings(new Adaptations(new Works(pool, identity)))),
+  );
   console.log(JSON.stringify({ processed, workerId }));
 } finally {
   await pool.end();

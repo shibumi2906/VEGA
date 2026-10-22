@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "baseCommit": "f416ababad8fdca9499cbab18f9c12b1c38c64f7",
+  "localOnly": true,
+  "subagents": false,
+  "push": false,
+  "stages": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 389
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 571
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 518
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 582
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 431
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 365
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 3694
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 3788
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 29834
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 29030
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 3039
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 703
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 9960
+      },
+      {
+        "label": "test:ai",
+        "exit_code": 0,
+        "elapsed_ms": 849
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 819
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 773
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 1088
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 2084
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 174822
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 7048
+      }
+    ]
+  },
+  "securityE2E": {
+    "passed": 82,
+    "failed": 0
+  },
+  "targeted": {
+    "passed": 10,
+    "failed": 0,
+    "log": "artifacts/stages81-90-targeted.log"
+  },
+  "finalDirectorE2E": {
+    "passed": 1,
+    "log": "artifacts/stage85-final-test.log"
+  },
+  "ackP95Ms": 317.5,
+  "ackThresholdMs": 500,
+  "migrations": {
+    "new": 8,
+    "previous": 50,
+    "current": 58,
+    "repeatApplied": 0,
+    "devReset": false
+  },
+  "toolchain": {
+    "node": "24.18.0",
+    "pnpm": "10.34.7",
+    "pythonConverter": "3.12.12",
+    "pythonArtifactChecks": "3.12.14",
+    "pypdf": "6.10.0",
+    "chrome": "155.0.8059.85",
+    "word": "2007",
+    "converterImage": "sha256:50b0aad01f1d8e60976eeb99868abbca7989aee23c99401c651bb9ba81856823"
+  },
+  "exports": {
+    "hashes": {
+      "json": {
+        "hash": "7fabcc782ff603c19304adcffd01ec2714c74c924291728de3279fc4ff688582",
+        "toolchain": {
+          "renderer": "vega-director-json-1"
+        }
+      },
+      "csv": {
+        "hash": "eb0e3857340557d1b9fde611646f424c30a2a5f1d0acc58afde43526ae25d5da",
+        "toolchain": {
+          "renderer": "vega-director-csv-1",
+          "roundtrip": "Use canonical JSON",
+          "nestedFields": "JSON strings"
+        }
+      },
+      "docx": {
+        "hash": "13fe7f89ba5d8e11b8bc6a52f11da5ecb4ef524e832474b92850f42b786b5210",
+        "toolchain": {
+          "font": "Arial (consumer supplied)",
+          "renderer": "vega-director-docx-1/python-3.12.12"
+        }
+      },
+      "pdf": {
+        "hash": "bde7f339881a419e649f3d2f4479fc2d55895a5d08b9026bdac297a44ec1c414",
+        "toolchain": {
+          "fonts": [
+            "db19a1fdaba41cc4a2fec0330e5c15e71c6dd68a3ef074f4f28268828b45c862",
+            "4a23dc5dea7f846fb274f7ebb256d25063bc432e2cb810fc9eeb964a3d7ae217"
+          ],
+          "chromium": "155.0.8059.85",
+          "renderer": "vega-director-chrome-1"
+        }
+      }
+    },
+    "revisionId": "2d53033f-9849-4ecb-bda5-ab82634f0b9d",
+    "computedMs": 80000,
+    "targetMs": 10000
+  },
+  "visual": {
+    "verifiedAt": "2026-10-22",
+    "csvRows": 17,
+    "nestedJsonRoundTrip": true,
+    "computedMs": 80000,
+    "targetMs": 10000,
+    "pages": {
+      "director.pdf": 4,
+      "director-word.pdf": 4
+    },
+    "embeddedPdfFonts": {
+      "/AAAAAA+DroidSansMono": true,
+      "/BAAAAA+TimesNewRomanPS-BoldMT": true,
+      "/CAAAAA+NotoNaskhArabic": true,
+      "Type3 CharProcs": true
+    },
+    "visualPagesReviewed": 8,
+    "reviewedPageImages": {
+      "pdf-page-1.png": "eda6bc001c5a12ef2ec66dad27d3451ed598c8cea20468557341527da59f2e5d",
+      "pdf-page-2.png": "19fda94b6d465bf6e0e8285359db84cab35acebab8f47df498469f8f66feab56",
+      "pdf-page-3.png": "9d56538852287bd8051d30df78f36af6a96a487d7e3f6baa5ee73e0b2041ce04",
+      "pdf-page-4.png": "ff59ca6879ff8e24dcb69e01b108f4b7133958456aab737ec3bd89588551dead",
+      "word-page-1.png": "db946864d19f44367dbdbd13dff107f37e2e7f6ba29be365b8293fbdf31bc380",
+      "word-page-2.png": "6958db8d25d3a84d5d18bf5095ab110408ca8529d2e76bb88db526fcb253c4aa",
+      "word-page-3.png": "28a2d002d286bfaf88523e49ad0b4b4f3e9ba2e6d1106084b621c3f9a1881e9b",
+      "word-page-4.png": "e56e729e37080aeaaccd4b55d04f387e69fff9d79264ef744d6fecda234575c3"
+    },
+    "systemBoldFallback": "TimesNewRomanPS-BoldMT embedded by installed Chrome"
+  },
+  "importReruns": {
+    "68": {
+      "date": "2026-10-21T20:32:03.411Z",
+      "dataset": "synthetic two-page profile.pdf",
+      "blocks": 10,
+      "textRecall": 1,
+      "typeAccuracy": 0.8,
+      "typeCorrect": 8,
+      "threshold": 0.8,
+      "pages": 2,
+      "geometry": "baseline estimate; not exact glyph bounds",
+      "requiredReview": true
+    },
+    "69": {
+      "date": "2026-10-21T20:32:09.247Z",
+      "corpus": "one-page synthetic raster PDF",
+      "characters": 67,
+      "characterErrorRate": 0.04477611940298507,
+      "threshold": 0.25,
+      "blocks": 4,
+      "mandatoryReview": true,
+      "version": "vega-ocr-tesseract-5.3.0-v1",
+      "model": {
+        "ocr": true,
+        "coordinateSpace": "raster-pixels",
+        "tesseract": "tesseract 5.3.0",
+        "languages": [
+          "eng",
+          "rus"
+        ],
+        "modelSha256": {
+          "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+          "rus": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+        }
+      }
+    }
+  },
+  "sourceHashScope": "Exact working-tree bytes before local commit; Git LF normalization can change text bytes on another checkout. Checks file excludes its own hash.",
+  "sourceHashes": {
+    "apps/api/src/http/application.ts": "04efe4e016b2011751df60c40eddab258529a126ec8669b2e3cdbec85c4cdc25",
+    "apps/api/src/modules/operations/ai.routes.ts": "d85653819fb4981d7421353f6019bc5ccc3dd8aace0f9703cf483b4f690fff1d",
+    "apps/api/src/modules/works/adaptations.routes.ts": "e896b05a7103649fabeae084658b3575338ac251d4bbedf0b097023cdcb7465f",
+    "apps/api/src/modules/works/director.routes.ts": "d470ae7f628158dcc844da283f389e95090d7227185fd527ceda1f4d68d57ef4",
+    "apps/api/src/modules/works/text.routes.ts": "ea4b6fd191107ebde6916c4ee0d0c9d13adf1dc4427861ecb06b942766da019d",
+    "apps/converter/vega_converter/__main__.py": "920a8faefbfe30cda0b2c1565546ff8c84e9f06e5f5c629722dc03368dcbb2ea",
+    "apps/converter/vega_converter/renders/director/__init__.py": "67fbeb711eb6d45474eacb0363e700cf2c30b8b06400477e44da05904e388d67",
+    "apps/web/src/features/director/CuesEditor.tsx": "a6e6d1cb0e90df662b66211976a710b7fd82ccddb2ffe98cc0ee91abf131adff",
+    "apps/web/src/features/director/DirectorTable.tsx": "852fe0b50d49900de50b67ab455d0f2da4881585ac818e3e864d3c9403e83fdb",
+    "apps/web/src/features/jobs/proposals/StoryPlanPanel.tsx": "6a479123125127257a20c3d0bff77c5755def7d474c843f32a476b063beade2c",
+    "apps/web/src/features/projects/ProjectsScreen.tsx": "ec9c2406d17379a9946864b976905b672779e55f7a1935b3077b20c62dfed646",
+    "apps/web/src/features/seed/generate/Formats.tsx": "e617f046210d455aa055c486f1eb5df056a19162baab07f9d4ce9f1fcdc47f6b",
+    "apps/web/src/features/versions/approval/ApprovalBundle.tsx": "bde551eed5c4e4efb4a642fafda65c1711d3ee7aa22000ef36f7ea9e47807ba7",
+    "apps/worker/src/adapters/director-export.ts": "b819e8911d205186705c5d270b7597462191525ac7faf3ae1edbe33a2e7fc68c",
+    "apps/worker/src/handlers/director.handler.ts": "83655eda50b0bb2563773a58ec9a96bf433795a01197990df3b4f98633ae6fef",
+    "apps/worker/src/handlers/impact.handler.ts": "6748d376411616a3f06b7f8834678a375a0cc262880d6be04b78dca3aedf1087",
+    "apps/worker/src/handlers/outbox.handler.ts": "b2c48ad6287f1147ec09da06ac987779e60eb5fb45187f37c7fde9a027509b1f",
+    "apps/worker/src/index.ts": "5fa6bbd521d7b9fdb5d48ca92975f5381f221a2ce58c70db28fd6794f6c764f3",
+    "database/migrations/0051_generation_batches.sql": "7ef8e00194322ce9d246d7cd5a21aecf4f43d4dc23c1a819494cd57be28bf410",
+    "database/migrations/0052_director_documents.sql": "99ee655614e7f3533252cd5ca4ccb4505b873752099ce23f9400857d1115fc03",
+    "database/migrations/0053_director_proposals.sql": "91676986d9d6cce7c7a50b0ae7a21be19c0d3782ce359c70323bfc5fb606d436",
+    "database/migrations/0054_director_exports.sql": "05979c9e142e3b2bb05f94b99be49073f651df0c7e31559994488228aaaeff10",
+    "database/migrations/0055_adaptation_profiles.sql": "b1bf6748d94761f0d9931d8648556398926255f8714bcb015910c1702f6d9233",
+    "database/migrations/0056_adaptation_mappings.sql": "282e1d41c61a5bb96cb9e5729be0c4655236d3908318b9e21f1c3e375e66f9ce",
+    "database/migrations/0057_impact_reports.sql": "c4bfb8745ce9e57f21c07ea28a3f28c7cf1c1c5e9a5edd3320fea2170cd9ae12",
+    "database/migrations/0058_studio_scope_integrity.sql": "525985a7c922ac7fb08473f0ce85de200d1f527080346611b5e8c78598d6a10b",
+    "docs/contracts/schemas/adaptations/mandate.schema.json": "e4fb9b329bd2205be2ca239bc6d9941ce9f9fa382efea563f8e7e09e02445bf1",
+    "docs/contracts/schemas/adaptations/profile.schema.json": "404b095416e0182f2ad82b6fccb19d72462a2b1b1fa3ef8ce16cfd2f6da8853c",
+    "docs/contracts/schemas/adaptations/ref.schema.json": "39f1d6a7f285d3b68f3ae28cfb27ca097622eb43bf06199f2fb0cfbca642b5ef",
+    "docs/contracts/schemas/ai/batch.schema.json": "d244300196b5c9546709cf8f87b0c67019657558f5f6f44faf6ce3d2aa7e660c",
+    "docs/contracts/schemas/director/README.md": "afb404d10f335deec44115fc8e4bc23612b10f5bb236e8da111285507be81cb1",
+    "docs/contracts/schemas/director/document.schema.json": "ddc6d292011a00140c8d51ef6a69ab9aea08698a46d5e40f2287d41a67face00",
+    "docs/implementation/README.md": "dfc9b382c33bc36ed2a96c3d40b8dac0a118df9f4d051001a43975d7ee00f083",
+    "docs/implementation/status.json": "a20fef2d33c775a9bdceaa7b9d150539cf95cd6659653dd3cacd6f826ffe6ad5",
+    "packages/application/src/adaptations/batches/service.ts": "2bef82c240b8adc232ee11f920984a80f6e97b029d0bb64f77a8a33e9b758b36",
+    "packages/application/src/adaptations/impact/service.ts": "2574ea459b7b979fedf864e7ad97a8d3adc71fc285f0ad782d9d8e72b6e6a69f",
+    "packages/application/src/adaptations/mapping/service.ts": "9a86e849b1d9ff5e9d20802afcdb10b10d7eb13f893450ae363dfb389c1d4b8e",
+    "packages/application/src/adaptations/service.ts": "85a1ec4f379385dadea0d47f17bd51214554c87cc3149ddd2bf81e3915ee3b8e",
+    "packages/application/src/ai/director/service.ts": "ee15aed8dfc324b692b5ef4275f631a08ef889a36ef0489e32272f6b7b94bf11",
+    "packages/application/src/ai/screenplay/assembly.ts": "c4f3f1204764a781242bd0db8932ea902f50c4ad7813329cabf203fd459ccd2e",
+    "packages/application/src/ai/screenplay/service.ts": "eb4a52e9ed189bf020cd4f322cb451a97af77a40a70c3bc83c0fcbeb2fc6bd27",
+    "packages/application/src/canon/snapshots.ts": "5a7122b52abf4226421c6374cbc6b467c004fc8cf0856f9b818c00dd841e3f44",
+    "packages/application/src/director/draft.ts": "bba131cbe65d302c1edc17ecbe117e52cb5380c41828744261fb8c8b700a9925",
+    "packages/application/src/director/exports/service.ts": "3306ecb7edd208eb2df7d840e2cc968da09090d7e80840fff29a734d32487e20",
+    "packages/application/src/director/service.ts": "5b8f095381075f1343677bc9dfc6bff970e4d2f716274b67c855ca47141e1324",
+    "packages/application/src/director/timing/service.ts": "a5684be2742504e793bb4c225dc07810345c287912b27ec81ac92357e0c740a5",
+    "packages/application/src/index.ts": "513e65dd667079a76b4618a71a1e977f53f234bca68e1977a2aeed550a092251",
+    "packages/application/src/operations/events.ts": "2d661278b4c1681217566bced44e1fd310c7bfded9fca4056873c8b3200e3b10",
+    "packages/application/src/operations/jobs/service.ts": "6623741aac148a73456a6702dba8c9336ec2466c2bec480c528e53d662001435",
+    "packages/application/src/works/approve-bundle.ts": "f7f180dcce6d354248cfc05d5d5e30c4e0720784e0630557338f86b8bc368ea0",
+    "packages/domain/package.json": "3f3c0c8c6fa15371426fc618f56ff8c3518dc49a9081bd36d8a70bb9dabba219",
+    "packages/domain/src/adaptations/batch.ts": "c31563d3e60dabb64dc1b51fee3fd5a75720c8dae8c5cf45e36b76b0e77d6151",
+    "packages/domain/src/adaptations/index.ts": "786c06d9928d259ff124a99d4ec7eac9befbad183e4a10a7f5e441681714e43b",
+    "packages/domain/src/adaptations/mapping.ts": "8d48d1a1c415fd204c2ceda78ee66e7100797bad88d75f766e24edd745f01676",
+    "packages/domain/src/adaptations/schema.ts": "1905bd1087d51d3eb574d0e02071e35711e6a8d018cbaf0d419b7b0bf51aa88a",
+    "packages/domain/src/ai/registry.ts": "cf14cd1eebb8fea724080039e366c0ee1b5aa6e9c7830f0d52c6951e4a291cb8",
+    "packages/domain/src/director/browser.ts": "fad8074577658153ff2b12aad8c149b62150921b4784e1c9df04d12c0eb5fd81",
+    "packages/domain/src/director/index.ts": "c96b2d5686fa7d8771617badeca17b89cc3f40075379b7e54dc2f5f24f2a1280",
+    "packages/domain/src/director/schema.ts": "63ef79c16942477a9f01648bab03e02db78a997c97719aeb23350c7652d48324",
+    "packages/domain/src/director/timing.ts": "a23aaf164ce27f911dddf5debf2b420db968c33ae1c1505041845e93cd07cb5b",
+    "packages/domain/src/index.ts": "7b5a72a93e89632493cd86c63482b5bdd103187a8afe301f22f1de1d5d5c8175",
+    "packages/persistence/src/adaptations/index.ts": "80ff616e1870b2bee63a84ed390fec38d2043b3b1b541b62d12263c279e59be3",
+    "packages/persistence/src/director/index.ts": "cc09ab28e81de18c2516e4bd16d17d426b9a37eac41ab0e58bd2f2c554a0d7f0",
+    "packages/persistence/src/index.ts": "a152e11c7bcd53532fd8aa612a2c969ac6fb05548c56f4f97e5faa1e2b6fd32b",
+    "packages/rendering/package.json": "4e9b1e6e2c8c759985f60085e34c232b494444d034c0f0d5ebf43fee9028f386",
+    "packages/rendering/src/director/exports.ts": "a1cd2b16c3603c0121491b215c150055499c86e2afc899f2eb9dc9b3cfc5f442",
+    "packages/ui/src/data-grid/navigation.ts": "26d320f93755afe061f3edb8961b9e486cd8e9a4992db30c054a42f45b3ad318",
+    "packages/ui/src/index.ts": "6d1dcd7a7755607bc1c2271b543167307ae5139486182ac9f5b1536591b49353",
+    "reviews/implementation/81-90.md": "7ba06200b6a82a819f61ff3a6eefe55c81c3b16327e1969c8abb030632a1d919",
+    "reviews/implementation/81.md": "d9b5de6f3d11c45e0b58f1b7bf0f24ad5589f0c6f117ffe78fe6c91f9d404cf4",
+    "reviews/implementation/82.md": "3299c01ddd3b0b40dd8b421f2538488ce872e486bc0a58ef57628ef187e05282",
+    "reviews/implementation/83.md": "950e77565774a7f640a0d64eb33228044813d0f55a982ca36b21c9a64168ad43",
+    "reviews/implementation/84.md": "b959fd0c89a91510f1e8a39810c40d867d7f20abc6cd9c165212ebb3ad22abf9",
+    "reviews/implementation/85.md": "792808ff25420d2f72a2f95d81481402a4708f89f119a20c68357a0f0518a697",
+    "reviews/implementation/86.md": "e784d3ceedae61c99b1dd0ba89c2f1594c38e8cd0dddb2aad7f18cfed8e7f02d",
+    "reviews/implementation/87.md": "f3c0f3afc9087b85bb13f46b124c179c66f79d2816c63ec355dceb9640ac916e",
+    "reviews/implementation/88.md": "fd178f6aa87f6c2c258c5297c4e2aaffcd4abc21c8acc4131508a9582bb746ac",
+    "reviews/implementation/89.md": "6f3d1e0116c5ba8c54e11fd7f4a117b96d075877bf3ef18ba1c1595a9b8f299d",
+    "reviews/implementation/90.md": "92c15f6b272cd823678f4a68ebfc09ba45b797b0777a5271722d447b652930cc",
+    "tests/e2e/director.spec.ts": "04c3b0f7cedcb3ca1961a2dab8851a23d5220041239f5ad334452c53d51134a5",
+    "tests/integration/adaptations/mapping.ts": "0ad40649903a86c00e3d2afc34904893029a8da3c4094c45be5d169905804a9e",
+    "tests/integration/adaptations/profiles.ts": "1a35bfe307b0dd7595e7202fff689cb1366e9385e750859e8b680a035e283f3d",
+    "tests/integration/ai/batches.ts": "485b0a3555ec822b88e3c358c7d626892d5cb804df5888f039aa2051b33d0519",
+    "tests/integration/approval/bundle.ts": "fe881df98b74825a0fa2fc821f1b2c8ebf01edeff3e0f1586391c538df390076",
+    "tests/integration/director/generation.ts": "32a8644cb945007cc84baee5d2ad92cf4280ce848f94ebcbc6c977546fc34d7e",
+    "tests/integration/director/model.ts": "99810a268ab5da8679a44ac23d707988cc6433f6e5e6b92d4237ea6d67f2e632",
+    "tests/integration/director/timing.ts": "0d7988f940de9525f7d83a0158d886c8447091cfbc764299d43e8d1f51e59f56",
+    "tests/integration/impact/revisions.ts": "b93bf86c109dc851924599798f2d74aa6a8a77d8cd9330f784c7f048092f26cd",
+    "tests/security/identity.test.ts": "30b912a8fe36f00560124aa41e4361eb820cb7a29c89e2f4c43b256dfcea4337",
+    "tests/visual/director/exports.ts": "3a4af348bb260afbaa35597a878c85b2cc09c23104d1b5ae1c070258838e6e77",
+    "tools/operator/run-safe-worker.ts": "912d9daa90d71b171c546c64ed6659e6c3f73e75fbf3d946e5ac85ea68e6f163",
+    "tools/testing/render-director-exports.ps1": "6fe54f0c8733510127958d72a51582dc83c0707071682c3623f9d077533090ea"
+  },
+  "artifacts": {
+    "artifacts/stages81-90-quality.log": "8423ef477bdc6558d0104176c14a75ff8a1d748cd65de4b96fe173652f2c0095",
+    "artifacts/stages81-90-targeted.log": "4d7e8ce7f7df44ba5721e9f4208ee006e00b1c9ce919c1095780dd61050f7ed6",
+    "artifacts/stage85-final-test.log": "3fc7372ef2ba2b52e74d775ac028f85bda132f9212cc83a941d7641c401d494d",
+    "artifacts/stage85/director-table.png": "d0a230f93dd07ee1c268c7aa091fdef0e208c982a38dd33c96a7f7886a41a7da",
+    "artifacts/stage87/director.json": "7fabcc782ff603c19304adcffd01ec2714c74c924291728de3279fc4ff688582",
+    "artifacts/stage87/director.csv": "eb0e3857340557d1b9fde611646f424c30a2a5f1d0acc58afde43526ae25d5da",
+    "artifacts/stage87/director.docx": "13fe7f89ba5d8e11b8bc6a52f11da5ecb4ef524e832474b92850f42b786b5210",
+    "artifacts/stage87/director.pdf": "bde7f339881a419e649f3d2f4479fc2d55895a5d08b9026bdac297a44ec1c414",
+    "artifacts/stage87/director-word.pdf": "03ea0c809413bda7e05e5135e3495a813a89baedec1ebbb4f674ae9a0d7d4f5d"
+  },
+  "limitations": [
+    "Local Fake only; director deterministic template has synthetic zero cost; no real provider/payments",
+    "Other studios generation unavailable; versioned profile/mapping/impact API only at these stages",
+    "Rich/nested CRDT integration remains open from previous audit",
+    "DOCX Word2007 consumer fonts; PDF Chrome with embedded system fallback, not PDF/X; very tall rows may split",
+    "Impact creates reports/markers, never updates approved text; selective application is a future stage",
+    "Verified is technical evidence, not user acceptance"
+  ],
+  "resolvedFailures": [
+    "Test sync rejection expectation",
+    "Director running->completed transition corrected via validating",
+    "API parameter wiring and generated declaration types",
+    "E2E Prettier formatting",
+    "Global stable scene ID collision on repeat plan generation",
+    "Director candidate branch selection formerly used nonunique work ID",
+    "DOCX metadata keepLines"
+  ]
+}

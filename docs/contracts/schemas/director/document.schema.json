@@ -1,0 +1,386 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revisionId",
+    "source",
+    "title",
+    "episode",
+    "targetMs",
+    "transitionProfile",
+    "productionNotes",
+    "scenes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "revisionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organizationId",
+        "projectId",
+        "workId",
+        "branchId",
+        "revisionId",
+        "hash"
+      ],
+      "properties": {
+        "organizationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "projectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "branchId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "episode": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "targetMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "transitionProfile": {
+      "enum": [
+        "cuts",
+        "overlap"
+      ]
+    },
+    "productionNotes": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "number",
+          "title",
+          "summary",
+          "beat",
+          "function",
+          "characters",
+          "timeOfDay",
+          "environment",
+          "arcs",
+          "gags",
+          "skipReason",
+          "shots"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "beat": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "function": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 10000
+            },
+            "maxItems": 1000
+          },
+          "timeOfDay": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "arcs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 10000
+            },
+            "maxItems": 1000
+          },
+          "gags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "character",
+                "beat"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "character": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "beat": {
+                  "type": "string",
+                  "maxLength": 10000
+                }
+              }
+            },
+            "maxItems": 1000
+          },
+          "skipReason": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "sceneId",
+                "number",
+                "sourceNodeIds",
+                "location",
+                "camera",
+                "action",
+                "startMs",
+                "durationMs",
+                "overlapMs",
+                "sound",
+                "characters",
+                "beat",
+                "comments"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sceneId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "number": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "sourceNodeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "maxItems": 1000
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "camera": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "size",
+                    "position",
+                    "composition",
+                    "angle",
+                    "movement",
+                    "lens",
+                    "montage"
+                  ],
+                  "properties": {
+                    "size": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "position": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "composition": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "angle": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "movement": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "lens": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "montage": {
+                      "type": "string",
+                      "maxLength": 10000
+                    }
+                  }
+                },
+                "action": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "startMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400000
+                },
+                "overlapMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "sound": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "kind",
+                      "track",
+                      "text",
+                      "notes",
+                      "assetVersionId",
+                      "startMs",
+                      "durationMs"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kind": {
+                        "enum": [
+                          "speech",
+                          "music",
+                          "fx"
+                        ]
+                      },
+                      "track": {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      "notes": {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      "assetVersionId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "startMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 86400000
+                      },
+                      "durationMs": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 86400000
+                      }
+                    }
+                  },
+                  "maxItems": 1000
+                },
+                "characters": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "maxItems": 1000
+                },
+                "beat": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "comments": {
+                  "type": "string",
+                  "maxLength": 10000
+                }
+              }
+            },
+            "maxItems": 1000
+          }
+        }
+      },
+      "maxItems": 1000
+    }
+  }
+}

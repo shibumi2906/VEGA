@@ -2058,3 +2058,64 @@ test('AI screenplay complete checkpoints crash chunk retry', async () => {
   const actor = await identity.authenticate(admin.cookie.split('=')[1]!);
   await verifyScreenplayGeneration(pool, identity, actor);
 });
+
+import { verifyBatches } from '../integration/ai/batches.js';
+test('81: generation batch key deduplicates jobs and reserve', async () =>
+  verifyBatches(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+import { verifyApprovalBundle } from '../integration/approval/bundle.js';
+test('82: atomic canon and selected revisions approval rejects stale review', async () => {
+  const other = await member();
+  return verifyApprovalBundle(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(other.session.cookie.split('=')[1]!),
+  );
+});
+
+import { verifyDirectorModel } from '../integration/director/model.js';
+test('83: canonical director model scoped immutable roundtrip', async () =>
+  verifyDirectorModel(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+import { verifyDirectorTiming } from '../integration/director/timing.js';
+test('84: integer timing sound overlap target and immutable approval', async () =>
+  verifyDirectorTiming(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+import { verifyDirectorUI } from '../e2e/director.spec.js';
+test('85: Chrome director table save reopen keyboard reorder and read-only API', async () =>
+  verifyDirectorUI(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+
+import { verifyDirectorGeneration } from '../integration/director/generation.js';
+test('86: Fake shot plan mapping stale proposal and batch DAG', async () =>
+  verifyDirectorGeneration(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
+
+import { verifyDirectorExports } from '../visual/director/exports.js';
+test('87: director JSON CSV DOCX PDF exact revision and shared timing', async () =>
+  verifyDirectorExports(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+import { verifyAdaptationProfiles } from '../integration/adaptations/profiles.js';
+test('88: immutable format mandate exact sources and strict new fact issues', async () =>
+  verifyAdaptationProfiles(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
+
+import { verifyMappings } from '../integration/adaptations/mapping.js';
+test('89: versioned many-to-many mapping and bounded dependency graph', async () =>
+  verifyMappings(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+
+import { verifyImpact } from '../integration/impact/revisions.js';
+test('90: RevisionCreated direct transitive impact duplicate and immutable approved text', async () =>
+  verifyImpact(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));

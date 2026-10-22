@@ -1,4 +1,10 @@
-import { UnitOfWork, pendingEvents, type Pool, type EventEnvelope } from '@vega/persistence';
+import {
+  UnitOfWork,
+  pendingEvents,
+  type Pool,
+  type PoolClient,
+  type EventEnvelope,
+} from '@vega/persistence';
 import type { Actor } from '../identity/service.js';
 import { canonicalJson } from '@vega/domain';
 export class Events {
@@ -51,23 +57,7 @@ export class Events {
         await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,39))', [
           consumer + ':' + event.organization_id + ':' + event.aggregate_id,
         ]);
-        const actual = (
-          await c.query<EventEnvelope>('SELECT * FROM outbox_events WHERE id=$1', [event.id])
-        ).rows[0];
-        if (
-          !actual ||
-          actual.aggregate_id !== event.aggregate_id ||
-          actual.aggregate_version !== event.aggregate_version ||
-          actual.type !== event.type ||
-          actual.schema_version !== event.schema_version ||
-          actual.organization_id !== event.organization_id ||
-          actual.actor_id !== event.actor_id ||
-          actual.correlation_id !== event.correlation_id ||
-          actual.causation_id !== event.causation_id ||
-          actual.occurred_at.getTime() !== new Date(event.occurred_at).getTime() ||
-          canonicalJson(actual.payload) !== canonicalJson(event.payload)
-        )
-          throw new Error('EVENT_INVALID');
+        await requireTrustedEvent(c, actor, event);
         if (
           (
             await c.query('SELECT 1 FROM inbox_receipts WHERE consumer=$1 AND event_id=$2', [
@@ -126,4 +116,35 @@ export class Events {
         ).rows[0],
     );
   }
+}
+
+export async function requireTrustedEvent(c: PoolClient, actor: Actor, event: EventEnvelope) {
+  if (
+    event.organization_id !== actor.organizationId ||
+    event.schema_version !== 1 ||
+    (event.type === 'works.revision.created'
+      ? event.payload.revisionId !== event.aggregate_id
+      : event.type === 'rights.license.created'
+        ? event.payload.assetVersionId !== event.aggregate_id
+        : true)
+  )
+    throw new Error('EVENT_INVALID');
+  const actual = (
+    await c.query<EventEnvelope>('SELECT * FROM outbox_events WHERE id=$1', [event.id])
+  ).rows[0];
+  if (
+    !actual ||
+    actual.aggregate_id !== event.aggregate_id ||
+    actual.aggregate_version !== event.aggregate_version ||
+    actual.type !== event.type ||
+    actual.schema_version !== event.schema_version ||
+    actual.organization_id !== event.organization_id ||
+    actual.actor_id !== event.actor_id ||
+    actual.correlation_id !== event.correlation_id ||
+    actual.causation_id !== event.causation_id ||
+    actual.occurred_at.getTime() !== new Date(event.occurred_at).getTime() ||
+    canonicalJson(actual.payload) !== canonicalJson(event.payload)
+  )
+    throw new Error('EVENT_INVALID');
+  return actual;
 }

@@ -82,9 +82,9 @@ export class Jobs {
       actor,
       job.project_id,
       write
-        ? job.kind === 'screenplay.export'
+        ? ['screenplay.export', 'director.export'].includes(job.kind)
           ? 'works.export'
-          : job.kind === 'ai.generate'
+          : ['ai.generate', 'director.generate'].includes(job.kind)
             ? 'ai.run'
             : 'works.write'
         : 'works.read',
@@ -98,11 +98,20 @@ export class Jobs {
     job: Pick<Job, 'id' | 'kind' | 'project_id'>,
     write: boolean,
   ) {
-    if (!['screenplay.export', 'ai.generate'].includes(job.kind)) return;
+    if (
+      !['screenplay.export', 'ai.generate', 'director.generate', 'director.export'].includes(
+        job.kind,
+      )
+    )
+      return;
     const query =
-      job.kind === 'screenplay.export'
-        ? 'SELECT work_id FROM screenplay_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
-        : 'SELECT work_id FROM ai_tasks WHERE job_id=$1 AND organization_id=$2 AND project_id=$3';
+      job.kind === 'director.export'
+        ? 'SELECT work_id FROM director_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+        : job.kind === 'screenplay.export'
+          ? 'SELECT work_id FROM screenplay_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+          : job.kind === 'director.generate'
+            ? 'SELECT work_id FROM director_proposals WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+            : 'SELECT work_id FROM ai_tasks WHERE job_id=$1 AND organization_id=$2 AND project_id=$3';
     const row = (
       await c.query<{ work_id: string }>(query, [job.id, actor.organizationId, job.project_id])
     ).rows[0];
@@ -117,13 +126,15 @@ export class Jobs {
       await this.projects.access.require(
         c,
         principal,
-        job.kind === 'screenplay.export' ? 'works.export' : 'ai.run',
+        ['screenplay.export', 'director.export'].includes(job.kind) ? 'works.export' : 'ai.run',
         scope,
       );
     await this.projects.access.require(
       c,
       principal,
-      write && job.kind === 'ai.generate' ? 'works.write' : 'works.read',
+      write && ['ai.generate', 'director.generate'].includes(job.kind)
+        ? 'works.write'
+        : 'works.read',
       scope,
     );
   }
@@ -190,9 +201,9 @@ export class Jobs {
             c,
             actor,
             j.project_id,
-            j.kind === 'screenplay.export'
+            ['screenplay.export', 'director.export'].includes(j.kind)
               ? 'works.export'
-              : j.kind === 'ai.generate'
+              : ['ai.generate', 'director.generate'].includes(j.kind)
                 ? 'ai.run'
                 : 'works.write',
           );

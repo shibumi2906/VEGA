@@ -14,11 +14,15 @@ export function validateCompleteness(
   )
     throw new Error('AI_SCREENPLAY_INCOMPLETE');
   for (const id of expected) {
-    const heading = nodes.find((n) => n.id === id);
+    const matches = nodes.filter(
+      (n) => n.data.type === 'scene_heading' && (n.id === id || n.data.planSceneId === id),
+    );
+    const heading = matches[0];
     if (
       !heading ||
+      matches.length !== 1 ||
       heading.data.type !== 'scene_heading' ||
-      !nodes.some((n) => n.parentId === id && n.text?.trim())
+      !nodes.some((n) => n.parentId === heading.id && n.text?.trim())
     )
       throw new Error('AI_SCREENPLAY_INCOMPLETE');
   }

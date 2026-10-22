@@ -1,6 +1,13 @@
+import { generationBatchSchema } from '@vega/domain';
 import type { FastifyInstance } from 'fastify';
 import {
   AiService,
+  ApproveBundle,
+  Canon,
+  Continuity,
+  CanonSnapshots,
+  GenerationBatches,
+  generationFormats,
   StoryPlans,
   ScreenplayGeneration,
   type IdentityService,
@@ -29,6 +36,106 @@ export function configureAi(server: FastifyInstance, identity: IdentityService, 
     additionalProperties: false,
   });
   const plans = new StoryPlans(ai);
+  const approval = new ApproveBundle(
+    ai.works,
+    new CanonSnapshots(new Continuity(new Canon(ai.works.projects))),
+  );
+  route('GET', '/v1/projects/:projectId/ai/approval', { params: projectParams }, (a, _b, _id, r) =>
+    approval.options(a, (r.params as { projectId: string }).projectId),
+  );
+  const selectionSchema = {
+    type: 'object',
+    required: ['canonId', 'revisions'],
+    additionalProperties: false,
+    properties: {
+      canonId: uuid,
+      revisions: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 100,
+        items: {
+          type: 'object',
+          required: ['scope', 'revisionId', 'hash', 'version'],
+          additionalProperties: false,
+          properties: {
+            scope: {
+              type: 'object',
+              required: ['organizationId', 'projectId', 'workId', 'branchId'],
+              additionalProperties: false,
+              properties: { organizationId: uuid, projectId: uuid, workId: uuid, branchId: uuid },
+            },
+            revisionId: uuid,
+            hash: { type: 'string', pattern: '^[a-f0-9]{64}$' },
+            version: { type: 'integer', minimum: 1 },
+          },
+        },
+      },
+    },
+  };
+  route(
+    'POST',
+    '/v1/projects/:projectId/ai/approval/preview',
+    { params: projectParams, body: body(['selection'], { selection: selectionSchema }) },
+    (a, b, _id, r) =>
+      approval.preview(
+        a,
+        (r.params as { projectId: string }).projectId,
+        b.selection as Parameters<ApproveBundle['preview']>[2],
+      ),
+  );
+  route(
+    'POST',
+    '/v1/projects/:projectId/ai/approval/commit',
+    {
+      params: projectParams,
+      body: body(['selection', 'token', 'reason'], {
+        selection: selectionSchema,
+        token: { type: 'string', pattern: '^[a-f0-9]{64}$' },
+        reason: { type: 'string', minLength: 1, maxLength: 1000 },
+      }),
+    },
+    (a, b, _id, r) =>
+      approval.approve(
+        a,
+        (r.params as { projectId: string }).projectId,
+        b.selection as Parameters<ApproveBundle['preview']>[2],
+        b.token as string,
+        b.reason as string,
+      ),
+  );
+
+  route('GET', '/v1/projects/:projectId/ai/formats', { params: projectParams }, async () => ({
+    items: generationFormats,
+  }));
+  route(
+    'POST',
+    '/v1/projects/:projectId/ai/batches',
+    {
+      params: projectParams,
+      body: generationBatchSchema,
+    },
+    (a, b, _id, r) =>
+      new GenerationBatches(ai).start(
+        a,
+        (r.params as { projectId: string }).projectId,
+        b as unknown as Parameters<GenerationBatches['start']>[2],
+      ),
+  );
+  route(
+    'GET',
+    '/v1/projects/:projectId/ai/batches/:id',
+    {
+      params: {
+        type: 'object',
+        required: ['projectId', 'id'],
+        properties: { projectId: uuid, id: uuid },
+        additionalProperties: false,
+      },
+    },
+    (a, _b, id, r) =>
+      new GenerationBatches(ai).get(a, (r.params as { projectId: string }).projectId, id),
+  );
+
   route(
     'POST',
     '/v1/projects/:projectId/ai/screenplay',

@@ -66,53 +66,64 @@ export class CanonSnapshots {
   }
   async approve(actor: Actor, projectId: string, id: string, hash: string, reason: string) {
     if (!reason.trim() || reason.length > 1000) throw new IdentityError(422, 'REASON_REQUIRED');
-    return this.continuity.canon.projects.run(actor, async (c) => {
-      await this.continuity.canon.projects.requireApprover(c, actor, projectId);
-      const snapshot = (
-        await c.query<{
-          canonical_hash: string;
-          branch_id: string;
-          manifest: Record<string, unknown>;
-        }>('SELECT * FROM canon_snapshots WHERE organization_id=$1 AND project_id=$2 AND id=$3', [
-          actor.organizationId,
-          projectId,
-          id,
-        ])
-      ).rows[0];
-      if (!snapshot) throw new IdentityError(404, 'CANON_SNAPSHOT_NOT_FOUND');
-      if (snapshot.canonical_hash !== hash) throw new IdentityError(412, 'CANON_HASH_CONFLICT');
-      const prior = (
-        await c.query<{ approved_by: string }>(
-          'SELECT approved_by FROM canon_approvals WHERE snapshot_id=$1',
-          [id],
-        )
-      ).rows[0];
-      if (prior) {
-        if (prior.approved_by !== actor.userId)
-          throw new IdentityError(403, 'CANON_ALREADY_APPROVED_BY_OTHER');
-        return { id, kind: 'approved', hash };
-      }
-      const current = await this.manifest(c, actor, projectId, snapshot.branch_id);
-      if (contentHash(canonicalJson(current)) !== hash)
-        throw new IdentityError(412, 'CANON_MANIFEST_STALE');
-      if (
-        current.assumptions.some(
-          (a) => a.significant && !['accepted', 'rejected'].includes(a.decision),
-        )
+    return this.continuity.canon.projects.run(actor, (c) =>
+      this.approveIn(c, actor, projectId, id, hash, reason),
+    );
+  }
+  async approveIn(
+    c: PoolClient,
+    actor: Actor,
+    projectId: string,
+    id: string,
+    hash: string,
+    reason: string,
+  ) {
+    if (!reason.trim() || reason.length > 1000) throw new IdentityError(422, 'REASON_REQUIRED');
+    await this.continuity.canon.projects.requireApprover(c, actor, projectId);
+    const snapshot = (
+      await c.query<{
+        canonical_hash: string;
+        branch_id: string;
+        manifest: Record<string, unknown>;
+      }>('SELECT * FROM canon_snapshots WHERE organization_id=$1 AND project_id=$2 AND id=$3', [
+        actor.organizationId,
+        projectId,
+        id,
+      ])
+    ).rows[0];
+    if (!snapshot) throw new IdentityError(404, 'CANON_SNAPSHOT_NOT_FOUND');
+    if (snapshot.canonical_hash !== hash) throw new IdentityError(412, 'CANON_HASH_CONFLICT');
+    const prior = (
+      await c.query<{ approved_by: string }>(
+        'SELECT approved_by FROM canon_approvals WHERE snapshot_id=$1',
+        [id],
       )
-        throw new IdentityError(409, 'SIGNIFICANT_ASSUMPTIONS_UNRESOLVED');
-      const checkedIssues = continuityIssues(
-        current.facts as ContinuityFact[],
-        current.events,
-        current.knowledge,
-      );
-      if (checkedIssues.length >= 200 || checkedIssues.some((x) => x.severity === 'error'))
-        throw new IdentityError(409, 'CANON_CONFLICTS_UNRESOLVED');
-      await c.query(
-        'INSERT INTO canon_approvals(organization_id,project_id,snapshot_id,approved_by,reason,canonical_hash) VALUES($1,$2,$3,$4,$5,$6)',
-        [actor.organizationId, projectId, id, actor.userId, reason, hash],
-      );
+    ).rows[0];
+    if (prior) {
+      if (prior.approved_by !== actor.userId)
+        throw new IdentityError(403, 'CANON_ALREADY_APPROVED_BY_OTHER');
       return { id, kind: 'approved', hash };
-    });
+    }
+    const current = await this.manifest(c, actor, projectId, snapshot.branch_id);
+    if (contentHash(canonicalJson(current)) !== hash)
+      throw new IdentityError(412, 'CANON_MANIFEST_STALE');
+    if (
+      current.assumptions.some(
+        (a) => a.significant && !['accepted', 'rejected'].includes(a.decision),
+      )
+    )
+      throw new IdentityError(409, 'SIGNIFICANT_ASSUMPTIONS_UNRESOLVED');
+    const checkedIssues = continuityIssues(
+      current.facts as ContinuityFact[],
+      current.events,
+      current.knowledge,
+    );
+    if (checkedIssues.length >= 200 || checkedIssues.some((x) => x.severity === 'error'))
+      throw new IdentityError(409, 'CANON_CONFLICTS_UNRESOLVED');
+    await c.query(
+      'INSERT INTO canon_approvals(organization_id,project_id,snapshot_id,approved_by,reason,canonical_hash) VALUES($1,$2,$3,$4,$5,$6)',
+      [actor.organizationId, projectId, id, actor.userId, reason, hash],
+    );
+    return { id, kind: 'approved', hash };
   }
 }
