@@ -30,3 +30,16 @@
 .vega-security p {
   margin: 1rem 0;
 }
+
+.vega-image-editor label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem;
+}
+.vega-image-editor label input {
+  max-width: 12rem;
+}
+.vega-image-editor canvas {
+  margin: 1rem 0;
+}

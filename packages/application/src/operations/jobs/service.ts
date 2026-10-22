@@ -3,6 +3,7 @@ import { canonicalJson, contentHash } from '@vega/domain';
 import type { PoolClient } from '@vega/persistence';
 import { Projects } from '../../projects/service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
+import { AiBudget } from '../../ai/budget/service.js';
 export interface Job {
   kind: string;
   id: string;
@@ -41,6 +42,16 @@ export type JobSummary = Pick<
 > & { total: number; completed: number };
 export class Jobs {
   constructor(readonly projects: Projects) {}
+  async releaseLocalBudget(c: PoolClient, actor: Actor, job: Pick<Job, 'id' | 'kind'>) {
+    if (job.kind !== 'visual.generate') return;
+    const row = (
+      await c.query<{ reservation_id: string }>(
+        'SELECT reservation_id FROM visual_proposals WHERE organization_id=$1 AND job_id=$2',
+        [actor.organizationId, job.id],
+      )
+    ).rows[0];
+    if (row) await new AiBudget(this.projects).finishIn(c, actor, row.reservation_id, 'release');
+  }
   async create(actor: Actor, projectId: string, items: string[]) {
     if (
       !Array.isArray(items) ||
@@ -82,9 +93,9 @@ export class Jobs {
       actor,
       job.project_id,
       write
-        ? ['screenplay.export', 'director.export'].includes(job.kind)
+        ? ['screenplay.export', 'director.export', 'book.export'].includes(job.kind)
           ? 'works.export'
-          : ['ai.generate', 'director.generate'].includes(job.kind)
+          : ['ai.generate', 'director.generate', 'visual.generate'].includes(job.kind)
             ? 'ai.run'
             : 'works.write'
         : 'works.read',
@@ -98,20 +109,35 @@ export class Jobs {
     job: Pick<Job, 'id' | 'kind' | 'project_id'>,
     write: boolean,
   ) {
+    if (job.kind === 'visual.generate') {
+      await this.projects.access.require(
+        c,
+        this.projects.principal(actor),
+        write ? 'works.write' : 'works.read',
+        { organizationId: actor.organizationId, projectId: job.project_id },
+      );
+      return;
+    }
     if (
-      !['screenplay.export', 'ai.generate', 'director.generate', 'director.export'].includes(
-        job.kind,
-      )
+      ![
+        'screenplay.export',
+        'ai.generate',
+        'director.generate',
+        'director.export',
+        'book.export',
+      ].includes(job.kind)
     )
       return;
     const query =
-      job.kind === 'director.export'
-        ? 'SELECT work_id FROM director_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
-        : job.kind === 'screenplay.export'
-          ? 'SELECT work_id FROM screenplay_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
-          : job.kind === 'director.generate'
-            ? 'SELECT work_id FROM director_proposals WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
-            : 'SELECT work_id FROM ai_tasks WHERE job_id=$1 AND organization_id=$2 AND project_id=$3';
+      job.kind === 'book.export'
+        ? 'SELECT work_id FROM book_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+        : job.kind === 'director.export'
+          ? 'SELECT work_id FROM director_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+          : job.kind === 'screenplay.export'
+            ? 'SELECT work_id FROM screenplay_exports WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+            : job.kind === 'director.generate'
+              ? 'SELECT work_id FROM director_proposals WHERE job_id=$1 AND organization_id=$2 AND project_id=$3'
+              : 'SELECT work_id FROM ai_tasks WHERE job_id=$1 AND organization_id=$2 AND project_id=$3';
     const row = (
       await c.query<{ work_id: string }>(query, [job.id, actor.organizationId, job.project_id])
     ).rows[0];
@@ -126,17 +152,36 @@ export class Jobs {
       await this.projects.access.require(
         c,
         principal,
-        ['screenplay.export', 'director.export'].includes(job.kind) ? 'works.export' : 'ai.run',
+        ['screenplay.export', 'director.export', 'book.export'].includes(job.kind)
+          ? 'works.export'
+          : 'ai.run',
         scope,
       );
     await this.projects.access.require(
       c,
       principal,
-      write && ['ai.generate', 'director.generate'].includes(job.kind)
+      write && ['ai.generate', 'director.generate', 'visual.generate'].includes(job.kind)
         ? 'works.write'
         : 'works.read',
       scope,
     );
+    if (job.kind === 'ai.generate') {
+      const request = (
+        await c.query('SELECT request FROM ai_tasks WHERE job_id=$1 AND organization_id=$2', [
+          job.id,
+          actor.organizationId,
+        ])
+      ).rows[0]?.request;
+      for (const ref of request?.sourceRefs ?? []) {
+        if (ref.projectId !== job.project_id)
+          throw new IdentityError(422, 'AI_SOURCE_SCOPE_INVALID');
+        await this.projects.access.require(c, principal, 'works.read', {
+          organizationId: actor.organizationId,
+          projectId: job.project_id,
+          workId: ref.workId,
+        });
+      }
+    }
   }
   async list(actor: Actor, projectId: string) {
     return this.projects.run(actor, async (c) => {
@@ -201,9 +246,9 @@ export class Jobs {
             c,
             actor,
             j.project_id,
-            ['screenplay.export', 'director.export'].includes(j.kind)
+            ['screenplay.export', 'director.export', 'book.export'].includes(j.kind)
               ? 'works.export'
-              : ['ai.generate', 'director.generate'].includes(j.kind)
+              : ['ai.generate', 'director.generate', 'visual.generate'].includes(j.kind)
                 ? 'ai.run'
                 : 'works.write',
           );
@@ -213,6 +258,7 @@ export class Jobs {
           throw error;
         }
         if (j.attempt >= j.max_attempts) {
+          await this.releaseLocalBudget(c, actor, j);
           await c.query(
             "UPDATE jobs SET state='failed',error_class='attempt_limit',lease_until=NULL,version=version+1 WHERE id=$1",
             [j.id],

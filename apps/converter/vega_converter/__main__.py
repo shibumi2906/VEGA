@@ -61,6 +61,19 @@ def main():
             if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
             from .imports import parse
             result=parse(request['format'],base64.b64decode(request['bytes'],validate=True),request['encoding'])
+        elif request.get('operation')=='edit_image':
+            if set(request)!={'operation','bytes','spec','layers'}: raise ValueError('protocol_fields')
+            from .renders.images import edit
+            result=edit(request)
+        elif request.get('operation') in ('render_book_docx','render_book_html'):
+            if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
+            from .renders.books import docx,html
+            if request['operation']=='render_book_html': result={'html':html(request['document'])}
+            else: result={'bytes':base64.b64encode(docx(request['document'])).decode('ascii'),'toolchain':'vega-book-docx-1/python-'+sys.version.split()[0]}
+        elif request.get('operation')=='render_book_epub':
+            if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
+            from .renders.books import epub
+            result={'bytes':base64.b64encode(epub(request['document'])).decode('ascii'),'toolchain':'vega-book-epub-1/python-'+sys.version.split()[0]}
         elif request.get('operation')=='render_director_docx':
             if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
             from .renders.director import docx

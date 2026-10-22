@@ -8,12 +8,73 @@ import {
   refKey,
   type MappingEntry,
   type VersionRef,
+  type SnapshotNode,
 } from '@vega/domain';
 import { latestMappings, type PoolClient, type MappingVersion } from '@vega/persistence';
 import { Adaptations } from '../service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
 export class AdaptationMappings {
   constructor(readonly adaptations: Adaptations) {}
+  forRevision(
+    actor: Actor,
+    projectId: string,
+    profileId: string,
+    scope: { workId: string; branchId: string },
+    revisionId: string,
+    nodes: SnapshotNode[],
+    jobId?: string,
+  ) {
+    return this.adaptations.works.projects.run(actor, async (c) => {
+      const profile = await this.adaptations.load(c, actor, projectId, profileId);
+      const previous = (
+        await c.query<{ version: number; entries: MappingEntry[] }>(
+          'SELECT version,entries FROM adaptation_mappings WHERE organization_id=$1 AND project_id=$2 AND adaptation_id=$3 ORDER BY version DESC LIMIT 1',
+          [actor.organizationId, projectId, profile.adaptation_id],
+        )
+      ).rows[0];
+      const entries: MappingEntry[] = nodes
+        .filter((n) => n.data.source || n.data.sources)
+        .map((n) => ({
+          id: randomUUID(),
+          type: 'adapts',
+          description: 'Exact adaptation revision provenance',
+          sources: [
+            ...(n.data.source ? [n.data.source as VersionRef] : (n.data.sources as VersionRef[])),
+            ...(jobId ? [{ kind: 'ai_job' as const, projectId, jobId }] : []),
+          ],
+          consumers: [
+            {
+              kind: 'revision',
+              projectId,
+              workId: scope.workId,
+              branchId: scope.branchId,
+              revisionId,
+              nodeId: n.id,
+            },
+          ],
+        }));
+      if (!entries.length) return null;
+      const preserved = (previous?.entries ?? [])
+        .map((e) =>
+          e.description === 'Exact adaptation revision provenance'
+            ? {
+                ...e,
+                consumers: e.consumers.filter(
+                  (r) => r.kind !== 'revision' || r.workId !== scope.workId,
+                ),
+              }
+            : e,
+        )
+        .filter((e) => e.consumers.length);
+      return this.save(
+        actor,
+        projectId,
+        profileId,
+        [...preserved, ...entries],
+        previous?.version ?? 0,
+      );
+    });
+  }
   save(
     actor: Actor,
     projectId: string,

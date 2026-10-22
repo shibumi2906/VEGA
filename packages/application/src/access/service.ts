@@ -19,7 +19,13 @@ export class AccessService {
   ) {
     this.uow = new UnitOfWork(pool);
   }
-  async grants(client: PoolClient, principal: Principal): Promise<Grant[]> {
+  async grants(
+    client: PoolClient,
+    principal: Principal,
+    target?: Scope,
+    action?: string,
+  ): Promise<Grant[]> {
+    const scoped = target !== undefined && action !== undefined;
     const rows = await client.query<{
       principal_kind: 'user' | 'service';
       principal_id: string;
@@ -31,8 +37,21 @@ export class AccessService {
       module: string | null;
       expires_at: Date | null;
     }>(
-      'SELECT * FROM access_grants WHERE organization_id=$1 AND principal_kind=$2 AND principal_id=$3',
-      [principal.organizationId, principal.kind, principal.id],
+      'SELECT * FROM access_grants WHERE organization_id=$1 AND principal_kind=$2 AND principal_id=$3' +
+        (scoped
+          ? ' AND action=$4 AND (project_id IS NULL OR project_id::text=$5) AND (work_id IS NULL OR work_id::text=$6) AND (module IS NULL OR module=$7)'
+          : ''),
+      scoped
+        ? [
+            principal.organizationId,
+            principal.kind,
+            principal.id,
+            action,
+            target.projectId ?? null,
+            target.workId ?? null,
+            target.module ?? null,
+          ]
+        : [principal.organizationId, principal.kind, principal.id],
     );
     return rows.rows.map((row) => ({
       principalKind: row.principal_kind,
@@ -54,14 +73,28 @@ export class AccessService {
     action: string,
     target: Scope,
   ): Promise<void> {
-    if (!allowed(principal, action, target, await this.grants(client, principal), this.now()))
+    if (
+      !allowed(
+        principal,
+        action,
+        target,
+        await this.grants(client, principal, target, action),
+        this.now(),
+      )
+    )
       throw new IdentityError(403, 'ACCESS_DENIED');
   }
   async check(principal: Principal, action: string, target: Scope): Promise<boolean> {
     return await this.uow.run(
       { organizationId: principal.organizationId, actorId: principal.id },
       async (client) =>
-        allowed(principal, action, target, await this.grants(client, principal), this.now()),
+        allowed(
+          principal,
+          action,
+          target,
+          await this.grants(client, principal, target, action),
+          this.now(),
+        ),
     );
   }
   async create(

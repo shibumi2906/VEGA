@@ -1,3 +1,6 @@
+import { S3Storage } from '../../packages/platform/src/index.js';
+import { localEnvironment } from '../dev/services.mjs';
+import { ChromeBookRenderer } from '../../apps/worker/src/adapters/book-export.js';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +17,12 @@ import {
   DirectorGeneration,
   Director,
   DirectorExports,
+  Books,
+  BookExports,
+  VisualGeneration,
+  VisualBibles,
+  Assets,
+  Rights,
   GenerationBatches,
   JobRecovery,
   Projects,
@@ -86,7 +95,27 @@ try {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      if (job.kind === 'director.export')
+      if (job.kind === 'visual.generate') {
+        const uploads = new Assets(
+          batchAi.works.projects,
+          new S3Storage(
+            'http://127.0.0.1:19000',
+            'vega-assets',
+            'vega_local',
+            localEnvironment().VEGA_OBJECT_PASSWORD!,
+          ),
+        );
+        await new VisualGeneration(batchAi, new VisualBibles(new Rights(uploads))).execute(actor, {
+          id: job.id,
+          workerId: job.lease_owner!,
+          token: job.fencing_token,
+        });
+      } else if (job.kind === 'book.export')
+        await new BookExports(
+          new Books(new Works(pool, identity)),
+          new ChromeBookRenderer(),
+        ).execute(actor, { id: job.id, workerId: job.lease_owner!, token: job.fencing_token });
+      else if (job.kind === 'director.export')
         await new DirectorExports(
           new Director(new Works(pool, identity)),
           new ChromeDirectorRenderer(),

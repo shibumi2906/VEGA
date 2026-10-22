@@ -14,3 +14,7 @@ export * from './adaptations/index.js';
 export * from './adaptations/schema.js';
 export * from './adaptations/mapping.js';
 export * from './adaptations/batch.js';
+export * from './books/index.js';
+export * from './visual/index.js';
+export * from './visual/edits.js';
+export * from './comics/index.js';

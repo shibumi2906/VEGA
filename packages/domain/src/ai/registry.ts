@@ -3,6 +3,8 @@ export const aiCapabilities = [
   'screenplay.scene',
   'text.rewrite',
   'director.plan',
+  'book.chapter',
+  'image.variant',
 ] as const;
 export type AiCapability = (typeof aiCapabilities)[number];
 export interface ModelRoute {

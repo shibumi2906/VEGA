@@ -1,4 +1,14 @@
 import { jobFixture } from '../recovery/jobs/leases.js';
+import { verifyImpactDecisions } from '../integration/impact/decisions.js';
+import { verifyScreenFormats } from '../integration/adaptations/screen-formats.js';
+import { verifyBooks } from '../integration/books/model.js';
+import { verifyBookGeneration } from '../integration/books/generation.js';
+import { verifyEpub } from '../visual/books/epub.js';
+import { verifyBookExports } from '../visual/books/exports.js';
+import { verifyVisualBible } from '../integration/visual/bible.js';
+import { verifyImageEdits } from '../e2e/image-edit.spec.js';
+import { verifyVisualGeneration } from '../integration/visual/generation.js';
+import { verifyComics } from '../integration/comics/layout.js';
 import { verifyStageConsistency } from '../integration/works/stage-consistency.js';
 import { verifyMerge } from '../integration/works/merge.js';
 import { verifyImports } from '../integration/works/imports.js';
@@ -75,6 +85,60 @@ import { localCertificate } from '../../tools/testing/tls.mjs';
 import { createApplication } from '../../apps/api/dist/http/application.js';
 
 const owner = new Pool(configuration('vega_test', 'migrator'));
+test('100: comic panels stable IDs split merge grid vertical chunks and approved images', async () =>
+  verifyComics(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('99: fake image proposal approved refs mask metadata isolated asset continuity review', async () =>
+  verifyVisualGeneration(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('98: image stack masks assets immutable undo reload accessible controls', async () =>
+  verifyImageEdits(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('97: visual bible immutable refs style rights blockers and approvals', async () =>
+  verifyVisualBible(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('96: async book EPUB DOCX PDF immutable revision and protected export', async () =>
+  verifyBookExports(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+test('95: immutable EPUB book EPUBCheck Arabic notes cover and resources', async () =>
+  verifyEpub(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+test('94: book chapter generation mapping isolated regeneration and stale report', async () =>
+  verifyBookGeneration(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+test('93: book manuscript notes tables reload and exact chapter approval', async () =>
+  verifyBooks(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+test('92: screen formats structure mapping chunk jobs and timing', async () =>
+  verifyScreenFormats(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+test('91: selective impact proposals exceptions tasks and canon transfer', async () =>
+  verifyImpactDecisions(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
 const pool = new Pool({ ...configuration('vega_test', 'app'), max: 8 });
 const authPool = new Pool({ ...configuration('vega_test', 'identity'), max: 8 });
 const password = 'Synthetic password only 1820';
@@ -936,6 +1000,27 @@ test('24 default-deny policy covers contractor expiry, hierarchy, explicit deny 
   assert.equal(
     await access.check(adminPrincipal, 'works.read', { organizationId: actor.organizationId }),
     false,
+  );
+  const policyScope = {
+    organizationId: actor.organizationId,
+    projectId: randomUUID(),
+    workId: randomUUID(),
+    module: 'book',
+  };
+  const scopedComparison = await new UnitOfWork(pool).run(
+    { organizationId: actor.organizationId, actorId: actor.userId },
+    async (c) => ({
+      all: await access.grants(c, adminPrincipal),
+      scoped: await access.grants(c, adminPrincipal, policyScope, 'works.read'),
+    }),
+  );
+  assert.equal(
+    allowed(adminPrincipal, 'works.read', policyScope, scopedComparison.all, new Date()),
+    allowed(adminPrincipal, 'works.read', policyScope, scopedComparison.scoped, new Date()),
+  );
+  assert.ok(
+    scopedComparison.scoped.some((g) => g.effect === 'deny' && g.scope.projectId === undefined),
+    'organization deny survives scoped fetch',
   );
   await access.revoke(actor, denied.id);
   await access.revoke(actor, created.id);

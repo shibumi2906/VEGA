@@ -54,6 +54,17 @@ export class Projects {
     });
     return project;
   }
+  async loadActive(
+    client: PoolClient,
+    actor: Actor,
+    id: string,
+    action: Action = 'works.write',
+    lock = true,
+  ) {
+    const project = await this.load(client, actor, id, action, lock);
+    if (project.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
+    return project;
+  }
   private async membership(
     client: PoolClient,
     actor: Actor,

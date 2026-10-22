@@ -1,4 +1,11 @@
 import { DirectorTable } from '../director/DirectorTable';
+import { ImpactPanel } from '../adaptations/impact/ImpactPanel';
+import { ScreenProfiles } from '../adaptations/ScreenProfiles';
+import { BookEditor } from '../books/BookEditor';
+import { BibleEditor } from '../visual/bible/BibleEditor';
+import { ImageEditor } from '../visual/editor/ImageEditor';
+import { VisualVariants } from '../visual/variants/VisualVariants';
+import { ComicPages } from '../comics/pages/ComicPages';
 import { ApprovalBundle } from '../versions/approval/ApprovalBundle';
 import { ScreenplayEditor } from '../screenplay/ScreenplayEditor';
 import { ImportReview } from '../imports/ImportReview';
@@ -279,6 +286,19 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         />
       )}
       {project && (
+        <ImpactPanel key={'impact-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
+        <ScreenProfiles
+          key={'screen-profile-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <BookEditor key={'books-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
         <ApprovalBundle
           key={'approval-' + project.id}
           projectId={project.id}
@@ -286,8 +306,24 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         />
       )}
       {project && (
+        <BibleEditor key={'bible-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
+        <ImageEditor key={'image-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
         <StoryPlanPanel
           key={'plan-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <ComicPages key={'comics-' + project.id} projectId={project.id} csrf={session.csrfToken} />
+      )}
+      {project && (
+        <VisualVariants
+          key={'variants-' + project.id}
           projectId={project.id}
           csrf={session.csrfToken}
         />

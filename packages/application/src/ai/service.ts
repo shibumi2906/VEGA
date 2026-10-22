@@ -8,6 +8,7 @@ import {
   validateSnapshot,
   type ModelRoute,
   type SnapshotNode,
+  type VersionRef,
 } from '@vega/domain';
 import type { PoolClient, WorkScope } from '@vega/persistence';
 import { Works } from '../works/service.js';
@@ -19,6 +20,8 @@ import { loadAiSources } from './context/sources.js';
 import { validateScene } from './validation/scene.js';
 import type { AiProvider, ProviderInput, ProviderOutput } from './provider.js';
 import { validateCompleteness } from './screenplay/assembly.js';
+import { Adaptations } from '../adaptations/service.js';
+import { AdaptationMappings } from '../adaptations/mapping/service.js';
 export interface AiRequest {
   scope: WorkScope;
   revisionId: string;
@@ -28,6 +31,7 @@ export interface AiRequest {
   tasks: (ProviderInput['task'] & { nodeId: string })[];
   maxUnits: number;
   kind: 'rewrite' | 'screenplay';
+  sourceRefs?: Extract<VersionRef, { kind: 'revision' }>[];
   plan?: { id: string; hash: string; expectedSceneSet: string[]; dependencies: string[][] };
   retryOf?: string;
   inheritedCheckpoints?: {
@@ -89,10 +93,62 @@ export class AiService {
     ).rows[0];
     if (head?.head_revision_id !== request.revisionId)
       throw new IdentityError(409, 'AI_SOURCE_STALE_COMPARE_REQUIRED');
-    const actual = await loadAiSources(c, this.works, request.scope, request.revisionId);
+    const actual = await this.sources(
+      c,
+      actor,
+      request.scope,
+      request.revisionId,
+      request.sourceRefs,
+    );
     const context = buildContext(actual.sources, request.route, await this.policy(c, actor));
     if (context.hash !== request.context.hash)
       throw new IdentityError(409, 'AI_SOURCE_STALE_COMPARE_REQUIRED');
+    return actual;
+  }
+  async sources(
+    c: PoolClient,
+    actor: Actor,
+    scope: WorkScope,
+    revisionId: string,
+    refs: AiRequest['sourceRefs'] = [],
+  ) {
+    const actual = await loadAiSources(c, this.works, scope, revisionId);
+    for (const ref of refs) {
+      if (ref.kind !== 'revision' || ref.projectId !== scope.projectId)
+        throw new IdentityError(422, 'AI_SOURCE_SCOPE_INVALID');
+      const sourceScope = { organizationId: actor.organizationId, ...ref };
+      await this.works.authorize(c, actor, sourceScope);
+      const head = (
+        await c.query(
+          'SELECT head_revision_id FROM work_branches WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND id=$4',
+          [actor.organizationId, ref.projectId, ref.workId, ref.branchId],
+        )
+      ).rows[0];
+      if (head?.head_revision_id !== ref.revisionId)
+        throw new IdentityError(409, 'AI_SOURCE_STALE_COMPARE_REQUIRED');
+      const revision = await this.works.read(c, sourceScope, ref.revisionId);
+      const node = revision.nodes.find((n) => n.id === ref.nodeId);
+      if (!node) throw new IdentityError(422, 'AI_SOURCE_FRAGMENT_INVALID');
+      const ids = new Set([node.id]);
+      for (let changed = true; changed;) {
+        changed = false;
+        for (const n of revision.nodes)
+          if (n.parentId && ids.has(n.parentId) && !ids.has(n.id)) {
+            ids.add(n.id);
+            changed = true;
+          }
+      }
+      const text = canonicalJson(revision.nodes.filter((n) => ids.has(n.id)));
+      actual.sources.push({
+        id: ref.nodeId,
+        kind: 'revision',
+        version: ref.revisionId,
+        hash: contentHash(text),
+        text,
+        dataClass: 'internal',
+        state: 'active',
+      });
+    }
     return actual;
   }
   create(
@@ -536,49 +592,72 @@ export class AiService {
   decide(actor: Actor, id: string, decision: 'accepted' | 'rejected') {
     if (!['accepted', 'rejected'].includes(decision))
       throw new IdentityError(422, 'AI_DECISION_INVALID');
-    return this.works.projects.run(actor, async (c) => {
-      const task = await this.load(c, actor, id, true);
-      if (task.decision === decision)
-        return { id, decision, revisionId: task.accepted_revision_id };
-      if (task.decision !== 'pending' || !task.result_nodes)
-        throw new IdentityError(409, 'AI_PROPOSAL_TERMINAL');
-      if (decision === 'rejected') {
-        await c.query("UPDATE ai_tasks SET decision='rejected' WHERE job_id=$1", [id]);
-        return { id, decision, revisionId: null };
-      }
-      const scope = task.request.scope,
-        work = await this.works.lockWork(c, scope);
-      if (!['working', 'editing'].includes(work.state))
-        throw new IdentityError(409, 'NEW_DRAFT_REQUIRED');
-      await c.query('SELECT 1 FROM work_branches WHERE id=$1 FOR UPDATE', [scope.branchId]);
-      const doc = (
-        await c.query(
-          'SELECT id FROM working_documents WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND branch_id=$4 FOR UPDATE',
-          [scope.organizationId, scope.projectId, scope.workId, scope.branchId],
+    return this.works.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        const owner = (
+          await c.query<{ project_id: string }>(
+            'SELECT project_id FROM ai_tasks WHERE organization_id=$1 AND job_id=$2',
+            [actor.organizationId, id],
+          )
+        ).rows[0];
+        if (!owner) throw new IdentityError(404, 'AI_TASK_NOT_FOUND');
+        await this.works.projects.load(c, actor, owner.project_id, 'works.read', true);
+        const task = await this.load(c, actor, id, true);
+        if (task.decision === decision)
+          return { id, decision, revisionId: task.accepted_revision_id };
+        if (task.decision !== 'pending' || !task.result_nodes)
+          throw new IdentityError(409, 'AI_PROPOSAL_TERMINAL');
+        if (decision === 'rejected') {
+          await c.query("UPDATE ai_tasks SET decision='rejected' WHERE job_id=$1", [id]);
+          return { id, decision, revisionId: null };
+        }
+        const scope = task.request.scope,
+          work = await this.works.lockWork(c, scope);
+        if (!['working', 'editing'].includes(work.state))
+          throw new IdentityError(409, 'NEW_DRAFT_REQUIRED');
+        await c.query('SELECT 1 FROM work_branches WHERE id=$1 FOR UPDATE', [scope.branchId]);
+        const doc = (
+          await c.query(
+            'SELECT id FROM working_documents WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND branch_id=$4 FOR UPDATE',
+            [scope.organizationId, scope.projectId, scope.workId, scope.branchId],
+          )
+        ).rows[0];
+        if (
+          doc &&
+          (await c.query('SELECT 1 FROM collaboration_state WHERE document_id=$1', [doc.id]))
+            .rowCount
         )
-      ).rows[0];
-      if (
-        doc &&
-        (await c.query('SELECT 1 FROM collaboration_state WHERE document_id=$1', [doc.id])).rowCount
-      )
-        throw new IdentityError(409, 'AI_ACCEPT_COLLAB_BARRIER_REQUIRED');
-      await this.current(c, actor, task.request);
-      const revision = await this.works.repository.snapshot(
-        c,
-        scope,
-        task.request.revisionId,
-        task.result_nodes,
-      );
-      if (doc)
-        await c.query('UPDATE working_documents SET nodes=$2,version=version+1 WHERE id=$1', [
-          doc.id,
-          JSON.stringify(task.result_nodes),
-        ]);
-      await c.query(
-        "UPDATE ai_tasks SET decision='accepted',accepted_revision_id=$2 WHERE job_id=$1",
-        [id, revision.id],
-      );
-      return { id, decision, revisionId: revision.id };
-    });
+          throw new IdentityError(409, 'AI_ACCEPT_COLLAB_BARRIER_REQUIRED');
+        await this.current(c, actor, task.request);
+        const revision = await this.works.repository.snapshot(
+          c,
+          scope,
+          task.request.revisionId,
+          task.result_nodes,
+        );
+        const profileId = task.result_nodes.find((n) => n.kind === 'root')?.data.profileId;
+        if (task.request.sourceRefs && typeof profileId === 'string')
+          await new AdaptationMappings(new Adaptations(this.works)).forRevision(
+            actor,
+            scope.projectId,
+            profileId,
+            scope,
+            revision.id,
+            task.result_nodes,
+            id,
+          );
+        if (doc)
+          await c.query('UPDATE working_documents SET nodes=$2,version=version+1 WHERE id=$1', [
+            doc.id,
+            JSON.stringify(task.result_nodes),
+          ]);
+        await c.query(
+          "UPDATE ai_tasks SET decision='accepted',accepted_revision_id=$2 WHERE job_id=$1",
+          [id, revision.id],
+        );
+        return { id, decision, revisionId: revision.id };
+      },
+    );
   }
 }

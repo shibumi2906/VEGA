@@ -1,6 +1,8 @@
 import { configureAdaptations } from '../modules/works/adaptations.routes.js';
 import { Adaptations } from '@vega/application';
 import { configureDirector } from '../modules/works/director.routes.js';
+import { configureBooks } from '../modules/works/books.routes.js';
+import { Books } from '@vega/application';
 import { Director } from '@vega/application';
 import { configureCanon } from '../modules/canon/routes.js';
 import { configureImports } from '../modules/imports/routes.js';
@@ -19,6 +21,8 @@ import { Jobs } from '@vega/application';
 import { configureIdempotency } from './private-routes.js';
 import { Idempotency } from '@vega/application';
 import { configureAssets } from '../modules/assets/routes.js';
+import { configureVisual } from '../modules/assets/visual.routes.js';
+import { VisualBibles, Rights } from '@vega/application';
 import { Assets } from '@vega/application';
 import { configureWorks } from '../modules/works/routes.js';
 import { Works } from '@vega/application';
@@ -82,6 +86,19 @@ export async function createApplication(
       });
   }
   configureFoundation(app.getHttpAdapter().getInstance(), options);
+  if (options.identity && options.storage)
+    configureVisual(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new VisualBibles(
+        new Rights(
+          new Assets(
+            new Projects(options.contentPool ?? options.identity.pool, options.identity),
+            options.storage,
+          ),
+        ),
+      ),
+    );
   if (options.identity)
     configureAdaptations(
       app.getHttpAdapter().getInstance(),
@@ -93,6 +110,18 @@ export async function createApplication(
       app.getHttpAdapter().getInstance(),
       options.identity,
       new Director(new Works(options.contentPool ?? options.identity.pool, options.identity)),
+    );
+  if (options.identity)
+    configureBooks(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new Books(new Works(options.contentPool ?? options.identity.pool, options.identity)),
+      options.storage
+        ? new Assets(
+            new Projects(options.contentPool ?? options.identity.pool, options.identity),
+            options.storage,
+          )
+        : undefined,
     );
   if (options.identity)
     configureAi(

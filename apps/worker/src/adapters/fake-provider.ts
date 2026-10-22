@@ -16,9 +16,28 @@ export class FakeProvider implements AiProvider {
     }
     if (this.behavior === 'late') await new Promise((r) => setTimeout(r, 100));
     const token = createHash('sha256').update(JSON.stringify(input.task)).digest('hex').slice(0, 8);
-    const text = 'The keeper examines the light and makes a choice. '.repeat(
-      Math.ceil((input.task.targetWords ?? 40) / 10),
-    );
+    let bookSentence: string | undefined;
+    if (input.task.seed?.includes('"format":"book"')) {
+      const seed = JSON.parse(input.task.seed);
+      bookSentence =
+        seed.style.pov === 'first'
+          ? seed.style.tense === 'present'
+            ? 'I watch the signal; I wonder what it means. '
+            : 'I watched the signal; I wondered what it meant. '
+          : seed.style.tense === 'present'
+            ? 'The keeper watches the signal, wondering what it means. '
+            : 'The keeper watched the signal, wondering what it meant. ';
+    }
+    const sentence =
+      bookSentence ??
+      (input.task.seed?.includes('"format":"shorts"')
+        ? 'Look: a signal. The choice reveals its consequence. '
+        : input.task.seed?.includes('"format":"vertical"')
+          ? 'A signal interrupts the keeper. Who sent it? '
+          : input.task.seed?.includes('"format":"series"')
+            ? 'The keeper recalls the earlier choice; another episode begins. '
+            : 'The keeper examines the light and makes a choice. ');
+    const text = sentence.repeat(Math.ceil((input.task.targetWords ?? 40) / 10));
     const value = {
       schemaVersion: 1,
       sceneId: input.task.sceneId ?? 'rewrite',

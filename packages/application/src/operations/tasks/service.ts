@@ -7,7 +7,10 @@ export interface TaskInput {
   ownerId: string;
   dueAt?: string;
   priority: 'low' | 'normal' | 'high';
-  source: { threadId: string; workId: string } | { checkId: string; issueIndex: number };
+  source:
+    | { threadId: string; workId: string }
+    | { checkId: string; issueIndex: number }
+    | { impactReportId: string; workId: string };
 }
 export class EditorialTasks {
   readonly notifications: Notifications;
@@ -26,7 +29,7 @@ export class EditorialTasks {
       const project = await this.projects.load(c, actor, projectId, 'projects.read', true);
       if (project.status !== 'active') throw new IdentityError(409, 'PROJECT_NOT_ACTIVE');
       const source = input.source,
-        workId = 'threadId' in source ? source.workId : undefined;
+        workId = 'workId' in source ? source.workId : undefined;
       const scope = {
         organizationId: actor.organizationId,
         projectId,
@@ -40,6 +43,16 @@ export class EditorialTasks {
             await c.query(
               'SELECT id FROM comment_threads WHERE organization_id=$1 AND project_id=$2 AND work_id=$3 AND id=$4',
               [actor.organizationId, projectId, source.workId, source.threadId],
+            )
+          ).rowCount
+        )
+          throw new IdentityError(404, 'TASK_SOURCE_NOT_FOUND');
+      } else if ('impactReportId' in source) {
+        if (
+          !(
+            await c.query(
+              'SELECT 1 FROM impact_reports WHERE organization_id=$1 AND project_id=$2 AND id=$3',
+              [actor.organizationId, projectId, source.impactReportId],
             )
           ).rowCount
         )
@@ -75,7 +88,7 @@ export class EditorialTasks {
         throw new IdentityError(422, 'OWNER_NOT_AVAILABLE');
       const id = randomUUID();
       await c.query(
-        'INSERT INTO editorial_tasks(id,organization_id,project_id,work_id,thread_id,check_id,issue_index,owner_id,title,due_at,priority,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
+        'INSERT INTO editorial_tasks(id,organization_id,project_id,work_id,thread_id,check_id,issue_index,owner_id,title,due_at,priority,created_by,impact_report_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
         [
           id,
           actor.organizationId,
@@ -89,6 +102,7 @@ export class EditorialTasks {
           input.dueAt ?? null,
           input.priority,
           actor.userId,
+          'impactReportId' in source ? source.impactReportId : null,
         ],
       );
       await this.notifications.enqueue(c, {

@@ -14,6 +14,7 @@ export class JobRecovery {
       const retry = kind === 'transient' && j.attempt < j.max_attempts;
       const state =
         kind === 'unknown_external' ? 'reconciliation_required' : retry ? 'retry_wait' : 'failed';
+      if (!retry) await this.jobs.releaseLocalBudget(c, actor, j);
       await c.query(
         "UPDATE jobs SET state=$2,error_class=$3,next_attempt_at=clock_timestamp()+$4*interval '1 millisecond',lease_until=NULL,version=version+1 WHERE id=$1",
         [j.id, state, kind, retry ? retryDelay(j.attempt) : 0],
@@ -29,6 +30,7 @@ export class JobRecovery {
       const state = ['running', 'waiting_external', 'reconciliation_required'].includes(j.state)
         ? 'cancel_requested'
         : 'cancelled';
+      if (state === 'cancelled') await this.jobs.releaseLocalBudget(c, actor, j);
       await c.query('UPDATE jobs SET state=$2,version=version+1 WHERE id=$1', [id, state]);
       return { id, state };
     });
@@ -37,6 +39,7 @@ export class JobRecovery {
     return this.jobs.projects.run(actor, async (c) => {
       const j = await this.jobs.load(c, actor, id, true);
       if (j.state !== 'cancel_requested') return { id, state: j.state };
+      await this.jobs.releaseLocalBudget(c, actor, j);
       await c.query(
         "UPDATE jobs SET state='cancelled',lease_until=NULL,version=version+1 WHERE id=$1",
         [id],
@@ -145,6 +148,9 @@ export class JobRecovery {
           if (error instanceof IdentityError && error.status === 403) continue;
           throw error;
         }
+        const current = await this.jobs.load(c, actor, row.id, true);
+        if (current.state === 'cancel_requested')
+          await this.jobs.releaseLocalBudget(c, actor, current);
         await c.query(
           "UPDATE jobs SET state=CASE WHEN state='cancel_requested' THEN 'cancelled' ELSE 'reconciliation_required' END,error_class='unknown_external',version=version+1 WHERE id=$1",
           [row.id],
