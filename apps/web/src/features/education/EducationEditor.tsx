@@ -21,6 +21,8 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
     [quoteId, setQuoteId] = useState(''),
     [audience, setAudience] = useState<'learner' | 'teacher'>('learner'),
     [validation, setValidation] = useState('');
+  const [exportId, setExportId] = useState('');
+  const [exportFormat, setExportFormat] = useState('pdf');
   async function run(fn: () => Promise<void>) {
     try {
       await fn();
@@ -87,6 +89,78 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
       {row && draft && (
         <>
           <p>{row.approved ? 'Approved learner document' : 'Draft learner document'}</p>
+          <fieldset>
+            <legend>Экспорт утверждённой версии</legend>
+            <select
+              aria-label="Education export format"
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value)}
+            >
+              {['pdf', 'docx', 'json'].map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+            <button
+              onClick={() =>
+                void run(async () =>
+                  setExportId(
+                    (
+                      await textRequest(base + '/' + row.id + '/exports', csrf, {
+                        audience: 'learner',
+                        format: exportFormat,
+                      })
+                    ).id,
+                  ),
+                )
+              }
+            >
+              Learner export
+            </button>
+            {row.canTeacher && (
+              <button
+                onClick={() =>
+                  void run(async () =>
+                    setExportId(
+                      (
+                        await textRequest(base + '/' + keyId + '/exports', csrf, {
+                          audience: 'teacher',
+                          format: exportFormat,
+                        })
+                      ).id,
+                    ),
+                  )
+                }
+              >
+                Teacher export
+              </button>
+            )}
+            <label>
+              Export job ID
+              <input value={exportId} onChange={(e) => setExportId(e.target.value)} />
+            </label>
+            <button
+              onClick={() =>
+                void run(async () => {
+                  const r = await textRequest(base + '/exports/' + exportId, csrf);
+                  if (!r.bytes) {
+                    setMessage(r.state);
+                    return;
+                  }
+                  const url = URL.createObjectURL(
+                    new Blob([Uint8Array.from(atob(r.bytes), (c) => c.charCodeAt(0))]),
+                  );
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download =
+                    (r.toolchain?.manifest?.kind ?? 'education') + '-' + r.id + '.' + r.format;
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                })
+              }
+            >
+              Скачать готовый экспорт
+            </button>
+          </fieldset>
           <fieldset disabled={!row.canEdit}>
             <legend>Learner document</legend>
             <label>

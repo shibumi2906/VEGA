@@ -1,4 +1,8 @@
 import { EducationEditor } from '../education/EducationEditor';
+import { StoryboardEditor } from '../storyboard/StoryboardEditor';
+import { TimelineEditor } from '../media/timeline/TimelineEditor';
+import { MediaProfiles } from '../media/profiles/MediaProfiles';
+import { NarrativeEditor } from '../narrative/NarrativeEditor';
 import { ProductsEditor } from '../products/ProductsEditor';
 import { ColoringEditor } from '../coloring/ColoringEditor';
 import { DirectorTable } from '../director/DirectorTable';
@@ -317,6 +321,34 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {project && (
         <StoryPlanPanel
           key={'plan-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <StoryboardEditor
+          key={'storyboard-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <TimelineEditor
+          key={'media-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <MediaProfiles
+          key={'media-profiles-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <NarrativeEditor
+          key={'narrative-' + project.id}
           projectId={project.id}
           csrf={session.csrfToken}
         />

@@ -98,7 +98,7 @@ export function configureAssets(
         properties: {
           projectId: uuid,
           filename: { type: 'string', minLength: 1, maxLength: 200 },
-          mime: { enum: ['text/plain', 'image/png', 'application/zip'] },
+          mime: { enum: ['text/plain', 'image/png', 'application/zip', 'video/mp4', 'audio/wav'] },
           hash: { type: 'string', pattern: '^[a-f0-9]{64}$' },
           size: { type: 'integer', minimum: 1, maximum: 16777216 },
         },

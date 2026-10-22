@@ -38,6 +38,9 @@ def inspect(data,mime):
         decoder=zlib.decompressobj();raw=decoder.decompress(compressed,LIMIT+1)
         channels={0:1,2:3,6:4}[color]
         if len(raw)>LIMIT or not decoder.eof or decoder.unused_data or len(raw)!=height*(1+width*channels): raise ValueError('png_pixels')
+    elif mime in ('video/mp4','audio/wav'):
+        from .media import transcode
+        transcode({'operation':'media_import','bytes':base64.b64encode(data).decode('ascii'),'mime':mime})
     else: raise ValueError('mime')
 
 def main():
@@ -88,6 +91,21 @@ def main():
             if request['operation']=='render_comic_html':result=render(request)
             elif request['operation']=='render_comic_editable':result={'bytes':editable(request['document'])}
             else:result={'bytes':package({k:base64.b64decode(v,validate=True) for k,v in request['files'].items()})}
+        elif request.get('operation')=='media_render':
+            from .media.render import render
+            result=render(request)
+        elif request.get('operation')=='media_import':
+            from .media import transcode
+            result=transcode(request)
+        elif request.get('operation')=='render_storyboard_html':
+            if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
+            from .renders.storyboard import render
+            result={'html':render(request['document'])}
+        elif request.get('operation') in ('render_education_html','render_education_docx'):
+            if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
+            from .renders.education import render_html,docx
+            if request['operation']=='render_education_html':result={'html':render_html(request['document'])}
+            else:result={'bytes':base64.b64encode(docx(request['document'])).decode('ascii')}
         elif request.get('operation')=='render_book_epub':
             if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
             from .renders.books import epub

@@ -5,15 +5,199 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { DockerScanner, type StudioRenderer, type StudioExportDocument } from '@vega/application';
 import { fontCodepoints } from './studios/fonts.js';
+import { storyboardRows, mediaSubtitles, mediaExportProfile } from '@vega/application';
 export class ChromeStudioRenderer implements StudioRenderer {
+  async education(
+    format: string,
+    document: Extract<StudioExportDocument, { kind: 'education-learner' | 'education-teacher' }>,
+  ) {
+    const manifest = {
+      kind: document.kind,
+      sourceId: document.sourceId,
+      sourceHash: document.sourceHash,
+      resources: document.resources.map(({ versionId, hash, licenseVersionId }) => ({
+        versionId,
+        hash,
+        licenseVersionId,
+      })),
+    };
+    if (format === 'json')
+      return {
+        bytes: Buffer.from(JSON.stringify({ manifest, content: document.content })),
+        toolchain: { renderer: 'vega-education-json-1', manifest },
+      };
+    if (format === 'docx') {
+      const out = await this.runner.run({ operation: 'render_education_docx', document });
+      if (typeof out.bytes !== 'string') throw new Error('EDUCATION_RENDER_FAILED');
+      return {
+        bytes: Buffer.from(out.bytes, 'base64'),
+        toolchain: { renderer: 'vega-education-docx-1', manifest },
+      };
+    }
+    if (format !== 'pdf') throw new Error('EDUCATION_EXPORT_FORMAT_INVALID');
+    const out = await this.runner.run({ operation: 'render_education_html', document });
+    if (typeof out.html !== 'string') throw new Error('EDUCATION_RENDER_FAILED');
+    return this.flowPdf(out.html, manifest);
+  }
+  async flowPdf(html: string, manifest: Record<string, unknown>) {
+    const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
+    const fonts = await Promise.all(
+      ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'].map((f) => readFile(root + f)),
+    );
+    const browser = await chromium.launch({ channel: 'chrome', headless: true, timeout: 10000 });
+    const timer = setTimeout(() => void browser.close(), 30000);
+    try {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      await page.route('**/*', (r) => r.abort());
+      await page.setContent(
+        html.replace(
+          '</style>',
+          `@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}</style>`,
+        ),
+      );
+      await page.evaluate(() => globalThis.document.fonts.ready);
+      return {
+        bytes: await page.pdf({ preferCSSPageSize: true, printBackground: true }),
+        toolchain: { renderer: 'vega-studio-flow-chrome-1', manifest, chromium: browser.version() },
+      };
+    } finally {
+      clearTimeout(timer);
+      await browser.close();
+    }
+  }
   readonly runner = new DockerScanner('vega-converter:local', 30000, 24 * 1024 * 1024, {
     memory: '128m',
     tmpfs: '/tmp:rw,noexec,nosuid,size=1048576',
     pids: '32',
   });
   async render(format: string, document: StudioExportDocument) {
+    if (document.kind === 'media') {
+      const manifest = {
+        kind: 'animatic',
+        sourceId: document.sourceId,
+        sourceHash: document.sourceHash,
+        profile: mediaExportProfile,
+        timeline: document.content.timeline,
+        sourceVersions: document.content.sourceVersions,
+        resources: document.resources.map(({ versionId, hash, rights, licenseVersionId }) => ({
+          versionId,
+          hash,
+          rights,
+          licenseVersionId,
+        })),
+        proxiesUsed: false,
+      };
+      if (format === 'json')
+        return {
+          bytes: Buffer.from(JSON.stringify(manifest)),
+          toolchain: { renderer: 'vega-media-manifest-1', manifest },
+        };
+      if (format === 'vtt' || format === 'srt')
+        return {
+          bytes: Buffer.from(mediaSubtitles(document.content.timeline, format)),
+          toolchain: { renderer: 'vega-media-subtitles-1', manifest },
+        };
+      if (format !== 'mp4') throw new Error('MEDIA_EXPORT_FORMAT');
+      const runner = new DockerScanner('vega-media:local', 60000, 24 * 1024 * 1024, {
+        memory: '512m',
+        tmpfs: '/tmp:rw,noexec,nosuid,size=268435456',
+        pids: '64',
+      });
+      const out = await runner.run({ operation: 'media_render', document });
+      if (typeof out.bytes !== 'string') throw new Error('MEDIA_RENDER_FAILED');
+      return {
+        bytes: Buffer.from(out.bytes, 'base64'),
+        toolchain: {
+          renderer: 'vega-media-ffmpeg-1',
+          manifest,
+          ffmpeg: out.toolchain,
+          metadata: out.metadata,
+        },
+      };
+    }
+    if (document.kind === 'storyboard') {
+      const rows = storyboardRows(document.content);
+      const manifest = {
+        kind: document.kind,
+        sourceId: document.sourceId,
+        sourceHash: document.sourceHash,
+        rows,
+        resources: document.resources.map(({ versionId, hash, licenseVersionId, rights }) => ({
+          versionId,
+          hash,
+          licenseVersionId,
+          rights,
+        })),
+      };
+      if (format === 'json')
+        return {
+          bytes: Buffer.from(JSON.stringify({ manifest, content: document.content })),
+          toolchain: { renderer: 'vega-storyboard-json-1', manifest },
+        };
+      if (format === 'csv') {
+        const cell = (s: unknown) =>
+          '"' +
+          String(s)
+            .replace(/^[=+@\-\t\r]/, "'" + '$&')
+            .replaceAll('"', '""') +
+          '"';
+        const csv = [
+          [
+            'number',
+            'startMs',
+            'endMs',
+            'durationMs',
+            'description',
+            'camera',
+            'location',
+            'source',
+            'imageVersionId',
+            'placeholder',
+          ],
+          ...rows.map((r) => [
+            r.number,
+            r.startMs,
+            r.endMs,
+            r.durationMs,
+            r.description,
+            r.camera,
+            r.location,
+            JSON.stringify(r.source),
+            r.imageVersionId ?? '',
+            r.placeholder,
+          ]),
+        ]
+          .map((r) => r.map(cell).join(','))
+          .join('\r\n');
+        return {
+          bytes: Buffer.from('\ufeff' + csv),
+          toolchain: { renderer: 'vega-storyboard-csv-1', manifest },
+        };
+      }
+      if (format === 'editable') {
+        const files: Record<string, string> = {
+          'manifest.json': Buffer.from(
+            JSON.stringify({ manifest, content: document.content }),
+          ).toString('base64'),
+        };
+        for (const r of document.resources) files['resources/' + r.versionId + '.png'] = r.bytes;
+        const out = await this.runner.run({ operation: 'studio_package', files });
+        if (typeof out.bytes !== 'string') throw new Error('STORYBOARD_PACKAGE_FAILED');
+        return {
+          bytes: Buffer.from(out.bytes, 'base64'),
+          toolchain: { renderer: 'vega-storyboard-editable-1', manifest },
+        };
+      }
+      if (format !== 'pdf') throw new Error('STORYBOARD_EXPORT_FORMAT');
+      const out = await this.runner.run({ operation: 'render_storyboard_html', document });
+      if (typeof out.html !== 'string') throw new Error('STORYBOARD_RENDER_FAILED');
+      return this.flowPdf(out.html, manifest);
+    }
+    if (document.kind === 'education-learner' || document.kind === 'education-teacher')
+      return this.education(format, document);
     if (document.kind === 'coloring' || document.kind === 'product')
       return this.vector(format, document);
+    if (document.kind !== 'comic') throw new Error('STUDIO_KIND_UNSUPPORTED');
     const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
     const names = ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'],
       fonts = await Promise.all(names.map((n) => readFile(root + n)));

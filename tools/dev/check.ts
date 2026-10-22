@@ -58,6 +58,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'test:collaboration',
     'test:http',
     'test:ai',
+    'test:narrative',
+    'test:education-outputs',
     'test:quality-runner',
   ];
   const integrationSteps = [

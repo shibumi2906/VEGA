@@ -1,4 +1,13 @@
 import { verifyEducationGeneration } from '../integration/studios/education-generation.js';
+import { verifyEducationExports } from '../integration/studios/education-exports.js';
+import { verifyStoryboards } from '../integration/storyboard/model.js';
+import { verifyStoryboardExports } from '../visual/storyboard/exports.js';
+import { verifyMediaSources } from '../integration/media/sources.js';
+import { verifyAnimatic } from '../e2e/animatic.spec.js';
+import { verifyMediaExports } from '../visual/media/exports.js';
+import { verifyMediaProfiles } from '../integration/media/profiles.js';
+import { verifyNarrativePersistence } from '../integration/narrative/persistence.js';
+import { verifyNarrativeEditor } from '../e2e/narrative.spec.js';
 import { verifyEducation } from '../integration/studios/education.js';
 import { verifyProductExports } from '../integration/studios/product-exports.js';
 import { verifyProducts } from '../integration/studios/products.js';
@@ -92,6 +101,77 @@ import { localCertificate } from '../../tools/testing/tls.mjs';
 import { createApplication } from '../../apps/api/dist/http/application.js';
 
 const owner = new Pool(configuration('vega_test', 'migrator'));
+test('120: narrative forms keyboard manual repair Fake proposal human accept approved isolation', async () =>
+  verifyNarrativeEditor(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+test('119: narrative versioned graph same-graph FK immutable revisions CAS', async () =>
+  verifyNarrativePersistence(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
+test('117: versioned animation anime K-pop constraints plan rights invariant no real adapter', async () =>
+  verifyMediaProfiles(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('116: master animatic MP4 VTT SRT manifest frame audio subtitle sync playback', async () =>
+  verifyMediaExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('115: timeline trim reload concurrent users soft lock expiry release admin override', async () => {
+  const m = await member();
+  await verifyAnimatic(
+    pool,
+    owner,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(m.session.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  );
+});
+test('114: sandbox media probe proxy original hash rational frame rate invalid codec', async () =>
+  verifyMediaSources(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('113: storyboard PDF CSV JSON editable exact numbering time source manifest', async () =>
+  verifyStoryboardExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('112: storyboard exact shot revisions stale coverage CAS source ACL', async () =>
+  verifyStoryboards(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('111: education separate exports approval and teacher job ACL', async () =>
+  verifyEducationExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
 test('110: separate learner key jobs leakage rubric checks immutable approved student teacher job ACL', async () =>
   verifyEducationGeneration(
     pool,

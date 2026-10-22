@@ -1,4 +1,7 @@
 import { configureEducation } from './education.routes.js';
+import { configureStoryboards } from './storyboard.routes.js';
+import { configureMedia } from './media.routes.js';
+import { configureNarratives } from './narrative.routes.js';
 import { configureProducts } from './products.routes.js';
 import { configureColoring } from './coloring.routes.js';
 import type { FastifyInstance } from 'fastify';
@@ -22,6 +25,9 @@ export function configureVisual(
   configureColoring(server, identity, bibles);
   configureProducts(server, identity, bibles);
   configureEducation(server, identity, bibles);
+  configureStoryboards(server, identity, bibles);
+  configureMedia(server, identity, bibles);
+  configureNarratives(server, identity, bibles);
   const edits = new ImageEdits(bibles.rights);
   const generation = new VisualGeneration(
     new AiService(new Works(bibles.projects.pool, bibles.projects.identity)),

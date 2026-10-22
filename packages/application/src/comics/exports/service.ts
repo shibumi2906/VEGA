@@ -1,4 +1,11 @@
 import { Products } from '../../products/service.js';
+import { Education } from '../../education/service.js';
+import { Storyboards } from '../../storyboard/service.js';
+import { MediaSources } from '../../media/sources.js';
+import { MediaTimelines } from '../../media/timeline.js';
+import type { MediaTimeline, VersionRef } from '@vega/domain';
+import type { StoryboardDocument } from '@vega/domain';
+import type { LearnerDocument, TeacherKey } from '@vega/domain';
 import type { ProductDocument } from '@vega/domain';
 import { Coloring } from '../../coloring/service.js';
 import type { PoolClient } from '@vega/persistence';
@@ -34,6 +41,26 @@ export interface ComicExportDocument {
   }[];
 }
 export type StudioExportDocument =
+  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
+      kind: 'media';
+      content: {
+        timeline: MediaTimeline;
+        profile: 'h264-aac-720p-v1';
+        sourceVersions: Record<string, string>;
+        sourceRefs: VersionRef[];
+      };
+      languageLayerId: null;
+    })
+  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
+      kind: 'storyboard';
+      content: StoryboardDocument;
+      languageLayerId: null;
+    })
+  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
+      kind: 'education-learner' | 'education-teacher';
+      content: { learner: LearnerDocument; key?: TeacherKey };
+      languageLayerId: null;
+    })
   | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
       kind: 'product';
       content: ProductDocument;
@@ -168,6 +195,20 @@ export class ComicExports {
     return { id: job, state: 'queued', artworkHash: document.artworkHash };
   }
   async source(actor: Actor, projectId: string, id: string, kind: string) {
+    if (kind === 'media')
+      return new MediaTimelines(new MediaSources(this.comics.bibles.rights)).get(
+        actor,
+        projectId,
+        id,
+      );
+    if (kind === 'storyboard')
+      return new Storyboards(this.comics.bibles.rights).get(actor, projectId, id);
+    if (kind.startsWith('education-')) {
+      const education = new Education(this.comics.bibles.rights);
+      return kind === 'education-teacher'
+        ? education.getKey(actor, projectId, id)
+        : education.get(actor, projectId, id);
+    }
     return kind === 'product'
       ? new Products(this.comics.bibles.rights).get(actor, projectId, id)
       : kind === 'coloring'
@@ -190,7 +231,7 @@ export class ComicExports {
         if (
           rightsBlockers(latest?.terms ?? null, {
             territory: '*',
-            channel: 'visual',
+            channel: document.kind === 'media' ? 'media' : 'visual',
             ai: false,
             at: new Date().toISOString(),
           }).length

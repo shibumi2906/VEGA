@@ -6,7 +6,10 @@
   "exports": {
     ".": "./dist/index.js",
     "./screenplay": "./dist/screenplay/index.js",
-    "./director": "./dist/director/browser.js"
+    "./director": "./dist/director/browser.js",
+    "./media/profiles": "./dist/media/profiles/index.js",
+    "./narrative": "./dist/narrative/graph.js",
+    "./narrative/conditions": "./dist/narrative/conditions.js"
   },
   "scripts": {
     "build": "tsc",

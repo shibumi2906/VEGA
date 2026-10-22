@@ -135,6 +135,31 @@ export class Jobs {
         )
       ).rows[0];
       if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+      if (row.document.kind === 'education-teacher')
+        await this.projects.load(c, actor, job.project_id, 'works.approve');
+      for (const ref of row.document.content.sourceRefs ?? [])
+        if (ref.kind === 'director' || ref.kind === 'revision')
+          await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+            organizationId: actor.organizationId,
+            projectId: job.project_id,
+            workId: ref.workId,
+          });
+      for (const panel of row.document.kind === 'storyboard' ? row.document.content.panels : []) {
+        const ref = panel.source;
+        await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+          organizationId: actor.organizationId,
+          projectId: job.project_id,
+          workId: ref.workId,
+        });
+      }
+      for (const task of row.document.content.learner?.tasks ?? [])
+        for (const ref of task.sources)
+          if (ref.kind === 'revision' || ref.kind === 'director')
+            await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+              organizationId: actor.organizationId,
+              projectId: job.project_id,
+              workId: ref.workId,
+            });
       for (const mapping of row.document.content.panelSources ?? []) {
         const ref = mapping.source;
         if (ref.kind === 'revision' || ref.kind === 'director')

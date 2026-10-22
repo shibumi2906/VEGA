@@ -82,7 +82,14 @@ export class DockerScanner implements ScannerPort {
     });
   }
   async inspect(bytes: Buffer, mime: string) {
-    const r = await this.run({ operation: 'inspect', mime, bytes: bytes.toString('base64') });
+    const runner = ['video/mp4', 'audio/wav'].includes(mime)
+      ? new DockerScanner('vega-media:local', 60000, 4096, {
+          memory: '512m',
+          tmpfs: '/tmp:rw,noexec,nosuid,size=67108864',
+          pids: '64',
+        })
+      : this;
+    const r = await runner.run({ operation: 'inspect', mime, bytes: bytes.toString('base64') });
     return r.state === 'clean' ? 'clean' : r.state === 'rejected' ? 'rejected' : 'failed';
   }
 }

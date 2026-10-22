@@ -43,6 +43,8 @@
     "test:quality-runner": "tsx --test tools/dev/check.test.ts",
     "test:security": "tsx --test tests/security/identity.test.ts",
     "test:ai": "tsx --test tests/integration/ai/registry.test.ts tests/security/ai/context.test.ts",
+    "test:narrative": "tsx --test tests/integration/narrative/conditions.test.ts tests/integration/narrative/graph.test.ts",
+    "test:education-outputs": "python -X utf8 -m unittest discover -s tests/security/education -p *_test.py -v",
     "mail:retry-notices": "tsx tools/operator/retry-notices.ts",
     "admin:mfa-recovery": "tsx tools/operator/mfa-recovery.ts",
     "worker:once": "tsx tools/operator/run-safe-worker.ts"

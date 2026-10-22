@@ -51,7 +51,9 @@ export class Assets {
       Array.from(input.filename).some(
         (c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 || c === '/' || c === '\\',
       ) ||
-      !['text/plain', 'image/png', 'application/zip'].includes(input.mime) ||
+      !['text/plain', 'image/png', 'application/zip', 'video/mp4', 'audio/wav'].includes(
+        input.mime,
+      ) ||
       !/^([a-f0-9]{64})$/.test(input.hash) ||
       !Number.isInteger(input.size) ||
       input.size < 1 ||
@@ -149,6 +151,13 @@ export class Assets {
 }
 export const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 export function matchesMime(bytes: Buffer, mime: string) {
+  if (mime === 'video/mp4') return bytes.length > 12 && bytes.subarray(4, 8).toString() === 'ftyp';
+  if (mime === 'audio/wav')
+    return (
+      bytes.length > 12 &&
+      bytes.subarray(0, 4).toString() === 'RIFF' &&
+      bytes.subarray(8, 12).toString() === 'WAVE'
+    );
   if (mime === 'text/plain') {
     try {
       new TextDecoder('utf-8', { fatal: true }).decode(bytes);

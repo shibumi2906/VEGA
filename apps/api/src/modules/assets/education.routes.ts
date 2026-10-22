@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import {
   Education,
+  EducationExports,
   EducationGeneration,
   AiService,
   Works,
@@ -31,6 +32,30 @@ export function configureEducation(
     new AiService(new Works(service.projects.pool, identity)),
   );
   const project = (r: { params: unknown }) => (r.params as { projectId: string }).projectId;
+  const exports = new EducationExports(service);
+  route(
+    'POST',
+    base + '/:id/exports',
+    {
+      params: idParams,
+      body: {
+        type: 'object',
+        required: ['audience', 'format'],
+        additionalProperties: false,
+        properties: {
+          audience: { enum: ['learner', 'teacher'] },
+          format: { enum: ['docx', 'pdf', 'json'] },
+        },
+      },
+    },
+    (a, b, id, r) =>
+      exports.create(a, project(r), id, b.audience as 'learner' | 'teacher', b.format as string),
+  );
+  route('GET', base + '/exports/:id', { params: idParams }, async (a, _b, id, r) => {
+    const job = await exports.artifacts.jobs.get(a, id);
+    if (job.project_id !== project(r)) throw new Error('EDUCATION_EXPORT_SCOPE_INVALID');
+    return exports.artifacts.get(a, id);
+  });
   route(
     'POST',
     base + '/generation',

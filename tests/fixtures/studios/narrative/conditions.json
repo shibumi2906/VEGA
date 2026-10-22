@@ -1,0 +1,5 @@
+{
+ "variables":{"seen":{"type":"boolean","initial":false},"score":{"type":"integer","min":0,"max":10,"initial":1},"path":{"type":"enum","values":["left","right"],"initial":"left"},"name":{"type":"string","maxLength":20,"initial":"Keeper"}},
+ "effects":[{"kind":"set","variable":"score","value":3},{"kind":"increment","variable":"score","amount":2},{"kind":"decrement","variable":"score","amount":1}],
+ "expectedScore":4
+}

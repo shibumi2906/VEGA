@@ -87,7 +87,11 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
                 ? 'text/plain'
                 : file.name.endsWith('.png')
                   ? 'image/png'
-                  : 'application/zip';
+                  : file.name.endsWith('.mp4')
+                    ? 'video/mp4'
+                    : file.name.endsWith('.wav')
+                      ? 'audio/wav'
+                      : 'application/zip';
               const upload = await api('/v1/assets/uploads', {
                 projectId,
                 filename: file.name,
@@ -135,7 +139,7 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
       >
         <label>
           Собственный файл
-          <input name="file" type="file" accept=".txt,.png,.zip" required />
+          <input name="file" type="file" accept=".txt,.png,.zip,.mp4,.wav" required />
         </label>
         <label>
           Версия ресурса
