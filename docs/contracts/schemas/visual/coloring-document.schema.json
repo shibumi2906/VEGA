@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vega:coloring-document:v1",
+  "title": "VEGA safe coloring document",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "title",
+    "widthMm",
+    "heightMm",
+    "ppi",
+    "profile",
+    "objects",
+    "overlays"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "widthMm": {
+      "type": "number",
+      "minimum": 20,
+      "maximum": 1200
+    },
+    "heightMm": {
+      "type": "number",
+      "minimum": 20,
+      "maximum": 1200
+    },
+    "ppi": {
+      "type": "integer",
+      "minimum": 72,
+      "maximum": 1200
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "ageMin",
+        "ageMax",
+        "detail",
+        "marginMm",
+        "minLineMm",
+        "minDetailMm",
+        "sides",
+        "instructions",
+        "character"
+      ]
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "stroke",
+          "fill",
+          "strokeMm",
+          "colorNumber"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\s-]+$"
+          }
+        }
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "maxItems": 30
+    }
+  },
+  "$comment": "Runtime domain validator additionally checks bounded coordinates, unique IDs, finite values and exact clean PNG references; arbitrary SVG markup is never accepted."
+}

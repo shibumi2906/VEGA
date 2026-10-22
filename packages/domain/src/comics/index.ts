@@ -1,3 +1,6 @@
+import type { VersionRef } from '../adaptations/index.js';
+import { validateLettering, letteringIssues, type LanguageLayer } from './lettering.js';
+export * from './lettering.js';
 export interface Panel {
   id: string;
   x: number;
@@ -31,6 +34,8 @@ export interface ComicDocument {
   direction: 'ltr' | 'rtl' | 'vertical';
   series: { id: string; title: string };
   issues: { id: string; title: string; chapters: ComicChapter[] }[];
+  panelSources?: { panelId: string; source: VersionRef; sourceHash: string }[];
+  languageLayers?: LanguageLayer[];
   imageLayers: {
     id: string;
     panelId: string;
@@ -142,6 +147,14 @@ export function validateComic(d: ComicDocument) {
       }
     }
   }
+  if (
+    d.panelSources &&
+    (!Array.isArray(d.panelSources) ||
+      d.panelSources.length > 2000 ||
+      d.panelSources.some((s) => !panels.has(s.panelId) || !/^[a-f0-9]{64}$/.test(s.sourceHash)))
+  )
+    throw new Error('COMIC_SOURCE_MAPPING_INVALID');
+  validateLettering(d);
   for (const layer of d.imageLayers) {
     id(layer.id);
     if (
@@ -216,6 +229,15 @@ export function panelCommand(document: ComicDocument, command: PanelCommand) {
     p.width = right - p.x;
     p.height = bottom - p.y;
     p.notes = [p.notes, s.notes].filter(Boolean).join('\n');
+    for (const mapping of d.panelSources ?? [])
+      if (mapping.panelId === s.id) mapping.panelId = p.id;
+    for (const layer of d.languageLayers ?? [])
+      for (const o of layer.objects)
+        if (o.panelId === s.id) {
+          o.x += s.x - p.x;
+          o.y += s.y - p.y;
+          o.panelId = p.id;
+        }
     target.container.panels = target.container.panels.filter((p) => p.id !== s.id);
     for (const layer of d.imageLayers) if (layer.panelId === s.id) layer.panelId = p.id;
     target.container.panels.sort((a, b) => a.order - b.order).forEach((p, i) => (p.order = i));
@@ -267,17 +289,20 @@ export function panelCommand(document: ComicDocument, command: PanelCommand) {
   return d;
 }
 export function comicIssues(d: ComicDocument) {
-  return comicContainers(d).flatMap((c) =>
-    c.panels
-      .filter(
-        (p) =>
-          p.x < c.safe ||
-          p.y < c.safe ||
-          p.x + p.width > c.width - c.safe ||
-          p.y + p.height > c.height - c.safe,
-      )
-      .map((p) => ({ panelId: p.id, code: 'SAFE_ZONE_OVERFLOW' })),
-  );
+  return [
+    ...letteringIssues(d),
+    ...comicContainers(d).flatMap((c) =>
+      c.panels
+        .filter(
+          (p) =>
+            p.x < c.safe ||
+            p.y < c.safe ||
+            p.x + p.width > c.width - c.safe ||
+            p.y + p.height > c.height - c.safe,
+        )
+        .map((p) => ({ panelId: p.id, code: 'SAFE_ZONE_OVERFLOW' })),
+    ),
+  ];
 }
 export function comicReadingOrder(d: ComicDocument) {
   return comicContainers(d).flatMap((c) =>

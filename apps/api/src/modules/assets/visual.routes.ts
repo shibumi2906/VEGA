@@ -1,3 +1,6 @@
+import { configureEducation } from './education.routes.js';
+import { configureProducts } from './products.routes.js';
+import { configureColoring } from './coloring.routes.js';
 import type { FastifyInstance } from 'fastify';
 import {
   VisualBibles,
@@ -6,6 +9,8 @@ import {
   AiService,
   Works,
   Comics,
+  ComicGeneration,
+  ComicExports,
   type IdentityService,
 } from '@vega/application';
 import { privateRoutes } from '../../http/private-routes.js';
@@ -14,12 +19,16 @@ export function configureVisual(
   identity: IdentityService,
   bibles: VisualBibles,
 ) {
+  configureColoring(server, identity, bibles);
+  configureProducts(server, identity, bibles);
+  configureEducation(server, identity, bibles);
   const edits = new ImageEdits(bibles.rights);
   const generation = new VisualGeneration(
     new AiService(new Works(bibles.projects.pool, bibles.projects.identity)),
     bibles,
   );
   const comics = new Comics(bibles);
+  const comicGeneration = new ComicGeneration(comics, generation);
   const route = privateRoutes(server, identity),
     uuid = { type: 'string', format: 'uuid' },
     text = { type: 'string', minLength: 1, maxLength: 2000 },
@@ -38,6 +47,85 @@ export function configureVisual(
     },
     base = '/v1/projects/:projectId/visual';
   const project = (r: { params: unknown }) => (r.params as { projectId: string }).projectId;
+  const comicExports = new ComicExports(comics);
+  route(
+    'POST',
+    base + '/comics/:id/exports',
+    {
+      params: idParams,
+      body: {
+        type: 'object',
+        required: ['format', 'languageLayerId'],
+        additionalProperties: false,
+        properties: {
+          format: { enum: ['pdf', 'png', 'web', 'editable'] },
+          languageLayerId: { anyOf: [uuid, { type: 'null' }] },
+        },
+      },
+    },
+    (a, b, id, r) =>
+      comicExports.create(
+        a,
+        project(r),
+        id,
+        b.format as string,
+        b.languageLayerId as string | null,
+      ),
+  );
+  route(
+    'GET',
+    '/v1/studios/exports/:id',
+    { params: { type: 'object', required: ['id'], properties: { id: uuid } } },
+    (a, _b, id) => comicExports.get(a, id),
+  );
+  route(
+    'POST',
+    base + '/comics/plan',
+    {
+      params,
+      body: {
+        type: 'object',
+        required: ['sources', 'format'],
+        additionalProperties: false,
+        properties: {
+          sources: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'object' } },
+          format: { enum: ['comic', 'manhwa'] },
+        },
+      },
+    },
+    (a, b, _id, r) =>
+      comicGeneration.plan(
+        a,
+        project(r),
+        b.sources as Parameters<ComicGeneration['plan']>[2],
+        b.format as 'comic' | 'manhwa',
+      ),
+  );
+  route(
+    'POST',
+    base + '/comics/:id/attach-proposal',
+    {
+      params: idParams,
+      body: {
+        type: 'object',
+        required: ['panelId', 'jobId', 'expectedVersion'],
+        additionalProperties: false,
+        properties: {
+          panelId: uuid,
+          jobId: uuid,
+          layerId: uuid,
+          expectedVersion: { type: 'integer', minimum: 1 },
+        },
+      },
+    },
+    (a, b, id, r) =>
+      comicGeneration.attachImage(
+        a,
+        project(r),
+        id,
+        b as unknown as Parameters<ComicGeneration['attachImage']>[3],
+      ),
+  );
   route('GET', base + '/comics', { params }, (a, _b, _id, r) => comics.list(a, project(r)));
   route(
     'POST',

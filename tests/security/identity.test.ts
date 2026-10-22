@@ -1,3 +1,10 @@
+import { verifyEducationGeneration } from '../integration/studios/education-generation.js';
+import { verifyEducation } from '../integration/studios/education.js';
+import { verifyProductExports } from '../integration/studios/product-exports.js';
+import { verifyProducts } from '../integration/studios/products.js';
+import { verifyColoringExports } from '../integration/studios/coloring-exports.js';
+import { verifyColoringGeneration } from '../integration/studios/coloring-generation.js';
+import { verifyColoring } from '../integration/studios/coloring.js';
 import { jobFixture } from '../recovery/jobs/leases.js';
 import { verifyImpactDecisions } from '../integration/impact/decisions.js';
 import { verifyScreenFormats } from '../integration/adaptations/screen-formats.js';
@@ -85,6 +92,63 @@ import { localCertificate } from '../../tools/testing/tls.mjs';
 import { createApplication } from '../../apps/api/dist/http/application.js';
 
 const owner = new Pool(configuration('vega_test', 'migrator'));
+test('110: separate learner key jobs leakage rubric checks immutable approved student teacher job ACL', async () =>
+  verifyEducationGeneration(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('109: learner teacher DTO separation immutable manual edits goals rubrics artifact ACL', async () =>
+  verifyEducation(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('108: production exports masks lineage internal similarity evidence manual review', async () =>
+  verifyProductExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('107: flat product dimensions masks units mockup separate and accessible editor', async () =>
+  verifyProducts(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+test('106: coloring SVG PNG PDF physical sizes rights manifest protected artifacts', async () =>
+  verifyColoringExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('105: line-art jobs approved references profile preflight localized issues budget cancellation', async () =>
+  verifyColoringGeneration(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+test('104: safe coloring paths immutable manual versions accessible table', async () =>
+  verifyColoring(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
 test('100: comic panels stable IDs split merge grid vertical chunks and approved images', async () =>
   verifyComics(
     pool,

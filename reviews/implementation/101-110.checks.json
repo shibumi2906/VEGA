@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "baseCommit": "b7662cebe5afe357fb1cb096b96c38bfc6b6a8b3",
+  "initialWorktreeClean": true,
+  "stages": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "subagents": false,
+  "push": false,
+  "userAcceptance": false,
+  "quality": {
+    "local_only": true,
+    "results": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 397
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 670
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 535
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 518
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 421
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 377
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 4620
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 4798
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 31224
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 31228
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 3241
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 649
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 9745
+      },
+      {
+        "label": "test:ai",
+        "exit_code": 0,
+        "elapsed_ms": 838
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 837
+      },
+      {
+        "label": "db:bootstrap",
+        "exit_code": 0,
+        "elapsed_ms": 737
+      },
+      {
+        "label": "test:database",
+        "exit_code": 0,
+        "elapsed_ms": 1148
+      },
+      {
+        "label": "test:identity",
+        "exit_code": 0,
+        "elapsed_ms": 1375
+      },
+      {
+        "label": "test:security",
+        "exit_code": 0,
+        "elapsed_ms": 300460
+      },
+      {
+        "label": "test:tree",
+        "exit_code": 0,
+        "elapsed_ms": 8060
+      }
+    ]
+  },
+  "securityE2E": {
+    "tests": 99,
+    "pass": 99,
+    "fail": 0
+  },
+  "ackP95Ms": 285.30000001192093,
+  "ackLimitMs": 500,
+  "supplemental": {
+    "converterPreflight": {
+      "tests": 3,
+      "pass": 3,
+      "log": "artifacts/stages101-110-preflight.log"
+    },
+    "targeted": {
+      "tests": 9,
+      "pass": 9,
+      "log": "artifacts/stages101-110-targeted.log"
+    },
+    "letteringUnit": {
+      "tests": 1,
+      "pass": 1,
+      "log": "artifacts/stage101-unit.log"
+    },
+    "raster": {
+      "tests": 4,
+      "pass": 4,
+      "log": "artifacts/stages101-110-raster.log"
+    }
+  },
+  "schema": {
+    "before": 65,
+    "after": 72,
+    "repeat": {
+      "applied": 0,
+      "previouslyApplied": 72
+    }
+  },
+  "toolchain": {
+    "lock": {
+      "schema_version": 1,
+      "node": "24.18.0",
+      "python": "3.13.2",
+      "packageManager": "pnpm@10.34.7",
+      "packages": {
+        "pnpm": {
+          "version": "10.34.7",
+          "license": "MIT",
+          "engines": {
+            "node": ">=18.12"
+          },
+          "integrity": "sha512-upirxYVTmTM3W1lx9LxtbHOhtLftxKh559EC/lQj0eAjCdZ8YKEfBJVQk6luUhrZw7E4zdZUylvlY/N4s65IvQ==",
+          "source": "https://registry.npmjs.org/pnpm/10.34.7"
+        },
+        "typescript": {
+          "version": "5.9.3",
+          "license": "Apache-2.0",
+          "engines": {
+            "node": ">=14.17"
+          },
+          "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+          "source": "https://registry.npmjs.org/typescript/5.9.3"
+        },
+        "eslint": {
+          "version": "10.13.0",
+          "license": "MIT",
+          "engines": {
+            "node": "^20.19.0 || ^22.13.0 || >=24"
+          },
+          "integrity": "sha512-UohDjD4zSzEwhf58M3O7vc/ycc8O1I7dNlhtD0WxE8Px8EHNJKtUwzBqrzeGhisRuv2ag4sAYswszCJRgKXYUg==",
+          "source": "https://registry.npmjs.org/eslint/10.13.0"
+        },
+        "@eslint/js": {
+          "version": "10.0.1",
+          "license": "MIT",
+          "engines": {
+            "node": "^20.19.0 || ^22.13.0 || >=24"
+          },
+          "integrity": "sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==",
+          "source": "https://registry.npmjs.org/%40eslint%2Fjs/10.0.1"
+        },
+        "typescript-eslint": {
+          "version": "8.71.2",
+          "license": "MIT",
+          "engines": {
+            "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+          },
+          "integrity": "sha512-Rz4effbMy2g9wnvOJZG6SbVavX313Lap1vNEbk1RUochzickvzP8P4HB+bkNg5e50eVz1hQGjh9K1omI1xB4Bw==",
+          "source": "https://registry.npmjs.org/typescript-eslint/8.71.2"
+        },
+        "prettier": {
+          "version": "3.9.10",
+          "license": "MIT",
+          "engines": {
+            "node": ">=14"
+          },
+          "integrity": "sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA==",
+          "source": "https://registry.npmjs.org/prettier/3.9.10"
+        },
+        "eslint-config-prettier": {
+          "version": "10.1.8",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==",
+          "source": "https://registry.npmjs.org/eslint-config-prettier/10.1.8"
+        },
+        "tsx": {
+          "version": "4.23.15",
+          "license": "MIT",
+          "engines": {
+            "node": ">=18.0.0"
+          },
+          "integrity": "sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==",
+          "source": "https://registry.npmjs.org/tsx/4.23.15"
+        },
+        "react": {
+          "version": "19.3.1",
+          "license": "MIT",
+          "engines": {
+            "node": ">=0.10.0"
+          },
+          "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+          "source": "https://registry.npmjs.org/react/19.3.1"
+        },
+        "react-dom": {
+          "version": "19.3.1",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+          "source": "https://registry.npmjs.org/react-dom/19.3.1"
+        },
+        "@types/react": {
+          "version": "19.3.0",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
+          "source": "https://registry.npmjs.org/%40types%2Freact/19.3.0"
+        },
+        "@types/react-dom": {
+          "version": "19.3.0",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+          "source": "https://registry.npmjs.org/%40types%2Freact-dom/19.3.0"
+        },
+        "@types/node": {
+          "version": "24.19.2",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==",
+          "source": "https://registry.npmjs.org/%40types%2Fnode/24.19.2"
+        },
+        "vite": {
+          "version": "7.3.7",
+          "license": "MIT",
+          "engines": {
+            "node": "^20.19.0 || >=22.12.0"
+          },
+          "integrity": "sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==",
+          "source": "https://registry.npmjs.org/vite/7.3.7"
+        },
+        "@vitejs/plugin-react": {
+          "version": "5.2.0",
+          "license": "MIT",
+          "engines": {
+            "node": "^20.19.0 || >=22.12.0"
+          },
+          "integrity": "sha512-YmKkfhOAi3wsB1PhJq5Scj3GXMn3WvtQ/JC0xoopuHoXSdmtdStOpFrYaT1kie2YgFBcIe64ROzMYRjCrYOdYw==",
+          "source": "https://registry.npmjs.org/%40vitejs%2Fplugin-react/5.2.0"
+        },
+        "@nestjs/common": {
+          "version": "11.2.7",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-CGOa0I/5Ac43ydfpjztozOrvgDWYBdY9ktkO0OrRqRo1d8n5cphtrTGYHOwKLMIel0BpSYZoQymJ9Dywv/BzLw==",
+          "source": "https://registry.npmjs.org/%40nestjs%2Fcommon/11.2.7"
+        },
+        "@nestjs/core": {
+          "version": "11.2.7",
+          "license": "MIT",
+          "engines": {
+            "node": ">= 20"
+          },
+          "integrity": "sha512-ynMkVOAEykJMtls1X+MQV3TNY6hrnMkyHowU8XY8R6UqM3tdqT4WNVtemQOmFrqHw3f85lbe765fcpZyjBOcqA==",
+          "source": "https://registry.npmjs.org/%40nestjs%2Fcore/11.2.7"
+        },
+        "@nestjs/platform-fastify": {
+          "version": "11.2.7",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-MdkxncTAQiuw5F9KJKUI1qgBRRGl+WAC+66NlAR63iFXVwH6OzVMlcTXdAB4luelUscpoEPMhB6djrAJ7Jc+Sw==",
+          "source": "https://registry.npmjs.org/%40nestjs%2Fplatform-fastify/11.2.7"
+        },
+        "fastify": {
+          "version": "5.12.7",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-v4pEPsTRPuqlDIYiQFB+BHjVN4SdHX9u0ABk0ZDUKbbdY1vsNryUd1j4Z+jQEZajvYIVk047Kimva9/AJ79GYw==",
+          "source": "https://registry.npmjs.org/fastify/5.12.7"
+        },
+        "reflect-metadata": {
+          "version": "0.2.2",
+          "license": "Apache-2.0",
+          "engines": {},
+          "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
+          "source": "https://registry.npmjs.org/reflect-metadata/0.2.2"
+        },
+        "rxjs": {
+          "version": "7.8.2",
+          "license": "Apache-2.0",
+          "engines": {},
+          "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==",
+          "source": "https://registry.npmjs.org/rxjs/7.8.2"
+        },
+        "pg": {
+          "version": "8.23.1",
+          "license": "MIT",
+          "engines": {
+            "node": ">=16.0.0"
+          },
+          "integrity": "sha512-aL96AHANtWjPLDOLqnhx+ngp9+UK7ETEU8VJrDCGvsSSi/mGLcWYsS6Herg7lmaBJe4uwrfqsa7gTEFaSizDoQ==",
+          "source": "https://registry.npmjs.org/pg/8.23.1"
+        },
+        "@types/pg": {
+          "version": "8.23.1",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==",
+          "source": "https://registry.npmjs.org/%40types%2Fpg/8.23.1"
+        },
+        "@playwright/test": {
+          "version": "1.64.1",
+          "license": "Apache-2.0",
+          "engines": {
+            "node": ">=20"
+          },
+          "integrity": "sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==",
+          "source": "https://registry.npmjs.org/%40playwright%2Ftest/1.64.1"
+        },
+        "@types/prop-types": {
+          "version": "15.7.15",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-F6bEyamV9jKGAFBEmlQnesRPGOQqS2+Uwi0Em15xenOxHaf2hv6L8YCVn3rPdPJOiJfPiCnLIRyvwVaqMY3MIw==",
+          "source": "https://registry.npmjs.org/%40types%2Fprop-types/15.7.15"
+        },
+        "prosemirror-keymap": {
+          "version": "1.2.3",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-4HucRlpiLd1IPQQXNqeo81BGtkY8Ai5smHhKW9jjPKRc2wQIxksg7Hl1tTI2IfT2B/LgX6bfYvXxEpJl7aKYKw==",
+          "source": "https://registry.npmjs.org/prosemirror-keymap/1.2.3"
+        },
+        "prosemirror-model": {
+          "version": "1.25.12",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-Ue2gTmXMa7EhpLNhC7J+h4+ykD8ha12K6rrZFFKKJHBForfIStw5gJ6Zrf1mqqAa9NmpmEB4wp9bKmA4eUVjWg==",
+          "source": "https://registry.npmjs.org/prosemirror-model/1.25.12"
+        },
+        "prosemirror-schema-basic": {
+          "version": "1.2.5",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-McBWhfgOfThyu3Nltbs8SOUbM4t/h0pxteibaaHd1QR4S+F1t0u7M1ETaCE6/cveFoF+2fowTIBNkJOyeZQjNg==",
+          "source": "https://registry.npmjs.org/prosemirror-schema-basic/1.2.5"
+        },
+        "prosemirror-state": {
+          "version": "1.4.4",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw==",
+          "source": "https://registry.npmjs.org/prosemirror-state/1.4.4"
+        },
+        "prosemirror-view": {
+          "version": "1.42.6",
+          "license": "MIT",
+          "engines": {},
+          "integrity": "sha512-3g25f6hKV2bBxo3puH3EcYWmmVNSH0iWmNsMVT7sugDSpA025jgpOLarcDWr39SdzPjYMaiYtRdNtXialPSjEQ==",
+          "source": "https://registry.npmjs.org/prosemirror-view/1.42.6"
+        },
+        "y-prosemirror": {
+          "version": "1.3.7",
+          "license": "MIT",
+          "engines": {
+            "npm": ">=8.0.0",
+            "node": ">=16.0.0"
+          },
+          "integrity": "sha512-NpM99WSdD4Fx4if5xOMDpPtU3oAmTSjlzh5U4353ABbRHl1HtAFUx6HlebLZfyFxXN9jzKMDkVbcRjqOZVkYQg==",
+          "source": "https://registry.npmjs.org/y-prosemirror/1.3.7"
+        },
+        "yjs": {
+          "version": "13.6.33",
+          "license": "MIT",
+          "engines": {
+            "npm": ">=8.0.0",
+            "node": ">=16.0.0"
+          },
+          "integrity": "sha512-q/UYvr1gOk4XII+Cu1CW2dINjYqJJFifTzogEaIARznrvX7uOlHsdTEXcnOBMuIsrCGEEKdNxi74kyMLZlKVfw==",
+          "source": "https://registry.npmjs.org/yjs/13.6.33"
+        },
+        "@carbon/react": {
+          "version": "1.118.0",
+          "license": "Apache-2.0",
+          "engines": {},
+          "integrity": "sha512-YmwU2HdxfixQkbj/eC6BTk6bM2BCSlV4MyeTAks0q4/GvL63KBH4Nu0ikyRYaCct/sddXR2wuAJXKDnxPTCeew==",
+          "source": "https://registry.npmjs.org/%40carbon%2Freact/1.118.0"
+        },
+        "sass": {
+          "version": "1.105.2",
+          "license": "MIT",
+          "engines": {
+            "node": ">=20.19.0"
+          },
+          "integrity": "sha512-KxW6ZKZiBKWK3ziQ4YZ3cpqo8/1TlHXE8t9nBNvGDZFoBFbk2MD7RacxYFs8zy8hzeFwpFYkVyAhboi47uYPEQ==",
+          "source": "https://registry.npmjs.org/sass/1.105.2"
+        }
+      }
+    },
+    "converterImage": "sha256:cdd5b590c66784c601355a22232d6f54d764d0ab1c43625578e7d5d7061647f3",
+    "python": "3.13.2"
+  },
+  "failedRuns": [
+    {
+      "log": "artifacts/stages101-110-quality-ui-failed.log",
+      "reason": "98/99 security passed; unstable teacher textarea accessible name fixed; failed run not PASS"
+    },
+    {
+      "log": "artifacts/stages101-110-quality-lint-failed.log",
+      "reason": "Two unused bindings; fixed; failed run not reported as PASS"
+    }
+  ],
+  "historicalEvidenceRestored": [
+    68,
+    69
+  ],
+  "currentRunHistoricalMeasurements": {
+    "68": {
+      "date": "2026-10-22T16:43:52.917Z",
+      "dataset": "synthetic two-page profile.pdf",
+      "blocks": 10,
+      "textRecall": 1,
+      "typeAccuracy": 0.8,
+      "typeCorrect": 8,
+      "threshold": 0.8,
+      "pages": 2,
+      "geometry": "baseline estimate; not exact glyph bounds",
+      "requiredReview": true
+    },
+    "69": {
+      "date": "2026-10-22T16:43:59.436Z",
+      "corpus": "one-page synthetic raster PDF",
+      "characters": 67,
+      "characterErrorRate": 0.04477611940298507,
+      "threshold": 0.25,
+      "blocks": 4,
+      "mandatoryReview": true,
+      "version": "vega-ocr-tesseract-5.3.0-v1",
+      "model": {
+        "ocr": true,
+        "coordinateSpace": "raster-pixels",
+        "tesseract": "tesseract 5.3.0",
+        "languages": [
+          "eng",
+          "rus"
+        ],
+        "modelSha256": {
+          "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+          "rus": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225"
+        }
+      }
+    }
+  },
+  "sources": {
+    "apps/api/src/modules/assets/coloring.routes.ts": {
+      "sha256": "259fa115f68931b2d019b4092261b6c60a810d74909efae8e8bd666e04246bae",
+      "bytes": 4288
+    },
+    "apps/api/src/modules/assets/education.routes.ts": {
+      "sha256": "2b95dbcaa885b550390a788d24d0608c7c3b5240a8de1a0da008f1e4a3ad503b",
+      "bytes": 4911
+    },
+    "apps/api/src/modules/assets/products.routes.ts": {
+      "sha256": "3d668a6e65ac799b0f189a155870a1e9d1965d3561ebedb2b3b0a34c20de7ed7",
+      "bytes": 3833
+    },
+    "apps/api/src/modules/assets/visual.routes.ts": {
+      "sha256": "d721cdcf51a24579e9e3457025478c5aebab18d41ccdc16308f3c4a0f699e230",
+      "bytes": 11447
+    },
+    "apps/api/src/modules/operations/ai.routes.ts": {
+      "sha256": "3d730b19ac376f3dccb8e3286e7fd7afd962ef383322cb9d6fe6c02a21c384d3",
+      "bytes": 9701
+    },
+    "apps/converter/vega_converter/__main__.py": {
+      "sha256": "840e1ce6832c7306da0d92cb802d7837d93af2d500a7f0ea6dea27ec336bb9a4",
+      "bytes": 7721
+    },
+    "apps/converter/vega_converter/preflight/coloring/__init__.py": {
+      "sha256": "cf50d5b2a2f41b3d8ce185b2c4d87ec2f04c949b50b6a0a88a122fb3118ff9ce",
+      "bytes": 2087
+    },
+    "apps/converter/vega_converter/renders/comics/__init__.py": {
+      "sha256": "083d7bcb9d0ccad193a958475705f1b5b86272945d70089ead0d88484094eafd",
+      "bytes": 3282
+    },
+    "apps/converter/vega_converter/renders/products/__init__.py": {
+      "sha256": "bb61225ec062f5b8585f7d66b5fe5d25eeac3fff39f4691b8015c39e86840a16",
+      "bytes": 1040
+    },
+    "apps/web/src/app/security.css": {
+      "sha256": "e99ea1b54e41f7c1f785aa695b1340d725da4268fa3c2b81605a09dfde96fe6c",
+      "bytes": 1236
+    },
+    "apps/web/src/features/coloring/ColoringEditor.tsx": {
+      "sha256": "263a79f3a668da0c4d23b7784fead6f15d6b72a1667e8e3eb1fe909e2e8de119",
+      "bytes": 16599
+    },
+    "apps/web/src/features/comics/lettering/LetteringEditor.tsx": {
+      "sha256": "8df3e1e3f6b779dcc56c90340c0bf3999578430f8e8973edb471100f923c12e9",
+      "bytes": 6130
+    },
+    "apps/web/src/features/comics/pages/ComicPages.tsx": {
+      "sha256": "2f27b85ba687126d46555c96df2cb714f2d79a015b50a1d6542c1695cc0c0746",
+      "bytes": 20782
+    },
+    "apps/web/src/features/education/EducationEditor.tsx": {
+      "sha256": "d35a54fea0500fa42af0fd4ca0991d15b6bf5078d2cd0ddbaef6f5aa04613a70",
+      "bytes": 18836
+    },
+    "apps/web/src/features/products/ProductsEditor.tsx": {
+      "sha256": "884ab0b0d837eead5bcde359369da7a62495a11a31a0e49ca10ca4ce551b86d0",
+      "bytes": 16988
+    },
+    "apps/web/src/features/projects/ProjectsScreen.tsx": {
+      "sha256": "13d19e9131d555b68820a4492e397791fa17c60cf230c9b004f585745d5aeef7",
+      "bytes": 23977
+    },
+    "apps/worker/src/adapters/studio-export.ts": {
+      "sha256": "57756f83c4c47dc886f83c9f23385109ead30b17a08871d06c9cbcfe946db19d",
+      "bytes": 12118
+    },
+    "apps/worker/src/adapters/studios/fonts.ts": {
+      "sha256": "4dd6f4d7facd254f4e35a35f78b1e32f4afefb7a703126ca155d65be4dfbc325",
+      "bytes": 1766
+    },
+    "database/migrations/0066_studio_exports.sql": {
+      "sha256": "a79fe0f7b6f531e6bac430edaf5df1e7e09fb01c007ed45c0bd304b31a47d0fd",
+      "bytes": 1341
+    },
+    "database/migrations/0067_coloring_documents.sql": {
+      "sha256": "b857be5b5fe9c5c8fee4d9addc436522c7045d1c89eb843e71fc30f82d1ee1cc",
+      "bytes": 1136
+    },
+    "database/migrations/0068_coloring_proposals.sql": {
+      "sha256": "a41bccb8c1dd6070e802eeb7f36b5d8909689d510bd4443890a9d31e94ef8bbd",
+      "bytes": 1284
+    },
+    "database/migrations/0069_product_documents.sql": {
+      "sha256": "88aad82b929648fae6403950d1ce397479e1e35de8456a6377a59905aa143409",
+      "bytes": 1138
+    },
+    "database/migrations/0070_rights_similarity.sql": {
+      "sha256": "30ed577c3707e8de0c30479b349e866a15bed96664010f9f7a5428086ec227bd",
+      "bytes": 1667
+    },
+    "database/migrations/0071_education_documents.sql": {
+      "sha256": "09bac79891bf01f217b7a92ab431380a73008e16afa2cfea41582703796b4fd0",
+      "bytes": 2302
+    },
+    "database/migrations/0072_education_generation.sql": {
+      "sha256": "915f1492a212fc6c737673a06c15a0e19499043f29f4d288d2e4cb1272b11a75",
+      "bytes": 1221
+    },
+    "docs/contracts/schemas/layout/product-document.schema.json": {
+      "sha256": "1f293a128deaefc7c84225a8edc84ec51476e0fe7d1b176605b6d83f235783df",
+      "bytes": 1107
+    },
+    "docs/contracts/schemas/visual/coloring-document.schema.json": {
+      "sha256": "6c2377e0e6148923c5563db1632136c2e3ec0cbdc59df7e343be711856d8856c",
+      "bytes": 1788
+    },
+    "packages/application/src/ai/coloring/service.ts": {
+      "sha256": "a3fb78f5c5527823be8a268f1a28670762a880fb2ed167f37c7ca41c8f195880",
+      "bytes": 6993
+    },
+    "packages/application/src/ai/comics/service.ts": {
+      "sha256": "0cdb220495b74db0af83c10a79650cb68fdf2e4abd6531aa96de13aad1f91442",
+      "bytes": 6254
+    },
+    "packages/application/src/ai/education/service.ts": {
+      "sha256": "f3d2ca6c00fa6a60d8058292e1fca6266bcef1f66a7ad70e7c8aa4eec8230d65",
+      "bytes": 9236
+    },
+    "packages/application/src/coloring/exports.ts": {
+      "sha256": "baeac95f52bda1ea49d514be8f3baab84f24fc712f155dbf4e6cbc0fe5a19771",
+      "bytes": 4200
+    },
+    "packages/application/src/coloring/service.ts": {
+      "sha256": "cf556834468e4002e6285f9339cff9ae958d25b194acedcc93aff8efc1ab91e7",
+      "bytes": 4741
+    },
+    "packages/application/src/comics/exports/service.ts": {
+      "sha256": "c95546f38e7fa14530b608f275a8c222f67545e9104560175624238fdf120f5c",
+      "bytes": 9981
+    },
+    "packages/application/src/comics/service.ts": {
+      "sha256": "07235ce3c909317bc79d0726c3fb2399b51008c509ffc4658fc97509453184ed",
+      "bytes": 8711
+    },
+    "packages/application/src/education/service.ts": {
+      "sha256": "69f65cb78a83972165833b5cc01fbfd9c4a49207fe5c0891aa69f5d6d72f4f08",
+      "bytes": 9067
+    },
+    "packages/application/src/education/validation/package.ts": {
+      "sha256": "67537690e3a5b8673a77f68b2c9b8c642b5ef31b49ed173a8770c492bf2e6487",
+      "bytes": 3607
+    },
+    "packages/application/src/index.ts": {
+      "sha256": "ac1321c2a3b543560df719bb0188488e3b75d71c6f06b225c6e2b9827299e2e4",
+      "bytes": 3097
+    },
+    "packages/application/src/operations/jobs/service.ts": {
+      "sha256": "fc9f25381f4e8c739a1efa08b6d35d228ec509aa30392ac06fc0952b14a714b3",
+      "bytes": 15855
+    },
+    "packages/application/src/products/exports.ts": {
+      "sha256": "b6982a7d9f8ca2c19bb7b9af07094a2dd5dbf0eb454514bd5dd94f55325f92eb",
+      "bytes": 3675
+    },
+    "packages/application/src/products/service.ts": {
+      "sha256": "9d4d05f16b3f904b93e69a25bc688c95b21657397d29d15464457030f420c794",
+      "bytes": 5188
+    },
+    "packages/application/src/rights/findings/service.ts": {
+      "sha256": "e1b078b0b4d2e792c6afcb84aa687ecf5f8235933de23022f19347427143d485",
+      "bytes": 5054
+    },
+    "packages/domain/src/ai/registry.ts": {
+      "sha256": "e4d9af0705f8dcfe3cbdf439c536c4933fdcc1d7662f0ad6eaa55461529d2971",
+      "bytes": 2379
+    },
+    "packages/domain/src/coloring/index.ts": {
+      "sha256": "e9a7ed66a016fd5291aae993643aa549aab5a51417aee5d417613282cc1c09e0",
+      "bytes": 5338
+    },
+    "packages/domain/src/coloring/preflight.ts": {
+      "sha256": "8f16105a44784a93cbad5e2be1270d60588d8d2670b249ef12339306eefc37c5",
+      "bytes": 3171
+    },
+    "packages/domain/src/comics/index.ts": {
+      "sha256": "3d6bf5b87fd30dfff2d3d8af2c496e29030a361d7d2ce7a1b30282df5b694a45",
+      "bytes": 10828
+    },
+    "packages/domain/src/comics/lettering.ts": {
+      "sha256": "3cde81756e49a2a4b1396e3c1d03163c7c0f7aaf66db4570b4af74512e4ff8f8",
+      "bytes": 4335
+    },
+    "packages/domain/src/education/index.ts": {
+      "sha256": "4ae2565afe6a2cac2a2f2432c79e939538dc5b03944b5b8f77e21efa8408c28b",
+      "bytes": 5603
+    },
+    "packages/domain/src/index.ts": {
+      "sha256": "9214ea51fc157dfa7217ce81444d840dda3b9b99bc87811c29ccebf7848ef68d",
+      "bytes": 889
+    },
+    "packages/domain/src/products/index.ts": {
+      "sha256": "3b1611b2782b318e56dcf06fdb35cd95d6a86f4a973980fad8eb9c8fa418e5d8",
+      "bytes": 7266
+    },
+    "tests/e2e/comics.spec.ts": {
+      "sha256": "44250e0daea350132be20aea95a53a3adcf87fb24179d8ff39107a8872144571",
+      "bytes": 2515
+    },
+    "tests/fixtures/studios/coloring/invalid.json": {
+      "sha256": "25cde4951796e1689484dd5ffec5036c4e3792422f36abd64f9e510e84de5c01",
+      "bytes": 596
+    },
+    "tests/fixtures/studios/coloring/valid.json": {
+      "sha256": "ad8bc72a1ed57f2c8898d060845c23587003a00544df7322a8fac5276bb08d88",
+      "bytes": 608
+    },
+    "tests/fixtures/studios/education/leakage-cases.json": {
+      "sha256": "5f252bf2e7ae04b9678c5f0fa308fb03b402903c05d5ae1465b31ced33c33890",
+      "bytes": 1221
+    },
+    "tests/fixtures/studios/education/learner.json": {
+      "sha256": "6264db315ff76cd6f7d9ad60d09024c9fb1118586b9fdee00b9cdc6f30200bc7",
+      "bytes": 1152
+    },
+    "tests/integration/comics/layout.ts": {
+      "sha256": "08ffa4f3a0b1d129de58c7282cfefa8b25c3fdbe239dcc5726dcd07c8f8a8d94",
+      "bytes": 12599
+    },
+    "tests/integration/studios/coloring-exports.ts": {
+      "sha256": "757493c07405e26299fcb8244c8ef34e4ffaf8863c155534a5ccbe82a3e32b44",
+      "bytes": 4747
+    },
+    "tests/integration/studios/coloring-generation.ts": {
+      "sha256": "b374be43f47bfa893a9086b52ed7b7ee9432dfac304c6121d59b8c13d337406c",
+      "bytes": 4003
+    },
+    "tests/integration/studios/coloring.ts": {
+      "sha256": "5582834281c13f978453b90badf1a243bcb4f3cc6e758164ef35971166f37477",
+      "bytes": 4564
+    },
+    "tests/integration/studios/education-generation.ts": {
+      "sha256": "180679d1884a4f66812d213481c23511e151f364863384546ae5377112b87ae8",
+      "bytes": 7516
+    },
+    "tests/integration/studios/education.ts": {
+      "sha256": "4f5655e3292f423fca2aa3926f6e5a13314407e34a9f7869d969a14b75c63302",
+      "bytes": 6570
+    },
+    "tests/integration/studios/preflight_test.py": {
+      "sha256": "7200a54de12ee9462dcc19306d7ca7c577a6ddb0ebfb4f983c9e902bb707cfe1",
+      "bytes": 1785
+    },
+    "tests/integration/studios/product-exports.ts": {
+      "sha256": "3c13a427a525e39afbc3002d51dc2e323a8ccdd9834d39f9f4230e272407b98c",
+      "bytes": 4444
+    },
+    "tests/integration/studios/products.ts": {
+      "sha256": "4baba3ae40bfa0695520b9771bc673b02a7885a10da360b518e5e1b28484c79e",
+      "bytes": 3823
+    },
+    "tests/integration/visual/generation.ts": {
+      "sha256": "0e5a3487d7b8a5f0c4cab1d571820af1928ffbef0d3c8e560087d18a03337e37",
+      "bytes": 9777
+    },
+    "tests/security/identity.test.ts": {
+      "sha256": "3be5560d0f7c8f750e2414edb82321e6ec9d063764a6b9e0580b8d0488a5022d",
+      "bytes": 90581
+    },
+    "tools/operator/run-safe-worker.ts": {
+      "sha256": "25da13dd09b22a1b5626b86bd4a79d9380f10cc31054149fa8aa4ae69e53b610",
+      "bytes": 8628
+    }
+  },
+  "artifacts": {
+    "artifacts/stage103/comic.editable.zip": {
+      "sha256": "214bf1249484270e3c626878a06f7cb3fd9cf86900a22bb255142d5791bbb741",
+      "bytes": 1228
+    },
+    "artifacts/stage103/comic.pdf": {
+      "sha256": "42c561da4f30b6716e274f844a995da45c1cb9726db772727668ab2c4a8a35b1",
+      "bytes": 10261
+    },
+    "artifacts/stage103/comic.png.zip": {
+      "sha256": "5999bacf9ccf7a17dd45de9317ce4d44b86f327ec9c2c4d0de66ff752592b7c4",
+      "bytes": 6745
+    },
+    "artifacts/stage103/comic.web.zip": {
+      "sha256": "16f2409e8c49f03685036ac745e89132de27d0f1989facf12ef3ed71b0c39d3d",
+      "bytes": 502116
+    },
+    "artifacts/stage103/final-page-1.png": {
+      "sha256": "6d7621a9a69f731fad60b39253a5df431da670031acbff9348232e1dd257f767",
+      "bytes": 6340
+    },
+    "artifacts/stage103/final-page-2.png": {
+      "sha256": "c933ddcc9bc8971a82aa46737267607faeb4f00177ff7f6bcf4688fdb83630cd",
+      "bytes": 2905
+    },
+    "artifacts/stage103/manhwa.web.zip": {
+      "sha256": "d361d5e5c6f78af6e9b5e0779944ef8ded6b1f21a3dfd9cd933645172a714116",
+      "bytes": 501244
+    },
+    "artifacts/stage103/page-1.png": {
+      "sha256": "83173b208e1b69a9ca3c9964fd0a324d12a01a1921b723e8ea6941e2a13261bb",
+      "bytes": 8438
+    },
+    "artifacts/stage103/page-2.png": {
+      "sha256": "e602c00e0d3ca0c66ea53d560050c1526db797ce2dde91a5de2777f218950395",
+      "bytes": 4112
+    },
+    "artifacts/stage104/coloring.svg": {
+      "sha256": "1f606d7696b196e444cd7933288444212c4c435f4a02e169a9e1b8b960cd127b",
+      "bytes": 365
+    },
+    "artifacts/stage104/editor.png": {
+      "sha256": "1236e7bf6931b5de842a6803ffee695048ee3b4e463a16b4c7864cfb2689eeb9",
+      "bytes": 62421
+    },
+    "artifacts/stage105/invalid.json": {
+      "sha256": "6fc95da221d39aac8cb14f3b4b214673adb7d2390b6be6718c646cf460926974",
+      "bytes": 596
+    },
+    "artifacts/stage105/preflight.json": {
+      "sha256": "19a32179d26730fba2a4f9a94b1711121a93743f7857d38c19bbe79e74b60e61",
+      "bytes": 674
+    },
+    "artifacts/stage105/valid.json": {
+      "sha256": "203559a9344d831494acf6879d3b3c437c489919877d9134bd294f3c700015a1",
+      "bytes": 608
+    },
+    "artifacts/stage106/coloring.pdf": {
+      "sha256": "c476aa624c40c83e10ef5fe6ad8b98e82784656507757ba622f4559df08709dc",
+      "bytes": 11507
+    },
+    "artifacts/stage106/coloring.png": {
+      "sha256": "365ed777647af2fe90c114b5414d101ceeb11c8b95969e09ce5ee06e3a3e2d04",
+      "bytes": 10487
+    },
+    "artifacts/stage106/coloring.svg": {
+      "sha256": "a0f4fe55cdf6137bbaa0f42b7569bc9679c69e62782548ce483eea578abb6e8e",
+      "bytes": 300306
+    },
+    "artifacts/stage106/final-page-1.png": {
+      "sha256": "b7b1b455548b2d5aac7014af0455d5a11753f0cfb1eef9ebcd2e9784bffb0a95",
+      "bytes": 2988
+    },
+    "artifacts/stage106/overlay.svg": {
+      "sha256": "954e3ad2a7ca4474b00a7514bab362901d2cecc1a1d8fc0889ff0358be97a536",
+      "bytes": 300582
+    },
+    "artifacts/stage106/page-1.png": {
+      "sha256": "f780f351ff7a97b1f1f3b917f7c4a2f5b844de73b1f68ab5d132cb586ab9a0cd",
+      "bytes": 2059
+    },
+    "artifacts/stage106/pdf.manifest.json": {
+      "sha256": "2b808e4601fb148c824a932030e0d0503054a600ef8ecc4a087003a08c0d07da",
+      "bytes": 1690
+    },
+    "artifacts/stage106/png.manifest.json": {
+      "sha256": "2b808e4601fb148c824a932030e0d0503054a600ef8ecc4a087003a08c0d07da",
+      "bytes": 1690
+    },
+    "artifacts/stage106/svg.manifest.json": {
+      "sha256": "2b808e4601fb148c824a932030e0d0503054a600ef8ecc4a087003a08c0d07da",
+      "bytes": 1690
+    },
+    "artifacts/stage107/editor.png": {
+      "sha256": "967d26d0a4a46bf33cc2985c03693c7fc3264ed391c29e1dd55f7f53703fc54d",
+      "bytes": 100527
+    },
+    "artifacts/stage107/mockup.svg": {
+      "sha256": "12bf936764141b2be893628768a363af061d1f2f92f66d0325ff6c176617d11d",
+      "bytes": 626
+    },
+    "artifacts/stage108/final-page-1.png": {
+      "sha256": "a5239ae72823647443c767c7b0d08c0b8d147ee13ddad33e9dff357542d1eb92",
+      "bytes": 8706
+    },
+    "artifacts/stage108/finding.json": {
+      "sha256": "b23c68ab1b43bf42e10d8ba51e7c1bf4f4793bd6168ba12e4cf4d78615e2346c",
+      "bytes": 1505
+    },
+    "artifacts/stage108/page-1.png": {
+      "sha256": "14ae6c38f39a4039940039116d58d85cfce1dfb76c336620e5ad444ef9dd2675",
+      "bytes": 6931
+    },
+    "artifacts/stage108/pdf.manifest.json": {
+      "sha256": "9384950d7bcca2c29d30c9c3a08144442bcf72d01b4b8d910f208b00db9cb874",
+      "bytes": 2724
+    },
+    "artifacts/stage108/png.manifest.json": {
+      "sha256": "9384950d7bcca2c29d30c9c3a08144442bcf72d01b4b8d910f208b00db9cb874",
+      "bytes": 2724
+    },
+    "artifacts/stage108/product.pdf": {
+      "sha256": "4f11d5a4551558c94980bc94b34d80d9a13d22c8c8dee9ad31f6696939e5d6e7",
+      "bytes": 6493
+    },
+    "artifacts/stage108/product.png": {
+      "sha256": "b79e26aa82ef7d081834801800f9d52a7c2cd0e5f32ffcfb59451ab14db88191",
+      "bytes": 13348
+    },
+    "artifacts/stage108/product.svg": {
+      "sha256": "3e597e8f54a0cb2181d2efdea8a570fa96ed558eea11709dfb6820c4051f7188",
+      "bytes": 300583
+    },
+    "artifacts/stage108/svg.manifest.json": {
+      "sha256": "9384950d7bcca2c29d30c9c3a08144442bcf72d01b4b8d910f208b00db9cb874",
+      "bytes": 2724
+    },
+    "artifacts/stage109/editor.png": {
+      "sha256": "41620d702e93fbab2bea98acf5c0473c3fd7e0840b0f7b3a34f31adef5631aa6",
+      "bytes": 95031
+    },
+    "artifacts/stage109/learner.json": {
+      "sha256": "5c13e3b0c12c04349564f4f788d63276796ab1a5f3dff8289ca7b6f8053a4b37",
+      "bytes": 752
+    },
+    "artifacts/stage110/learner.json": {
+      "sha256": "8bda2ef26a3fe68a17ef6ee8efd58a7cdba2277a84263c8258d9e5c21390b71e",
+      "bytes": 2065
+    },
+    "artifacts/stage110/validation.json": {
+      "sha256": "d4c38d40b2014c5f8567c8a81b0c9fb76a0669b4dc65d8f0f007996d6d522101",
+      "bytes": 1621
+    },
+    "artifacts/stages101-110-build-final.log": {
+      "sha256": "ff7eb832f9351bd26cb31fff894a78bdf7c8f43628144b259bb2592bfc2ecd5d",
+      "bytes": 10842
+    },
+    "artifacts/stages101-110-build.log": {
+      "sha256": "85f474c162dfe7893ee2593e439d834a0c85337e620e1c0722f767b876c33d3c",
+      "bytes": 10842
+    },
+    "artifacts/stages101-110-converter-final.log": {
+      "sha256": "2ac48232a128879f38b3bb675f57d8d4ce1d4e0b358dda7e8bf60aeacdf26fe5",
+      "bytes": 1487
+    },
+    "artifacts/stages101-110-format-final.log": {
+      "sha256": "90411005470846ebdb8193e328c34a384ac49f20b3ebf4c021d0b14b656fed28",
+      "bytes": 2929
+    },
+    "artifacts/stages101-110-format-latest.log": {
+      "sha256": "aed8c89aa1c0f0b6091c26614c3f73a10de41700a974725e1bbac2dbf5c19a5d",
+      "bytes": 261
+    },
+    "artifacts/stages101-110-format-renderer.log": {
+      "sha256": "c3f25ba13540ee997bacc84e657cda030b95cafc47cf862c2bf92e3689f0fad3",
+      "bytes": 49
+    },
+    "artifacts/stages101-110-format-tests.log": {
+      "sha256": "0e98cfcaffbc82fc3ee98538bda176e6cd74e55f11e82621fc452954d0066ab5",
+      "bytes": 141
+    },
+    "artifacts/stages101-110-format-ui-fix.log": {
+      "sha256": "1296bc71bb20a8aedccf369a69b9d0cc090ceb2066f24504029e7a257d93fedb",
+      "bytes": 104
+    },
+    "artifacts/stages101-110-format.log": {
+      "sha256": "b25f9cc831c08afb1c2e50ed14a00d546a1f82c6cbc54899fa539b741df2f0c1",
+      "bytes": 2315
+    },
+    "artifacts/stages101-110-lint.log": {
+      "sha256": "f25bd4bbbaa01ad33ef0514420014585b36dfecd61c26e6ab2388eeb38ef6047",
+      "bytes": 454
+    },
+    "artifacts/stages101-110-migrate-repeat.log": {
+      "sha256": "1f4c69628ad028827807f88545187770d7111fc7f160c1ce4f36d814bccae94a",
+      "bytes": 132
+    },
+    "artifacts/stages101-110-preflight.log": {
+      "sha256": "de16d98f6a787fb6ead41a534523483e56304f6e432c5fa90fdbed195ab50c6a",
+      "bytes": 437
+    },
+    "artifacts/stages101-110-quality-lint-failed.log": {
+      "sha256": "e07ac80645dbee59f985eff1980ad9aa23506b66449b22b175ead39a1293517b",
+      "bytes": 3934
+    },
+    "artifacts/stages101-110-quality-ui-failed.log": {
+      "sha256": "09e29090f7c5899b999514544ef0c039ff305ec0dfc96c24d245cf82dd4e8490",
+      "bytes": 47316
+    },
+    "artifacts/stages101-110-quality.log": {
+      "sha256": "6bfb6bfd33ad74d3287c65358f04c690bb66250cae38be8c923842bf80b24fb3",
+      "bytes": 31848
+    },
+    "artifacts/stages101-110-raster.log": {
+      "sha256": "308c33a11244ff59fa0b46b54da54566b39c777af1c92359e310afd319e96cc3",
+      "bytes": 477
+    },
+    "artifacts/stages101-110-services.log": {
+      "sha256": "d02c40cec8d62ddd623351db4241511659b73d912a772128069a3645b3b463c6",
+      "bytes": 684
+    },
+    "artifacts/stages101-110-targeted.log": {
+      "sha256": "a7482df138ebf974adf83c35f5b683133bd0edd6967780db356f4f17de36b316",
+      "bytes": 1046
+    },
+    "artifacts/stages101-110-typecheck.log": {
+      "sha256": "440d35ad1a037e7d7029df6860636fb50401df4704eac42ae3255afec86f936f",
+      "bytes": 1297
+    },
+    "artifacts/stages101-110-web-final.log": {
+      "sha256": "3aeb76c27e2f0de9e867b98852b8936b1856e8bf28e62c5098d5fa442543874f",
+      "bytes": 8606
+    },
+    "artifacts/stages101-110-final-qa.json": {
+      "sha256": "25037386bbee6492f28721135e24de21e9654b5864b0c51314c9ddb95d6722ad",
+      "bytes": 697
+    },
+    "artifacts/quality/latest.json": {
+      "sha256": "11005a4fbcd23da1d98035cc1471fe11aff79edab9e52af0bfcd9ab1abc70ceb",
+      "bytes": 1848
+    },
+    "artifacts/stage101-unit.log": {
+      "sha256": "3a6cad79462b3a494f255c973147c83974a14e35c108b80a435718bac9fdbbc1",
+      "bytes": 232
+    },
+    "artifacts/stage101-test.log": {
+      "sha256": "cafdd664592f5101c77f6538f1e091433f13d643a859ecaec2d1fd3cb79ab3ce",
+      "bytes": 223
+    },
+    "artifacts/stage102-test.log": {
+      "sha256": "202dd9f44205f21565b51b53807a9de7b594eed8850dee18026a991cf076ca8f",
+      "bytes": 228
+    },
+    "artifacts/stage103-test.log": {
+      "sha256": "714eba7555b296e02b991c5645b4b2193d3349cfb533c08564c7342c09277823",
+      "bytes": 225
+    },
+    "artifacts/stage104-test.log": {
+      "sha256": "93194fea89ba49518e7286aa9117d16942bfcd2dbf916662f8cbca35a3ddf40e",
+      "bytes": 209
+    },
+    "artifacts/stage105-test.log": {
+      "sha256": "8824ea0e9c71211007620698d29a8e96c6087e124cf03b4bda37273e0bc6378c",
+      "bytes": 233
+    },
+    "artifacts/stage106-test.log": {
+      "sha256": "f58f78d80430e603c90fa682aae89b1b544a76966e2fef3439060d2e7ccc99fb",
+      "bytes": 219
+    },
+    "artifacts/stage107-test.log": {
+      "sha256": "f3231fb920607c5deee7766b13c6a0bb0855bea6102adfd0669587ea01829938",
+      "bytes": 220
+    },
+    "artifacts/stage108-test.log": {
+      "sha256": "aa739067eeaf57ec93405ca717e7d42c1646b41e93e77f3b167e78aa3f7eb4e6",
+      "bytes": 224
+    },
+    "artifacts/stage109-test.log": {
+      "sha256": "11d63d168f05d42546814e15c289e5c908d113024aafe9293e1c4d3e5b25c6df",
+      "bytes": 227
+    },
+    "artifacts/stage110-test.log": {
+      "sha256": "c022a803e95c23ac188469a27cced3a07caf50c15f1f353b4e1460a3e05777ef",
+      "bytes": 237
+    }
+  }
+}

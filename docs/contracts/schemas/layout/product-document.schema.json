@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vega:product-document:v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "title",
+    "template",
+    "widthMm",
+    "heightMm",
+    "displayUnit",
+    "profile",
+    "objects"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "template": {
+      "enum": [
+        "cover",
+        "poster",
+        "clothing",
+        "mug",
+        "sticker",
+        "puzzle"
+      ]
+    },
+    "displayUnit": {
+      "enum": [
+        "mm",
+        "in"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "name",
+        "ppi",
+        "icc",
+        "mirror",
+        "bleedMm",
+        "trim",
+        "safe",
+        "print",
+        "cutPath"
+      ]
+    },
+    "objects": {
+      "type": "array",
+      "maxItems": 1000
+    }
+  },
+  "$comment": "Runtime validator checks mm dimensions, finite masks, unique IDs, safe paths, fonts, exact clean assets. Preview artifactType mockup is never a production artifact."
+}

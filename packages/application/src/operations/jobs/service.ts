@@ -43,10 +43,18 @@ export type JobSummary = Pick<
 export class Jobs {
   constructor(readonly projects: Projects) {}
   async releaseLocalBudget(c: PoolClient, actor: Actor, job: Pick<Job, 'id' | 'kind'>) {
-    if (job.kind !== 'visual.generate') return;
+    if (
+      ![
+        'visual.generate',
+        'coloring.generate',
+        'education.learner.generate',
+        'education.key.generate',
+      ].includes(job.kind)
+    )
+      return;
     const row = (
       await c.query<{ reservation_id: string }>(
-        'SELECT reservation_id FROM visual_proposals WHERE organization_id=$1 AND job_id=$2',
+        `SELECT reservation_id FROM ${job.kind === 'visual.generate' ? 'visual_proposals' : job.kind === 'coloring.generate' ? 'coloring_proposals' : 'education_generation'} WHERE organization_id=$1 AND job_id=$2`,
         [actor.organizationId, job.id],
       )
     ).rows[0];
@@ -93,9 +101,18 @@ export class Jobs {
       actor,
       job.project_id,
       write
-        ? ['screenplay.export', 'director.export', 'book.export'].includes(job.kind)
+        ? ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(
+            job.kind,
+          )
           ? 'works.export'
-          : ['ai.generate', 'director.generate', 'visual.generate'].includes(job.kind)
+          : [
+                'ai.generate',
+                'director.generate',
+                'visual.generate',
+                'coloring.generate',
+                'education.learner.generate',
+                'education.key.generate',
+              ].includes(job.kind)
             ? 'ai.run'
             : 'works.write'
         : 'works.read',
@@ -109,7 +126,53 @@ export class Jobs {
     job: Pick<Job, 'id' | 'kind' | 'project_id'>,
     write: boolean,
   ) {
-    if (job.kind === 'visual.generate') {
+    if (job.kind === 'studio.export') {
+      await this.projects.load(c, actor, job.project_id, 'works.export');
+      const row = (
+        await c.query(
+          'SELECT document FROM studio_exports WHERE organization_id=$1 AND job_id=$2',
+          [actor.organizationId, job.id],
+        )
+      ).rows[0];
+      if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+      for (const mapping of row.document.content.panelSources ?? []) {
+        const ref = mapping.source;
+        if (ref.kind === 'revision' || ref.kind === 'director')
+          await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+            organizationId: actor.organizationId,
+            projectId: job.project_id,
+            workId: ref.workId,
+          });
+      }
+      return;
+    }
+    if (
+      [
+        'visual.generate',
+        'coloring.generate',
+        'education.learner.generate',
+        'education.key.generate',
+      ].includes(job.kind)
+    ) {
+      if (job.kind === 'education.key.generate')
+        await this.projects.load(c, actor, job.project_id, 'works.approve');
+      if (job.kind.startsWith('education.')) {
+        const row = (
+          await c.query(
+            `SELECT d.document FROM education_generation g JOIN education_documents d ON d.id=(g.request->>'learnerRevisionId')::uuid AND d.organization_id=g.organization_id AND d.project_id=g.project_id WHERE g.organization_id=$1 AND g.job_id=$2`,
+            [actor.organizationId, job.id],
+          )
+        ).rows[0];
+        if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+        for (const task of row.document.tasks)
+          for (const ref of task.sources)
+            if (ref.kind === 'revision' || ref.kind === 'director')
+              await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+                organizationId: actor.organizationId,
+                projectId: job.project_id,
+                workId: ref.workId,
+              });
+      }
       await this.projects.access.require(
         c,
         this.projects.principal(actor),
@@ -152,7 +215,7 @@ export class Jobs {
       await this.projects.access.require(
         c,
         principal,
-        ['screenplay.export', 'director.export', 'book.export'].includes(job.kind)
+        ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(job.kind)
           ? 'works.export'
           : 'ai.run',
         scope,
@@ -160,7 +223,15 @@ export class Jobs {
     await this.projects.access.require(
       c,
       principal,
-      write && ['ai.generate', 'director.generate', 'visual.generate'].includes(job.kind)
+      write &&
+        [
+          'ai.generate',
+          'director.generate',
+          'visual.generate',
+          'coloring.generate',
+          'education.learner.generate',
+          'education.key.generate',
+        ].includes(job.kind)
         ? 'works.write'
         : 'works.read',
       scope,
@@ -246,9 +317,18 @@ export class Jobs {
             c,
             actor,
             j.project_id,
-            ['screenplay.export', 'director.export', 'book.export'].includes(j.kind)
+            ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(
+              j.kind,
+            )
               ? 'works.export'
-              : ['ai.generate', 'director.generate', 'visual.generate'].includes(j.kind)
+              : [
+                    'ai.generate',
+                    'director.generate',
+                    'visual.generate',
+                    'coloring.generate',
+                    'education.learner.generate',
+                    'education.key.generate',
+                  ].includes(j.kind)
                 ? 'ai.run'
                 : 'works.write',
           );

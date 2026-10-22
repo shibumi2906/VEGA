@@ -43,3 +43,32 @@
 .vega-image-editor canvas {
   margin: 1rem 0;
 }
+
+.vega-studio label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.4rem;
+  max-width: 100%;
+}
+.vega-studio label input,
+.vega-studio label select {
+  max-width: 20rem;
+}
+.vega-studio textarea {
+  min-height: 5rem;
+  min-width: 16rem;
+  max-width: 100%;
+}
+.vega-studio table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.vega-studio table input {
+  max-width: 10rem;
+}
+.vega-studio pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

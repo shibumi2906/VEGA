@@ -1,15 +1,20 @@
+import { ChromeStudioRenderer } from '../../../apps/worker/src/adapters/studio-export.js';
+import { writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { chromium, expect } from '@playwright/test';
 import {
   Comics,
+  ComicExports,
   Books,
   ImageEdits,
   type Actor,
   type IdentityService,
 } from '../../../packages/application/dist/index.js';
 import {
+  replaceLanguage,
+  letteringIssues,
   comicContainers,
   comicReadingOrder,
   type ComicDocument,
@@ -92,6 +97,46 @@ export async function verifyComics(
         ).rows[0].n,
       ),
     before = await count();
+  const language = {
+    id: randomUUID(),
+    language: 'ar',
+    direction: 'rtl' as const,
+    adaptation: 'explicit-rtl' as const,
+    objects: [
+      {
+        id: randomUUID(),
+        panelId: first,
+        kind: 'speech' as const,
+        text: 'مرحبا',
+        x: 2,
+        y: 2,
+        width: 70,
+        height: 30,
+        fontSize: 6,
+        order: 0,
+        path: '',
+      },
+    ],
+  };
+  const translated = replaceLanguage(doc, language);
+  assert.deepEqual(translated.imageLayers, doc.imageLayers);
+  assert.deepEqual(translated.issues, doc.issues);
+  const textSaved = await comics.save(actor, f.project.id, {
+    document: translated,
+    comicId: current.comicId,
+    expectedVersion: current.version,
+  });
+  const reopened = await comics.get(actor, f.project.id, textSaved.id);
+  assert.equal(reopened.document.languageLayers![0]!.objects[0]!.text, 'مرحبا');
+  assert.equal(reopened.imageLayers[0]!.approved, true);
+  assert.equal(await count(), before);
+  const overflow = structuredClone(translated);
+  overflow.languageLayers![0]!.objects[0]!.text = 'Overflow '.repeat(300);
+  assert.ok(letteringIssues(overflow).some((i) => i.code === 'TEXT_OVERFLOW'));
+  const unsafe = structuredClone(language);
+  unsafe.objects[0]!.path = '<script>alert(1)</script>';
+  assert.throws(() => replaceLanguage(doc, unsafe), /UNSAFE/);
+  current = textSaved;
   const original = current;
   current = await comics.command(actor, f.project.id, current.id, {
     expectedVersion: current.version,
@@ -188,6 +233,76 @@ export async function verifyComics(
     await browser.close();
   }
   assert.equal(await count(), before);
+  await f.works.projects.run(actor, (c) =>
+    c.query(
+      "INSERT INTO access_grants(id,organization_id,principal_kind,principal_id,action,effect,project_id,created_by) VALUES($1,$2,'user',$3,'works.export','allow',$4,$3)",
+      [randomUUID(), actor.organizationId, actor.userId, f.project.id],
+    ),
+  );
+  const exports = new ComicExports(comics, new ChromeStudioRenderer());
+  await mkdir('artifacts/stage103', { recursive: true });
+  for (const format of ['pdf', 'png', 'web', 'editable']) {
+    const job = await exports.create(actor, f.project.id, current.id, format, language.id),
+      claim = await exports.jobs.claim(actor, randomUUID());
+    assert.equal(claim!.id, job.id);
+    await exports.execute(actor, {
+      id: job.id,
+      workerId: claim!.lease_owner!,
+      token: claim!.fencing_token,
+    });
+    const result = await exports.get(actor, job.id);
+    assert.equal(result.state, 'completed');
+    const bytes = Buffer.from(result.bytes!, 'base64');
+    assert.equal(
+      bytes.subarray(0, format === 'pdf' ? 4 : 2).toString(),
+      format === 'pdf' ? '%PDF' : 'PK',
+    );
+    await writeFile(
+      'artifacts/stage103/comic.' + (format === 'pdf' ? 'pdf' : format + '.zip'),
+      bytes,
+    );
+    const noText = await exports.create(actor, f.project.id, current.id, format, null);
+    assert.equal(noText.artworkHash, job.artworkHash);
+    await new (await import('../../../packages/application/dist/index.js')).JobRecovery(
+      exports.jobs,
+    ).cancel(actor, noText.id);
+  }
+  const verticalExport = await exports.create(actor, f.project.id, vertical.id, 'web', null),
+    verticalClaim = await exports.jobs.claim(actor, randomUUID());
+  assert.equal(verticalClaim!.id, verticalExport.id);
+  await exports.execute(actor, {
+    id: verticalExport.id,
+    workerId: verticalClaim!.lease_owner!,
+    token: verticalClaim!.fencing_token,
+  });
+  const verticalArtifact = await exports.get(actor, verticalExport.id);
+  await writeFile(
+    'artifacts/stage103/manhwa.web.zip',
+    Buffer.from(verticalArtifact.bytes!, 'base64'),
+  );
+  const renderer = new ChromeStudioRenderer();
+  const bad = (await comics.get(actor, f.project.id, current.id)).document;
+  bad.languageLayers![0]!.objects[0]!.text = '😀';
+  const badRow = await comics.save(actor, f.project.id, { document: bad, expectedVersion: 0 });
+  await comics.approveImage(actor, f.project.id, badRow.id, layerId);
+  const badJob = await exports.create(actor, f.project.id, badRow.id, 'pdf', language.id),
+    badClaim = await exports.jobs.claim(actor, randomUUID());
+  await assert.rejects(
+    exports.execute(actor, {
+      id: badJob.id,
+      workerId: badClaim!.lease_owner!,
+      token: badClaim!.fencing_token,
+    }),
+    /GLYPH_MISSING/,
+  );
+  await new (await import('../../../packages/application/dist/index.js')).JobRecovery(
+    exports.jobs,
+  ).fail(
+    actor,
+    { id: badJob.id, workerId: badClaim!.lease_owner!, token: badClaim!.fencing_token },
+    'schema',
+  );
+  assert.ok(renderer);
   await f.works.projects.lifecycle(actor, f.project.id, 'archive', 1);
   await assert.rejects(
     comics.save(actor, f.project.id, { document: doc, expectedVersion: 0 }),

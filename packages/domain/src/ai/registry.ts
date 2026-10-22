@@ -5,6 +5,9 @@ export const aiCapabilities = [
   'director.plan',
   'book.chapter',
   'image.variant',
+  'coloring.lineart',
+  'education.learner',
+  'education.key',
 ] as const;
 export type AiCapability = (typeof aiCapabilities)[number];
 export interface ModelRoute {

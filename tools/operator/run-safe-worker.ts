@@ -1,3 +1,7 @@
+import { Education, EducationGeneration } from '../../packages/application/dist/index.js';
+import { Coloring, ColoringGeneration } from '../../packages/application/dist/index.js';
+import { ChromeStudioRenderer } from '../../apps/worker/src/adapters/studio-export.js';
+import { ComicExports, Comics } from '../../packages/application/dist/index.js';
 import { S3Storage } from '../../packages/platform/src/index.js';
 import { localEnvironment } from '../dev/services.mjs';
 import { ChromeBookRenderer } from '../../apps/worker/src/adapters/book-export.js';
@@ -95,7 +99,54 @@ try {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      if (job.kind === 'visual.generate') {
+      if (['education.learner.generate', 'education.key.generate'].includes(job.kind)) {
+        const rights = new Rights(
+          new Assets(
+            batchAi.works.projects,
+            new S3Storage(
+              'http://127.0.0.1:19000',
+              'vega-assets',
+              'vega_local',
+              localEnvironment().VEGA_OBJECT_PASSWORD!,
+            ),
+          ),
+        );
+        await new EducationGeneration(new Education(rights), batchAi).execute(actor, {
+          id: job.id,
+          workerId: job.lease_owner!,
+          token: job.fencing_token,
+        });
+      } else if (job.kind === 'coloring.generate') {
+        const rights = new Rights(
+          new Assets(
+            batchAi.works.projects,
+            new S3Storage(
+              'http://127.0.0.1:19000',
+              'vega-assets',
+              'vega_local',
+              localEnvironment().VEGA_OBJECT_PASSWORD!,
+            ),
+          ),
+        );
+        await new ColoringGeneration(
+          new Coloring(rights),
+          new VisualGeneration(batchAi, new VisualBibles(rights)),
+        ).execute(actor, { id: job.id, workerId: job.lease_owner!, token: job.fencing_token });
+      } else if (job.kind === 'studio.export') {
+        const uploads = new Assets(
+          batchAi.works.projects,
+          new S3Storage(
+            'http://127.0.0.1:19000',
+            'vega-assets',
+            'vega_local',
+            localEnvironment().VEGA_OBJECT_PASSWORD!,
+          ),
+        );
+        await new ComicExports(
+          new Comics(new VisualBibles(new Rights(uploads))),
+          new ChromeStudioRenderer(),
+        ).execute(actor, { id: job.id, workerId: job.lease_owner!, token: job.fencing_token });
+      } else if (job.kind === 'visual.generate') {
         const uploads = new Assets(
           batchAi.works.projects,
           new S3Storage(
@@ -142,7 +193,22 @@ try {
     } catch (error) {
       if ((await jobs.get(actor, job.id)).state === 'cancel_requested')
         await recovery.settleCancel(actor, job.id);
-      else throw error;
+      else {
+        if (
+          [
+            'studio.export',
+            'coloring.generate',
+            'education.learner.generate',
+            'education.key.generate',
+          ].includes(job.kind)
+        )
+          await recovery.fail(
+            actor,
+            { id: job.id, workerId: job.lease_owner!, token: job.fencing_token },
+            'schema',
+          );
+        throw error;
+      }
     }
   }
   await handleOutbox(

@@ -1,0 +1,40 @@
+{
+  "goal": "Observe and describe an original scene",
+  "tasks": [
+    {
+      "id": "c496f853-664e-475c-b78c-f2c7b96d9615",
+      "goal": "Identify two details in a scene",
+      "title": "Observation",
+      "prompt": "Name two details from the source scene in your own words.",
+      "rubric": [
+        {
+          "id": "d2c7eb95-75c6-4732-bf1b-03cb8f00d789",
+          "criterion": "Names two observable details",
+          "maxPoints": 2
+        }
+      ],
+      "choices": [],
+      "sources": [
+        {
+          "kind": "revision",
+          "nodeId": "8f9b0b60-c014-4114-b033-e861a45f4cdc",
+          "workId": "a12f5222-8817-43c3-a00e-9d1b3abbc29a",
+          "branchId": "d40cd412-a35e-41e8-83cb-fa4d8090804e",
+          "projectId": "32a1e52c-018d-4173-91af-378f8e891453",
+          "revisionId": "0851af13-b3f0-40c7-8332-beab4a0c945d"
+        }
+      ],
+      "answerType": "short",
+      "difficulty": 1,
+      "timeMinutes": 5,
+      "illustrations": []
+    }
+  ],
+  "title": "Learning workbook · Fake proposal",
+  "ageMax": 10,
+  "ageMin": 7,
+  "format": "workbook",
+  "language": "en",
+  "direction": "ltr",
+  "schemaVersion": 1
+}

@@ -60,3 +60,17 @@ export * from './visual/bible.js';
 export * from './visual/edits.js';
 export * from './ai/visual/service.js';
 export * from './comics/service.js';
+
+export * from './ai/comics/service.js';
+export * from './comics/exports/service.js';
+export * from './coloring/service.js';
+export * from './ai/coloring/service.js';
+export * from './coloring/exports.js';
+export { coloringSvg } from '@vega/domain';
+export * from './products/service.js';
+export { productSvg } from '@vega/domain';
+export * from './products/exports.js';
+export * from './rights/findings/service.js';
+export * from './education/service.js';
+export * from './ai/education/service.js';
+export * from './education/validation/package.js';

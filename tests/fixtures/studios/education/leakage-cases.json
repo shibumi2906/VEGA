@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "field": "metadata",
+      "issues": [
+        {
+          "code": "LEARNER_SCHEMA_INVALID",
+          "location": "/learner",
+          "severity": "error"
+        },
+        {
+          "code": "ANSWER_LEAK",
+          "location": "/learner/metadata",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "field": "comments",
+      "issues": [
+        {
+          "code": "LEARNER_SCHEMA_INVALID",
+          "location": "/learner",
+          "severity": "error"
+        },
+        {
+          "code": "ANSWER_LEAK",
+          "location": "/learner/comments",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "field": "alt",
+      "issues": [
+        {
+          "code": "ANSWER_LEAK",
+          "location": "/learner/tasks/0/illustrations/0/alt",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "mismatch": [
+    {
+      "code": "KEY_RUBRIC_MISMATCH",
+      "location": "/teacher/answers/0/rubricId",
+      "severity": "error"
+    },
+    {
+      "code": "KEY_COVERAGE_MISSING",
+      "location": "/learner/tasks/0/rubric/0",
+      "severity": "error"
+    }
+  ],
+  "studentHash": "efbffd94af3dbca7da34c9d40bd84e6577f815752646ab85f115321b3eb794fa"
+}

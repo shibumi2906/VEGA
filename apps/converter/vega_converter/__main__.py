@@ -1,4 +1,5 @@
 import base64, binascii, io, json, os, socket, struct, sys, zipfile, zlib
+import xml.etree.ElementTree as ET
 LIMIT=16*1024*1024
 
 def inspect(data,mime):
@@ -70,6 +71,23 @@ def main():
             from .renders.books import docx,html
             if request['operation']=='render_book_html': result={'html':html(request['document'])}
             else: result={'bytes':base64.b64encode(docx(request['document'])).decode('ascii'),'toolchain':'vega-book-docx-1/python-'+sys.version.split()[0]}
+        elif request.get('operation')=='image_fingerprint':
+            from .renders.products import fingerprint
+            result=fingerprint(base64.b64decode(request['bytes'],validate=True))
+        elif request.get('operation')=='product_pdf_boxes':
+            from .renders.products import pdf_boxes
+            result={'bytes':pdf_boxes(base64.b64decode(request['bytes'],validate=True),request['profile'])}
+        elif request.get('operation')=='preflight_coloring_svg':
+            from .preflight.coloring import inspect_svg
+            result=inspect_svg(request['svg'])
+        elif request.get('operation')=='studio_png_ppi':
+            from .preflight.coloring import png_ppi
+            result={'bytes':png_ppi(base64.b64decode(request['bytes'],validate=True),request['ppi'])}
+        elif request.get('operation') in ('render_comic_html','render_comic_editable','studio_package'):
+            from .renders.comics import render,editable,package
+            if request['operation']=='render_comic_html':result=render(request)
+            elif request['operation']=='render_comic_editable':result={'bytes':editable(request['document'])}
+            else:result={'bytes':package({k:base64.b64decode(v,validate=True) for k,v in request['files'].items()})}
         elif request.get('operation')=='render_book_epub':
             if set(request)!={'operation','document'}: raise ValueError('protocol_fields')
             from .renders.books import epub
@@ -87,7 +105,7 @@ def main():
             from .imports.source_page import render
             result=render(base64.b64decode(request['bytes'],validate=True),request['page'])
         else: raise ValueError('operation')
-    except (ValueError,KeyError,TypeError,UnicodeError,zipfile.BadZipFile,binascii.Error,zlib.error,struct.error): result={'state':'rejected','scanner':'vega-format-policy-v1'}
+    except (ET.ParseError,ValueError,KeyError,TypeError,UnicodeError,zipfile.BadZipFile,binascii.Error,zlib.error,struct.error): result={'state':'rejected','scanner':'vega-format-policy-v1'}
     print(json.dumps(result))
 
 if __name__=='__main__': main()

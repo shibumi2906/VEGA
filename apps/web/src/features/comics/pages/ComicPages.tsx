@@ -1,3 +1,4 @@
+import { LetteringEditor, type TextLayer } from '../lettering/LetteringEditor';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 type Panel = {
@@ -42,6 +43,7 @@ type Document = {
     }[];
   }[];
   imageLayers: Layer[];
+  languageLayers?: TextLayer[];
 };
 function template(format: 'comic' | 'manhwa'): Document {
   const make = (): Container => {
@@ -140,7 +142,13 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
       document: Document;
       imageLayers: (Layer & { approved: boolean })[];
       canEdit: boolean;
+      issues: { code: string }[];
     } | null>(null),
+    [exportJob, setExportJob] = useState(''),
+    [sceneRefs, setSceneRefs] = useState('[]'),
+    [proposalJob, setProposalJob] = useState(''),
+    [replaceLayer, setReplaceLayer] = useState(''),
+    [language, setLanguage] = useState(''),
     [selected, setSelected] = useState(''),
     [message, setMessage] = useState(''),
     [source, setSource] = useState(''),
@@ -204,6 +212,28 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
   return (
     <section aria-label="Страницы комикса">
       <h2>Комикс и вертикальная манхва</h2>
+      <label>
+        Точные scene refs JSON
+        <textarea value={sceneRefs} onChange={(e) => setSceneRefs(e.target.value)} />
+      </label>
+      {(['comic', 'manhwa'] as const).map((format) => (
+        <button
+          key={'plan' + format}
+          onClick={() =>
+            void run(async () => {
+              const r = await textRequest(base + '/plan', csrf, {
+                sources: JSON.parse(sceneRefs),
+                format,
+              });
+              await refresh();
+              await open(r.id);
+              setMessage('Fake panel plan; image jobs создаются отдельно в Вариантах изображения');
+            })
+          }
+        >
+          Fake panel plan {format}
+        </button>
+      ))}
       {(['comic', 'manhwa'] as const).map((format) => (
         <button
           key={format}
@@ -241,6 +271,17 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
               : 'Страницы; размеры в мм'}
             ; {row.document.direction}
           </p>
+          <label>
+            Показать язык
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="">Без текста</option>
+              {row.document.languageLayers?.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.language} {l.direction}
+                </option>
+              ))}
+            </select>
+          </label>
           <div aria-label="Порядок чтения">
             {containers.map((c) => (
               <article
@@ -279,13 +320,42 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                         background: 'transparent',
                       }}
                     >
-                      {p.order + 1}
+                      <span>{p.order + 1}</span>
                       {row.document.imageLayers
                         .filter((l) => l.panelId === p.id)
                         .map((l) => {
                           const asset = resources.find((r) => r.versionId === l.assetVersionId);
                           return asset ? <AssetImage key={l.id} uploadId={asset.uploadId} /> : null;
                         })}
+                      {row.document.languageLayers
+                        ?.filter((l) => l.id === language)
+                        .flatMap((l) =>
+                          l.objects
+                            .filter((o) => o.panelId === p.id)
+                            .sort((a, b) => a.order - b.order)
+                            .map((o) => (
+                              <span
+                                key={o.id}
+                                dir={l.direction}
+                                style={{
+                                  position: 'absolute',
+                                  left: (o.x / p.width) * 100 + '%',
+                                  top: (o.y / p.height) * 100 + '%',
+                                  width: (o.width / p.width) * 100 + '%',
+                                  height: (o.height / p.height) * 100 + '%',
+                                  fontSize: (420 / c.width) * o.fontSize,
+                                  background: o.kind === 'sfx' ? 'transparent' : 'white',
+                                  color: 'black',
+                                  border: '1px solid black',
+                                  borderRadius: o.kind === 'caption' ? 0 : '40%',
+                                  overflow: 'hidden',
+                                  whiteSpace: 'pre-wrap',
+                                }}
+                              >
+                                {o.text}
+                              </span>
+                            )),
+                        )}
                     </button>
                   ))}
               </article>
@@ -380,6 +450,30 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                 Применить grid
               </button>
               <label>
+                Reviewed proposal job
+                <input value={proposalJob} onChange={(e) => setProposalJob(e.target.value)} />
+              </label>
+              <label>
+                Заменить image layer ID (пусто: новый)
+                <input value={replaceLayer} onChange={(e) => setReplaceLayer(e.target.value)} />
+              </label>
+              <button
+                onClick={() =>
+                  void run(async () => {
+                    const r = await textRequest(base + '/' + row.id + '/attach-proposal', csrf, {
+                      panelId: panel.id,
+                      jobId: proposalJob,
+                      ...(replaceLayer ? { layerId: replaceLayer } : {}),
+                      expectedVersion: row.version,
+                    });
+                    await open(r.id);
+                    await refresh();
+                  })
+                }
+              >
+                Прикрепить проверенный image proposal
+              </button>
+              <label>
                 Image asset version
                 <input value={source} onChange={(e) => setSource(e.target.value)} />
               </label>
@@ -412,6 +506,69 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
               </button>
             </fieldset>
           )}
+          <div aria-label="Экспорт комикса">
+            {['pdf', 'png', 'web', 'editable'].map((format) => (
+              <button
+                key={format}
+                onClick={() =>
+                  void run(async () => {
+                    const r = await textRequest(base + '/' + row.id + '/exports', csrf, {
+                      format,
+                      languageLayerId: language || null,
+                    });
+                    setExportJob(r.id);
+                    setMessage('Export queued ' + r.id);
+                  })
+                }
+              >
+                Экспорт comic {format}
+              </button>
+            ))}
+            <label>
+              Comic export job
+              <input value={exportJob} onChange={(e) => setExportJob(e.target.value)} />
+            </label>
+            <button
+              onClick={() =>
+                void run(async () => {
+                  const r = await textRequest('/v1/studios/exports/' + exportJob, csrf);
+                  if (!r.bytes) {
+                    setMessage(r.state);
+                    return;
+                  }
+                  const bytes = Uint8Array.from(atob(r.bytes), (c) => c.charCodeAt(0)),
+                    url = URL.createObjectURL(new Blob([bytes]));
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'comic.' + (r.format === 'pdf' ? 'pdf' : r.format + '.zip');
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                })
+              }
+            >
+              Скачать comic artifact
+            </button>
+          </div>
+          <LetteringEditor
+            key={row.id}
+            layers={row.document.languageLayers ?? []}
+            panels={containers.flatMap((c) => c.panels)}
+            disabled={!row.canEdit}
+            save={async (layers) => {
+              const r = await textRequest(base, csrf, {
+                document: { ...row.document, languageLayers: layers },
+                comicId: row.comic_id,
+                expectedVersion: row.version,
+              });
+              await open(r.id);
+              await refresh();
+            }}
+          />
+          <ul aria-label="Lettering issues">
+            {row.issues.map((i, n) => (
+              <li key={n}>{i.code}</li>
+            ))}
+          </ul>
           {row.imageLayers.map((l) => (
             <p key={l.id}>
               {l.assetVersionId}: {l.approved ? 'approved' : 'proposed'}{' '}

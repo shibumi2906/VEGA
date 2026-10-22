@@ -248,7 +248,16 @@ export function configureAi(server: FastifyInstance, identity: IdentityService, 
       body: body(['routeId', 'capability', 'maxUnits'], {
         routeId: text,
         capability: {
-          enum: ['text.rewrite', 'screenplay.scene', 'story.plan', 'book.chapter', 'image.variant'],
+          enum: [
+            'text.rewrite',
+            'screenplay.scene',
+            'story.plan',
+            'book.chapter',
+            'image.variant',
+            'coloring.lineart',
+            'education.learner',
+            'education.key',
+          ],
         },
         maxUnits: { type: 'integer', minimum: 1, maximum: 10000 },
         chunks: { type: 'integer', minimum: 1, maximum: 100 },

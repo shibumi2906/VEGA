@@ -1,3 +1,5 @@
+import { Adaptations } from '../adaptations/service.js';
+import { Works } from '../works/service.js';
 import { randomUUID } from 'node:crypto';
 import {
   canonicalJson,
@@ -31,6 +33,21 @@ export class Comics {
       validateComic(d);
     } catch {
       throw new IdentityError(422, 'COMIC_DOCUMENT_INVALID');
+    }
+    for (const mapping of d.panelSources ?? []) {
+      const works = new Works(this.projects.pool, this.projects.identity);
+      await new Adaptations(works).authorizeRef(c, actor, projectId, mapping.source);
+      if (
+        mapping.source.kind !== 'revision' ||
+        (
+          await works.read(
+            c,
+            { organizationId: actor.organizationId, ...mapping.source },
+            mapping.source.revisionId,
+          )
+        ).hash !== mapping.sourceHash
+      )
+        throw new IdentityError(422, 'COMIC_SOURCE_HASH_INVALID');
     }
     for (const layer of d.imageLayers) {
       const asset = await this.bibles.rights.version(c, actor, layer.assetVersionId);
@@ -172,41 +189,44 @@ export class Comics {
     );
   }
   approveImage(actor: Actor, projectId: string, id: string, layerId: string) {
-    return this.projects.run(actor, async (c) => {
-      await this.projects.requireApprover(c, actor, projectId);
-      await this.projects.access.require(c, this.projects.principal(actor), 'works.approve', {
-        organizationId: actor.organizationId,
-        projectId,
-      });
-      const row = await this.load(c, actor, projectId, id),
-        layer = row.document.imageLayers.find((l) => l.id === layerId);
-      if (!layer) throw new IdentityError(404, 'COMIC_IMAGE_LAYER_NOT_FOUND');
-      const license = (
-        await c.query<{ terms: LicenseTerms }>(
-          'SELECT terms FROM license_versions WHERE organization_id=$1 AND project_id=$2 AND asset_version_id=$3 ORDER BY version DESC LIMIT 1',
-          [actor.organizationId, projectId, layer.assetVersionId],
-        )
-      ).rows[0];
-      if (
-        rightsBlockers(license?.terms ?? null, {
-          territory: '*',
-          channel: 'visual',
-          ai: false,
-          at: new Date().toISOString(),
-        }).length
-      )
-        throw new IdentityError(409, 'COMIC_IMAGE_RIGHTS_BLOCKED');
-      await c.query(
-        'INSERT INTO comic_image_approvals(organization_id,project_id,document_id,image_hash,actor_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',
-        [
-          actor.organizationId,
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.projects.requireApprover(c, actor, projectId);
+        await this.projects.access.require(c, this.projects.principal(actor), 'works.approve', {
+          organizationId: actor.organizationId,
           projectId,
-          id,
-          this.imageHash(projectId, row.comic_id, layer),
-          actor.userId,
-        ],
-      );
-      return { id, layerId, approved: true };
-    });
+        });
+        const row = await this.load(c, actor, projectId, id),
+          layer = row.document.imageLayers.find((l) => l.id === layerId);
+        if (!layer) throw new IdentityError(404, 'COMIC_IMAGE_LAYER_NOT_FOUND');
+        const license = (
+          await c.query<{ terms: LicenseTerms }>(
+            'SELECT terms FROM license_versions WHERE organization_id=$1 AND project_id=$2 AND asset_version_id=$3 ORDER BY version DESC LIMIT 1',
+            [actor.organizationId, projectId, layer.assetVersionId],
+          )
+        ).rows[0];
+        if (
+          rightsBlockers(license?.terms ?? null, {
+            territory: '*',
+            channel: 'visual',
+            ai: false,
+            at: new Date().toISOString(),
+          }).length
+        )
+          throw new IdentityError(409, 'COMIC_IMAGE_RIGHTS_BLOCKED');
+        await c.query(
+          'INSERT INTO comic_image_approvals(organization_id,project_id,document_id,image_hash,actor_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',
+          [
+            actor.organizationId,
+            projectId,
+            id,
+            this.imageHash(projectId, row.comic_id, layer),
+            actor.userId,
+          ],
+        );
+        return { id, layerId, approved: true };
+      },
+    );
   }
 }

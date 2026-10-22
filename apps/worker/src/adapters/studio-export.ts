@@ -1,0 +1,270 @@
+import { productSvg, coloringSvg } from '@vega/application';
+import { chromium } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { DockerScanner, type StudioRenderer, type StudioExportDocument } from '@vega/application';
+import { fontCodepoints } from './studios/fonts.js';
+export class ChromeStudioRenderer implements StudioRenderer {
+  readonly runner = new DockerScanner('vega-converter:local', 30000, 24 * 1024 * 1024, {
+    memory: '128m',
+    tmpfs: '/tmp:rw,noexec,nosuid,size=1048576',
+    pids: '32',
+  });
+  async render(format: string, document: StudioExportDocument) {
+    if (document.kind === 'coloring' || document.kind === 'product')
+      return this.vector(format, document);
+    const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
+    const names = ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'],
+      fonts = await Promise.all(names.map((n) => readFile(root + n)));
+    const supported = new Set(fonts.flatMap((f) => [...fontCodepoints(f)]));
+    for (const l of document.content.languageLayers ?? [])
+      for (const o of l.objects)
+        for (const ch of o.text)
+          if (!supported.has(ch.codePointAt(0)!) && !/[\n\r\t]/.test(ch))
+            throw new Error('STUDIO_GLYPH_MISSING U+' + ch.codePointAt(0)!.toString(16));
+    const rendered = await this.runner.run({ operation: 'render_comic_html', document });
+    if (!Array.isArray(rendered.pages) || typeof rendered.style !== 'string')
+      throw new Error('STUDIO_RENDER_FAILED');
+    const pages = rendered.pages as {
+      id: string;
+      width: number;
+      height: number;
+      unit: string;
+      gapAfter: number;
+      body: string;
+    }[];
+    if (pages.length > 200) throw new Error('STUDIO_PAGE_LIMIT');
+    for (const p of pages) {
+      const scale = p.unit === 'mm' ? 96 / 25.4 : 1,
+        w = Math.ceil(p.width * scale),
+        h = Math.ceil(p.height * scale);
+      if (w > 16000 || h > 16000 || w * h > 20000000) throw new Error('STUDIO_DIMENSION_LIMIT');
+    }
+    const fontCss = `<style>@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}svg{font-family:StudioMono,StudioArabic}</style>`;
+    const browser = await chromium.launch({ channel: 'chrome', headless: true, timeout: 10000 });
+    const deadline = setTimeout(() => void browser.close(), 60000);
+    try {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      await page.route('**/*', (r) => r.abort());
+      const files: Record<string, string> = {};
+      const htmls: string[] = [];
+      for (const p of pages) {
+        const html = `<!doctype html><html lang="${document.content.languageLayers?.[0]?.language ?? 'en'}"><head><meta charset="utf-8">${rendered.style}${fontCss}<style>@page{size:${p.width}${p.unit} ${p.height}${p.unit};margin:0}</style></head><body>${p.body}</body></html>`;
+        await page.setViewportSize({
+          width: Math.ceil(p.width * (p.unit === 'mm' ? 96 / 25.4 : 1)),
+          height: Math.min(16000, Math.ceil(p.height * (p.unit === 'mm' ? 96 / 25.4 : 1))),
+        });
+        await page.setContent(html);
+        await page.evaluate(() => globalThis.document.fonts.ready);
+        const overflow = await page
+          .locator('.letter')
+          .evaluateAll((elements) =>
+            elements
+              .filter(
+                (e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1,
+              )
+              .map((e) => e.getAttribute('data-object')),
+          );
+        if (overflow.length) throw new Error('STUDIO_TEXT_OVERFLOW ' + overflow.join(','));
+        if (format === 'png')
+          files['pages/' + p.id + '.png'] = (
+            await page.locator('.page').screenshot({ timeout: 20000 })
+          ).toString('base64');
+        if (format === 'web')
+          files['chunks/' + p.id + '.html'] = Buffer.from(html).toString('base64');
+        htmls.push(p.body);
+      }
+      let bytes: Buffer;
+      if (format === 'pdf') {
+        if (
+          pages.some(
+            (p) =>
+              p.width !== pages[0]!.width ||
+              p.height !== pages[0]!.height ||
+              p.unit !== pages[0]!.unit,
+          )
+        )
+          throw new Error('PDF_MIXED_PAGE_SIZES_USE_CHUNKS');
+        const p = pages[0]!;
+        await page.setContent(
+          `${rendered.style}${fontCss}<style>@page{size:${p.width}${p.unit} ${p.height}${p.unit};margin:0}</style>${htmls.join('')}`,
+        );
+        await page.evaluate(() => globalThis.document.fonts.ready);
+        bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      } else if (format === 'editable') {
+        const result = await this.runner.run({ operation: 'render_comic_editable', document });
+        if (typeof result.bytes !== 'string') throw new Error('STUDIO_PACKAGE_FAILED');
+        bytes = Buffer.from(result.bytes, 'base64');
+      } else {
+        if (format === 'web')
+          files['index.html'] = Buffer.from(
+            `${rendered.style}${fontCss}${pages.map((p) => `<section style="margin-bottom:${p.gapAfter}px">${p.body}</section>`).join('')}`,
+          ).toString('base64');
+        files['manifest.json'] = Buffer.from(
+          JSON.stringify({
+            ...(rendered.manifest as Record<string, unknown>),
+            pages: pages.map(({ id, width, height, unit, gapAfter }) => ({
+              id,
+              width,
+              height,
+              unit,
+              gapAfter,
+            })),
+          }),
+        ).toString('base64');
+        const result = await this.runner.run({ operation: 'studio_package', files });
+        if (typeof result.bytes !== 'string') throw new Error('STUDIO_PACKAGE_FAILED');
+        bytes = Buffer.from(result.bytes, 'base64');
+      }
+      return {
+        bytes,
+        toolchain: {
+          renderer: 'vega-studio-chrome-1',
+          chromium: browser.version(),
+          fonts: fonts.map((f) => createHash('sha256').update(f).digest('hex')),
+          fontLicenses: ['Apache-2.0', 'OFL-1.1'],
+          glyphCheck: 'bundled cmap',
+          overflowCheck: 'DOM scroll bounds',
+          artworkHash: document.artworkHash,
+        },
+      };
+    } finally {
+      clearTimeout(deadline);
+      await browser.close();
+    }
+  }
+  async vector(
+    format: string,
+    document: Extract<StudioExportDocument, { kind: 'coloring' | 'product' }>,
+  ) {
+    const d = document.content,
+      resources = Object.fromEntries(document.resources.map((r) => [r.versionId, r.bytes]));
+    const ppi = document.kind === 'product' ? document.content.profile.ppi : document.content.ppi;
+    const fontRoot = fileURLToPath(
+        new URL('../../../../packages/rendering/fonts/', import.meta.url),
+      ),
+      fonts = await Promise.all(
+        ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'].map((n) => readFile(fontRoot + n)),
+      );
+    const supported = new Set(fonts.flatMap((f) => [...fontCodepoints(f)]));
+    const texts =
+      document.kind === 'product'
+        ? document.content.objects.filter((o) => o.kind === 'text').map((o) => o.text)
+        : document.content.objects.map((o) => o.colorNumber);
+    for (const text of texts)
+      for (const ch of text)
+        if (!supported.has(ch.codePointAt(0)!)) throw new Error('STUDIO_GLYPH_MISSING');
+    let svg =
+      document.kind === 'product'
+        ? productSvg(document.content, resources)
+        : coloringSvg(document.content, resources);
+    const fontStyle = `<style>@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}</style>`;
+    svg = svg.replace(/(<svg[^>]*>)/, '$1' + fontStyle);
+    const check = await this.runner.run({ operation: 'preflight_coloring_svg', svg });
+    if (check.safe !== true) throw new Error('COLORING_UNSAFE_SVG');
+    const manifest = {
+      ...document,
+      resources: document.resources.map(({ versionId, mime, hash, rights, licenseVersionId }) => ({
+        versionId,
+        mime,
+        hash,
+        rights,
+        licenseVersionId,
+      })),
+      limitations: {
+        vector: 'original allowed paths; no tracing accuracy claim',
+        raster: 'PNG overlays preserve native pixels; effective resolution must be reviewed',
+        printSides: document.kind === 'coloring' ? document.content.profile.sides : null,
+      },
+      renderer: 'vega-studio-vector-1',
+    };
+    let bytes: Buffer;
+    {
+      if (
+        format === 'png' &&
+        Math.ceil((d.widthMm * ppi) / 25.4) * Math.ceil((d.heightMm * ppi) / 25.4) > 20000000
+      )
+        throw new Error('STUDIO_PIXEL_LIMIT');
+      const browser = await chromium.launch({ channel: 'chrome', headless: true, timeout: 10000 }),
+        deadline = setTimeout(() => void browser.close(), 30000);
+      try {
+        const context = await browser.newContext({
+          javaScriptEnabled: false,
+          deviceScaleFactor: format === 'png' ? ppi / 96 : 1,
+        });
+        const page = await context.newPage();
+        await page.route('**/*', (r) => r.abort());
+        await page.setViewportSize({
+          width: Math.ceil((d.widthMm * 96) / 25.4),
+          height: Math.ceil((d.heightMm * 96) / 25.4),
+        });
+        await page.setContent(
+          `<style>body{margin:0}svg{display:block}@page{size:${d.widthMm}mm ${d.heightMm}mm;margin:0}</style>${svg}`,
+        );
+        await page.evaluate(() => globalThis.document.fonts.ready);
+        const overflow = await page.locator('svg svg').evaluateAll((elements) =>
+          elements
+            .map((element) => {
+              const e = element as SVGSVGElement,
+                b = e.getBBox();
+              return {
+                x: b.x,
+                y: b.y,
+                width: b.width,
+                height: b.height,
+                viewportWidth: e.width.baseVal.value,
+                viewportHeight: e.height.baseVal.value,
+              };
+            })
+            .filter(
+              (b) =>
+                b.x < -0.1 ||
+                b.y < -0.1 ||
+                b.x + b.width > b.viewportWidth + 0.1 ||
+                b.y + b.height > b.viewportHeight + 0.1,
+            ),
+        );
+        if (overflow.length)
+          throw new Error('PRODUCT_GEOMETRY_OVERFLOW ' + JSON.stringify(overflow));
+        if (format === 'svg') bytes = Buffer.from(svg);
+        else if (format === 'pdf') {
+          bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+          if (document.kind === 'product') {
+            const out = await this.runner.run({
+              operation: 'product_pdf_boxes',
+              bytes: bytes.toString('base64'),
+              profile: document.content.profile,
+            });
+            if (typeof out.bytes !== 'string') throw new Error('PRODUCT_PDF_BOXES_FAILED');
+            bytes = Buffer.from(out.bytes, 'base64');
+          }
+        } else {
+          const png = await page.locator('body > svg').screenshot();
+          const output = await this.runner.run({
+            operation: 'studio_png_ppi',
+            bytes: png.toString('base64'),
+            ppi,
+          });
+          if (typeof output.bytes !== 'string') throw new Error('PNG_PPI_FAILED');
+          bytes = Buffer.from(output.bytes, 'base64');
+        }
+      } finally {
+        clearTimeout(deadline);
+        await browser.close();
+      }
+    }
+    return {
+      bytes,
+      toolchain: {
+        renderer: 'vega-studio-vector-1',
+        manifest,
+        physical: { widthMm: d.widthMm, heightMm: d.heightMm, ppi },
+        svgSafe: true,
+        fonts: fonts.map((f) => createHash('sha256').update(f).digest('hex')),
+        fontLicenses: ['Apache-2.0', 'OFL-1.1'],
+        colorSpace: document.kind === 'product' ? 'sRGB working space; not PDF/X or CMYK' : null,
+      },
+    };
+  }
+}

@@ -18,3 +18,8 @@ export * from './books/index.js';
 export * from './visual/index.js';
 export * from './visual/edits.js';
 export * from './comics/index.js';
+
+export * from './coloring/index.js';
+export * from './coloring/preflight.js';
+export * from './products/index.js';
+export * from './education/index.js';

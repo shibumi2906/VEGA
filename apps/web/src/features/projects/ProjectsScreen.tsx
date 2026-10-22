@@ -1,3 +1,6 @@
+import { EducationEditor } from '../education/EducationEditor';
+import { ProductsEditor } from '../products/ProductsEditor';
+import { ColoringEditor } from '../coloring/ColoringEditor';
 import { DirectorTable } from '../director/DirectorTable';
 import { ImpactPanel } from '../adaptations/impact/ImpactPanel';
 import { ScreenProfiles } from '../adaptations/ScreenProfiles';
@@ -314,6 +317,27 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {project && (
         <StoryPlanPanel
           key={'plan-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <EducationEditor
+          key={'education-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <ProductsEditor
+          key={'products-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <ColoringEditor
+          key={'coloring-' + project.id}
           projectId={project.id}
           csrf={session.csrfToken}
         />

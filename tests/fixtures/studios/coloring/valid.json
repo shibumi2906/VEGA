@@ -1,0 +1,29 @@
+{
+  "ppi": 300,
+  "title": "Coloring",
+  "objects": [
+    {
+      "id": "d8fb5b48-9d99-48f4-be1f-719b871d5f69",
+      "fill": "none",
+      "path": "M 15 15 L 190 15 L 190 190 L 15 190 Z",
+      "stroke": "#000000",
+      "strokeMm": 0.4,
+      "colorNumber": "1"
+    }
+  ],
+  "profile": {
+    "sides": "one",
+    "ageMax": 8,
+    "ageMin": 5,
+    "detail": "simple",
+    "marginMm": 10,
+    "character": "Original geometric keeper",
+    "minLineMm": 0.4,
+    "minDetailMm": 3,
+    "instructions": "Color the closed shapes."
+  },
+  "widthMm": 210,
+  "heightMm": 297,
+  "overlays": [],
+  "schemaVersion": 1
+}
