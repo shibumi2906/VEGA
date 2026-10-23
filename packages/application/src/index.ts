@@ -106,3 +106,9 @@ export * from './portability/service.js';
 export * from './distribution/channel.js';
 export * from './distribution/service.js';
 export * from './releases/preflight/container-adapter.js';
+
+export * from './distribution/statistics/service.js';
+export * from './distribution/webhooks/service.js';
+export * from './distribution/webhooks/security.js';
+
+export * from './operations/deletion/service.js';

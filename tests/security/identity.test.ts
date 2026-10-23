@@ -458,7 +458,7 @@ before(async () => {
 // Long rendering suites must renew the real MFA step-up, just as an operator does.
 let nextAdminRecoveryCode = 1; // Code 0 is exercised by the existing browser login test.
 beforeEach(async (context) => {
-  if (/^(123|127|129|133-135|136|138-140|141-142):/.test(context.name)) {
+  if (/^(123|127|129|133-135|136|138-140|141-142|143-144):/.test(context.name)) {
     const code = adminRecoveryCodes[nextAdminRecoveryCode++];
     assert.ok(code);
     assert.equal((await http('POST', '/mfa/challenge', { code }, admin)).status, 204);
@@ -2488,3 +2488,17 @@ test('141-142: simulator timeout after commit reconciliation stable operation re
     await identity.authenticate(admin.cookie.split('=')[1]!),
     storage,
   ));
+
+import { verifyDistributionCenter } from '../e2e/distribution.spec.js';
+test('143-144: Chrome distribution center statistics and signed webhook retry rotation DLQ ACL', async () => {
+  const other = await member();
+  await verifyDistributionCenter(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(other.session.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  );
+});

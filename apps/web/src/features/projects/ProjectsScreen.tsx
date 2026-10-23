@@ -1,3 +1,4 @@
+import { DistributionCenter } from '../distribution/DistributionCenter';
 import { PortabilityPanel } from './portability/PortabilityPanel';
 import { SearchPanel } from '../search/SearchPanel';
 import { ReleasesPanel } from '../releases/ReleasesPanel';
@@ -395,6 +396,13 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {project && (
         <ReleasesPanel
           key={'releases-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <DistributionCenter
+          key={'distribution-' + project.id}
           projectId={project.id}
           csrf={session.csrfToken}
         />

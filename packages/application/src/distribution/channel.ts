@@ -6,6 +6,10 @@ export interface ChannelMetadata {
   title: string;
   locale: string;
   description: string;
+  category?: string;
+  ageRating?: 'all' | '12+' | '16+' | '18+';
+  ads?: boolean;
+  rights?: string;
 }
 export type SimulatorScenario =
   'success' | 'timeout-after-commit' | 'timeout-before-commit' | 'unsupported';
@@ -25,6 +29,9 @@ export interface Channel {
     recall: boolean;
     statistics: boolean;
     idempotency: boolean;
+    advertising?: boolean;
+    monetization?: boolean;
+    feed?: boolean;
   };
   validate(input: PublishInput): string[];
   publish(actor: Actor, input: PublishInput): Promise<{ externalId: string; state: string }>;
@@ -42,16 +49,27 @@ export interface Channel {
     actor: Actor,
     projectId: string,
     operationId: string,
-  ): Promise<{ simulator: true; views: number; state: string }>;
+  ): Promise<import('./statistics/service.js').StatisticsSnapshot>;
 }
 export class ChannelSimulator implements Channel {
   readonly id = 'vega-channel-simulator-1';
   constructor(readonly projects: Projects) {}
   capabilities() {
-    return { simulator: true, publish: true, recall: true, statistics: true, idempotency: true };
+    return {
+      simulator: true,
+      publish: true,
+      recall: true,
+      statistics: true,
+      idempotency: true,
+      advertising: false,
+      monetization: false,
+      feed: false,
+    };
   }
   validate(input: PublishInput) {
-    return input.scenario === 'unsupported' ? ['CHANNEL_CAPABILITY_UNSUPPORTED'] : [];
+    return input.scenario === 'unsupported' || input.metadata.ads === true
+      ? ['CHANNEL_CAPABILITY_UNSUPPORTED']
+      : [];
   }
   async publish(actor: Actor, input: PublishInput) {
     if (this.validate(input).length) throw new Error('CHANNEL_CAPABILITY_UNSUPPORTED');
@@ -118,6 +136,12 @@ export class ChannelSimulator implements Channel {
   }
   async statistics(actor: Actor, projectId: string, operationId: string) {
     const status = await this.status(actor, projectId, operationId);
-    return { simulator: true as const, views: 0, state: status.state };
+    return {
+      simulator: true,
+      state: status.state,
+      asOf: new Date().toISOString(),
+      availability: 'unavailable' as const,
+      metrics: [],
+    };
   }
 }

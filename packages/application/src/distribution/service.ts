@@ -3,6 +3,7 @@ import { canonicalJson, contentHash, editionLocale } from '@vega/domain';
 import type { PoolClient } from '@vega/persistence';
 import { IdentityError, type Actor } from '../identity/service.js';
 import { Releases } from '../releases/service.js';
+import { enqueueDistributionWebhook } from './webhooks/service.js';
 import type { Lease } from '../operations/jobs/service.js';
 import {
   ChannelSimulator,
@@ -33,6 +34,87 @@ export class Distribution {
   get projects() {
     return this.releases.projects;
   }
+  validateMetadata(metadata: ChannelMetadata) {
+    if (
+      !Number.isInteger(metadata.version) ||
+      metadata.version < 1 ||
+      typeof metadata.title !== 'string' ||
+      !metadata.title.trim() ||
+      metadata.title.length > 300 ||
+      typeof metadata.description !== 'string' ||
+      metadata.description.length > 4000
+    )
+      throw new IdentityError(422, 'DISTRIBUTION_INPUT_INVALID');
+    try {
+      editionLocale(metadata.locale);
+    } catch {
+      throw new IdentityError(422, 'DISTRIBUTION_LOCALE_INVALID');
+    }
+
+    if (
+      (metadata.ageRating !== undefined &&
+        !['all', '12+', '16+', '18+'].includes(metadata.ageRating)) ||
+      (metadata.ads !== undefined && typeof metadata.ads !== 'boolean') ||
+      [metadata.category, metadata.rights].some(
+        (v) => v !== undefined && (typeof v !== 'string' || v.length > 500),
+      )
+    )
+      throw new IdentityError(422, 'DISTRIBUTION_INPUT_INVALID');
+  }
+  preview(actor: Actor, projectId: string, releaseId: string, metadata: ChannelMetadata) {
+    this.validateMetadata(metadata);
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        const release = await this.release(c, actor, projectId, releaseId);
+        const issues = this.channel.validate({
+          projectId,
+          operationId: '',
+          requestHash: '',
+          artifactHash: release.manifest.artifactHash,
+          metadata,
+          scenario: 'success',
+        });
+        return {
+          releaseId,
+          artifactHash: release.manifest.artifactHash,
+          channel: this.channel.id,
+          capabilities: this.channel.capabilities(),
+          metadata,
+          issues,
+        };
+      },
+    );
+  }
+  list(actor: Actor, projectId: string) {
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.projects.load(c, actor, projectId, 'works.export');
+        const rows = (
+          await c.query<{ id: string }>(
+            'SELECT id FROM distribution_operations WHERE organization_id=$1 AND project_id=$2 ORDER BY created_at DESC,id LIMIT 100',
+            [actor.organizationId, projectId],
+          )
+        ).rows;
+        const items = [];
+        for (const r of rows) {
+          try {
+            items.push(await this.load(c, actor, projectId, r.id));
+          } catch (e) {
+            if (!(e instanceof IdentityError && [403, 404].includes(e.status))) throw e;
+          }
+        }
+        return { items };
+      },
+    );
+  }
+  async statistics(actor: Actor, projectId: string, id: string) {
+    await this.get(actor, projectId, id);
+    const snapshot = await this.channel.statistics(actor, projectId, id);
+    await this.get(actor, projectId, id);
+    return snapshot;
+  }
   async history(
     c: PoolClient,
     actor: Actor,
@@ -46,6 +128,7 @@ export class Distribution {
       'INSERT INTO distribution_history(organization_id,project_id,operation_id,action,outcome,detail) VALUES($1,$2,$3,$4,$5,$6)',
       [actor.organizationId, projectId, id, action, outcome, JSON.stringify(detail)],
     );
+    await enqueueDistributionWebhook(c, actor, projectId, id, outcome);
   }
   async release(c: PoolClient, actor: Actor, projectId: string, id: string, active = true) {
     await this.projects.loadActive(c, actor, projectId, 'works.export', true);
@@ -80,6 +163,7 @@ export class Distribution {
     metadata: ChannelMetadata,
     scenario: SimulatorScenario = 'success',
   ) {
+    this.validateMetadata(metadata);
     if (
       !/^[0-9a-f-]{36}$/i.test(id) ||
       !Number.isInteger(metadata.version) ||

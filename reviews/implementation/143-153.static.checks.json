@@ -1,0 +1,110 @@
+{
+  "local_only": true,
+  "results": [
+    {
+      "label": "toolchain:check",
+      "exit_code": 0,
+      "elapsed_ms": 445
+    },
+    {
+      "label": "docs:check",
+      "exit_code": 0,
+      "elapsed_ms": 752
+    },
+    {
+      "label": "docs:test",
+      "exit_code": 0,
+      "elapsed_ms": 603
+    },
+    {
+      "label": "trace:check",
+      "exit_code": 0,
+      "elapsed_ms": 577
+    },
+    {
+      "label": "fixtures:check",
+      "exit_code": 0,
+      "elapsed_ms": 393
+    },
+    {
+      "label": "contracts:check",
+      "exit_code": 0,
+      "elapsed_ms": 432
+    },
+    {
+      "label": "lint",
+      "exit_code": 0,
+      "elapsed_ms": 5638
+    },
+    {
+      "label": "format:check",
+      "exit_code": 0,
+      "elapsed_ms": 6972
+    },
+    {
+      "label": "build",
+      "exit_code": 0,
+      "elapsed_ms": 38258
+    },
+    {
+      "label": "typecheck",
+      "exit_code": 0,
+      "elapsed_ms": 42073
+    },
+    {
+      "label": "fixtures:test",
+      "exit_code": 0,
+      "elapsed_ms": 5647
+    },
+    {
+      "label": "test:collaboration",
+      "exit_code": 0,
+      "elapsed_ms": 990
+    },
+    {
+      "label": "test:http",
+      "exit_code": 0,
+      "elapsed_ms": 15564
+    },
+    {
+      "label": "test:ai",
+      "exit_code": 0,
+      "elapsed_ms": 1472
+    },
+    {
+      "label": "test:narrative",
+      "exit_code": 0,
+      "elapsed_ms": 1167
+    },
+    {
+      "label": "test:i18n",
+      "exit_code": 0,
+      "elapsed_ms": 605
+    },
+    {
+      "label": "test:education-outputs",
+      "exit_code": 0,
+      "elapsed_ms": 555
+    },
+    {
+      "label": "test:package-policy",
+      "exit_code": 0,
+      "elapsed_ms": 540
+    },
+    {
+      "label": "test:webhooks",
+      "exit_code": 0,
+      "elapsed_ms": 880
+    },
+    {
+      "label": "test:production-placeholders",
+      "exit_code": 0,
+      "elapsed_ms": 806
+    },
+    {
+      "label": "test:quality-runner",
+      "exit_code": 0,
+      "elapsed_ms": 928
+    }
+  ]
+}

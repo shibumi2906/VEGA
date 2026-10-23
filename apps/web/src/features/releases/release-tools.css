@@ -24,13 +24,18 @@
   padding-top: 25px;
 }
 .vega-tool-panel input:not([type='checkbox']),
-.vega-tool-panel select {
+.vega-tool-panel select,
+.vega-tool-panel textarea {
   min-height: 36px;
   padding: 6px 8px;
   max-width: 100%;
   border: 1px solid #8895a7;
   border-radius: 4px;
   font: inherit;
+}
+.vega-tool-panel textarea {
+  min-height: 80px;
+  resize: vertical;
 }
 .vega-tool-panel button,
 .vega-tool-panel a[download] {

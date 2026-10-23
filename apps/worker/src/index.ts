@@ -8,3 +8,4 @@ export * from './handlers/impact.handler.js';
 export * from './handlers/localization.handler.js';
 export * from './handlers/distribution.handler.js';
 export * from './handlers/render.handler.js';
+export * from './handlers/webhook.handler.js';

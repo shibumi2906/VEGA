@@ -1,0 +1,152 @@
+{
+  "date": "2026-10-23",
+  "baseline": "d1a75cc",
+  "status": "verified_143_144_with_authorized_placeholders_145_153",
+  "verified_stages": [
+    143,
+    144
+  ],
+  "blocked_stages": [
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153
+  ],
+  "user_decision": "Там, где нужна конкретика, оставить заглушки и README с недостающими входами и доработками; это не разрешение cloud/paid AI/destructive operations",
+  "results": [
+    {
+      "check": "static-current",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "21/21",
+      "log": "artifacts/143-153-static-final.log",
+      "sha256": "cc84991beca4b91f7ba83334e7556d83de002022b32577b62c1ad2f8f02b814e"
+    },
+    {
+      "check": "chrome-webhooks-current",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "1/1;25230ms;max1 regression,pt-BR,zh-Hans,actual local HTTP receiver",
+      "log": "artifacts/143-144-verified-final.log",
+      "sha256": "50864e2e30bab87eeac80129fed60ae369b60c301ce0c3c04473291171901547"
+    },
+    {
+      "check": "regression-and-old-label-failure",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "141-142 PASS;143-144 FAIL accessible select label; subsequently fixed",
+      "log": "artifacts/141-144-verified.log",
+      "sha256": "5db9ae4c36d56a49ae509dec518f5b9c4c8e56fb2db40ca5351350827139b0e9"
+    },
+    {
+      "check": "preview-lock-failure",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "UI preview timeout; fixed transaction context, max1 regression added",
+      "log": "artifacts/143-144-current.log",
+      "sha256": "b88579a3aa6907855d489fd49c531a59aa2eead74291c6614dce3dfb277f8444"
+    },
+    {
+      "check": "fixed-transaction-repeat",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "1/1",
+      "log": "artifacts/143-144-current-repeat.log",
+      "sha256": "0127d66b6ffe7508d61b560c871a1822cbecfd91edf6e2b90f2d309f802590dd"
+    },
+    {
+      "check": "placeholder-guards",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "2/2; not AC-049 or real provider acceptance",
+      "log": "artifacts/145-153-placeholder-tests.log",
+      "sha256": "bae577c823f39968f98bad2286ba3f8273d91574b0f60bdb024b711001951d1b"
+    },
+    {
+      "check": "readiness",
+      "result": "EXPECTED_NOT_READY",
+      "exit_code": 2,
+      "detail": "policy/region/budget/provider decisions missing; filling alone cannot enable",
+      "log": "artifacts/145-readiness-final.log",
+      "sha256": "4c01f88edf6d449a6f3f412dd290fc05342a087a06324ffd53c6de845b36d0a5"
+    },
+    {
+      "check": "dev-migration",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "applied1,previouslyApplied94,schema95",
+      "log": "artifacts/143-153-dev-migration.log",
+      "sha256": "5329a68c3c6a0ff9956e5d5fd4864f9b9dbcb833ce52ebdd78ce3c1608417d5c"
+    },
+    {
+      "check": "environment-recovered",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "existing compose volumes and credentials;three healthy containers",
+      "log": "artifacts/143-153-services-recovered.log",
+      "sha256": "2b5823082e9606906cd35da9663e49067a093ae228354809cfa5467744769057"
+    },
+    {
+      "check": "first-unit-sandbox",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "loopback EACCES;approved repeat4/4, final static5/5",
+      "log": "artifacts/144-security.log",
+      "sha256": "6a51b94f7af7900f4e5e1e787b0c608a95fd09b2b9971423be1e59283cecd575"
+    },
+    {
+      "check": "first-chrome-panel",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "JSX connection missing; fixed",
+      "log": "artifacts/143-144-e2e.log",
+      "sha256": "98fceae251f9e136f03c416825b16903bb4bbd783201185d180094aa3f2a5ce9"
+    },
+    {
+      "check": "environment-down",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "ECONNREFUSED PostgreSQL; existing services recovered",
+      "log": "artifacts/143-144-e2e-repeat.log",
+      "sha256": "f910f660dce84d02e893ff475d759af9510c0f61f804fe78007a448f54480c65"
+    },
+    {
+      "check": "typescript-options",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "RequestOptions autoSelectFamily unsupported; explicit family retained instead",
+      "log": "artifacts/143-153-build-final.log",
+      "sha256": "64f6ce60feadffcb37d1050196f531b3c4134a549ef73894f41315a4f43a0d6f"
+    },
+    {
+      "check": "docs-final",
+      "result": "PASS",
+      "exit_code": 0,
+      "command": "tools/dev/pnpm.ps1 docs:check",
+      "log": "artifacts/143-153-docs-final.log",
+      "sha256": "d0e4272331514bce2c62891b211c045c5496a8f60759289418bf784ca74bbb3c"
+    }
+  ],
+  "static_details": "reviews/implementation/143-153.static.checks.json",
+  "placeholder_registry": "infra/environments/README.md",
+  "schema": 95,
+  "push": false,
+  "subagents": false,
+  "limits": [
+    "Full security/integration suite NOT_RUN; targeted tests and full static run only",
+    "No external production webhook receiver or cloud deployment",
+    "No purge/tombstone replay/real infrastructure backup or restore",
+    "No real text/image/MT provider call, artifact or billed usage",
+    "132/132.2 remain blocked; no printer qualification"
+  ],
+  "visual": {
+    "path": "artifacts/stage143/distribution.png",
+    "inspected": true,
+    "sha256": "6f9971e8ad6db0ea412ecf27d570ef728576876ae971230c799cd3e75fd0952b"
+  }
+}

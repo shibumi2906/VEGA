@@ -450,25 +450,28 @@ export class Releases {
     );
   }
   list(actor: Actor, projectId: string) {
-    return this.projects.run(actor, async (c) => {
-      await this.projects.load(c, actor, projectId, 'works.read');
-      const rows = (
-        await c.query(
-          'SELECT r.*,v.reason AS revoke_reason FROM releases r LEFT JOIN release_revocations v ON v.release_id=r.id WHERE r.organization_id=$1 AND r.project_id=$2 ORDER BY r.created_at DESC LIMIT 100',
-          [actor.organizationId, projectId],
-        )
-      ).rows;
-      const items = [];
-      for (const row of rows) {
-        try {
-          await this.artifact(c, actor, projectId, row.candidate_id);
-          items.push(row);
-        } catch (e) {
-          if (e instanceof IdentityError && [403, 404, 409].includes(e.status)) continue;
-          throw e;
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.projects.load(c, actor, projectId, 'works.read');
+        const rows = (
+          await c.query(
+            'SELECT r.*,v.reason AS revoke_reason FROM releases r LEFT JOIN release_revocations v ON v.release_id=r.id WHERE r.organization_id=$1 AND r.project_id=$2 ORDER BY r.created_at DESC LIMIT 100',
+            [actor.organizationId, projectId],
+          )
+        ).rows;
+        const items = [];
+        for (const row of rows) {
+          try {
+            await this.artifact(c, actor, projectId, row.candidate_id);
+            items.push(row);
+          } catch (e) {
+            if (e instanceof IdentityError && [403, 404, 409].includes(e.status)) continue;
+            throw e;
+          }
         }
-      }
-      return { items };
-    });
+        return { items };
+      },
+    );
   }
 }

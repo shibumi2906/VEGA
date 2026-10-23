@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "placeholder",
+  "enabled": false,
+  "stages": [
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153
+  ],
+  "targets": {
+    "activeUsers": 500,
+    "ordinaryRequestsPerSecond": 100,
+    "concurrentTextJobs": 50,
+    "concurrentHeavyJobs": 10,
+    "rpoMinutes": 15,
+    "rtoHours": 4
+  },
+  "decisions": {
+    "cloudProvider": null,
+    "region": null,
+    "monthlyBudget": null,
+    "testBudget": null,
+    "currency": null,
+    "datasetGiB": null,
+    "objectGiB": null,
+    "monthlyGrowthGiB": null,
+    "monthlyEgressGiB": null,
+    "retentionDays": null,
+    "cancellationWindowHours": null,
+    "backupRetentionDays": null,
+    "legalHoldOwner": null,
+    "localEncryptedCopyPolicy": null,
+    "textProvider": null,
+    "imageProvider": null,
+    "mtProvider": null,
+    "providerRegions": null,
+    "providerDataRetentionPolicy": null,
+    "approvedDataClasses": null,
+    "providerTestSpendingCap": null,
+    "keyEscrowOwner": null,
+    "restoreOperators": null
+  },
+  "operations": {
+    "provision": false,
+    "purge": false,
+    "externalAi": false,
+    "backupConfigured": false,
+    "restoreVerified": false
+  },
+  "note": "ЗАГЛУШКА. Заполнение значений не включает операции автоматически. Нужны реализация, review и фактические проверки по README."
+}

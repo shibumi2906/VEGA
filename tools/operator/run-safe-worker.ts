@@ -1,4 +1,10 @@
-import { Distribution, Search, Releases, Layouts } from '../../packages/application/dist/index.js';
+import {
+  Webhooks,
+  Distribution,
+  Search,
+  Releases,
+  Layouts,
+} from '../../packages/application/dist/index.js';
 import { Education, EducationGeneration } from '../../packages/application/dist/index.js';
 import { Coloring, ColoringGeneration } from '../../packages/application/dist/index.js';
 import { ChromeStudioRenderer } from '../../apps/worker/src/adapters/studio-export.js';
@@ -54,11 +60,14 @@ const { values } = parseArgs({
     organization: { type: 'string' },
     user: { type: 'string' },
     limit: { type: 'string', default: '10' },
+    'webhook-project': { type: 'string' },
   },
 });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 if (!uuid.test(values.organization ?? '') || !uuid.test(values.user ?? ''))
   throw new Error('Provide real --organization and --user UUIDs for on-behalf execution');
+if (values['webhook-project'] && !uuid.test(values['webhook-project']))
+  throw new Error('webhook-project must be a project UUID');
 const limit = Number(values.limit);
 if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('limit must be 1..100');
 const pool = new Pool(configuration('vega_dev', 'app')),
@@ -278,6 +287,32 @@ try {
     new ImpactAnalysis(new AdaptationMappings(new Adaptations(new Works(pool, identity)))),
   );
   await new Search(batchAi.works).consume(actor);
+  if (values['webhook-project']) {
+    const webhooks = new Webhooks(
+      new Distribution(
+        new Releases(
+          new Layouts(
+            new Rights(
+              new Assets(
+                batchAi.works.projects,
+                new S3Storage(
+                  'http://127.0.0.1:19000',
+                  'vega-assets',
+                  'vega_local',
+                  localEnvironment().VEGA_OBJECT_PASSWORD!,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (let i = 0; i < limit; i++) {
+      const result = await webhooks.dispatchOne(actor, values['webhook-project']);
+      if (!result) break;
+      console.log(JSON.stringify({ webhook: result }));
+    }
+  }
   console.log(JSON.stringify({ processed, workerId }));
 } finally {
   await pool.end();

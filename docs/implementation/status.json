@@ -1296,69 +1296,120 @@
     },
     {
       "id": 143,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/143.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 144,
-      "status": "planned",
+      "status": "verified",
       "blockers": [],
-      "evidence": []
+      "evidence": [
+        "reviews/implementation/144.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 145,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не выбраны cloud/region/budgets, объёмы и retention/delete/legal hold policy; подготовлены варианты и явные null."
+      ],
+      "evidence": [
+        "reviews/implementation/145.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 146,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет принятой политики145; purge/tombstone replay не реализованы, AC-049 NOT_RUN."
+      ],
+      "evidence": [
+        "reviews/implementation/146.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 147,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не выбраны cloud/region/budget и не завершён146; provider-specific IaC/SBOM/scan не реализованы."
+      ],
+      "evidence": [
+        "reviews/implementation/147.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 148,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет согласованного IaC147 и бюджета; staging/endpoints/расходы/rollback NOT_RUN."
+      ],
+      "evidence": [
+        "reviews/implementation/148.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 149,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет staging148 и escrow/retention решений; фактической immutable DB+objects копии нет."
+      ],
+      "evidence": [
+        "reviews/implementation/149.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 150,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет фактической копии149; isolated restore/tombstones/RPO/RTO NOT_RUN."
+      ],
+      "evidence": [
+        "reviews/implementation/150.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 151,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не выполнен150; нет выбранного text provider/model/region/data policy/cap и разрешённого real call."
+      ],
+      "evidence": [
+        "reviews/implementation/151.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 152,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не выполнен151; нет выбранного image provider/refs/data policy/cap; реальный image artifact отсутствует."
+      ],
+      "evidence": [
+        "reviews/implementation/152.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 153,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не выполнен152; нет выбранного MT provider/glossary/data policy/cap; реальный перевод и usage отсутствуют."
+      ],
+      "evidence": [
+        "reviews/implementation/153.md",
+        "reviews/implementation/143-153.checks.json"
+      ]
     },
     {
       "id": 154,
