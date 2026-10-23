@@ -1,0 +1,15 @@
+{
+  "currency": null,
+  "monthlyBudgetMicros": null,
+  "testBudgetMicros": null,
+  "quotes": {
+    "api": null,
+    "database": null,
+    "objects": null,
+    "backup": null,
+    "textAi": null,
+    "heavyAi": null,
+    "egress": null,
+    "keysLogs": null
+  }
+}

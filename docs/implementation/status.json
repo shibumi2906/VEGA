@@ -1320,7 +1320,8 @@
       ],
       "evidence": [
         "reviews/implementation/145.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1331,7 +1332,8 @@
       ],
       "evidence": [
         "reviews/implementation/146.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1342,7 +1344,8 @@
       ],
       "evidence": [
         "reviews/implementation/147.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1353,7 +1356,8 @@
       ],
       "evidence": [
         "reviews/implementation/148.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1364,7 +1368,8 @@
       ],
       "evidence": [
         "reviews/implementation/149.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1375,7 +1380,8 @@
       ],
       "evidence": [
         "reviews/implementation/150.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1386,7 +1392,8 @@
       ],
       "evidence": [
         "reviews/implementation/151.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1397,7 +1404,8 @@
       ],
       "evidence": [
         "reviews/implementation/152.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
@@ -1408,26 +1416,42 @@
       ],
       "evidence": [
         "reviews/implementation/153.md",
-        "reviews/implementation/143-153.checks.json"
+        "reviews/implementation/143-153.checks.json",
+        "reviews/implementation/145-156.checks.json"
       ]
     },
     {
       "id": 154,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет выполненной зависимости153, выбранного video provider/model/region/data/cap и принятого media definition; video() явно отключён."
+      ],
+      "evidence": [
+        "reviews/implementation/154.md",
+        "reviews/implementation/145-156.checks.json"
+      ]
     },
     {
       "id": 155,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет выполненной154 и продуктового решения по proposed brief, cap/правам; измеримое предложение не является одобрением."
+      ],
+      "evidence": [
+        "reviews/implementation/155.md",
+        "reviews/implementation/145-156.checks.json"
+      ]
     },
     {
       "id": 156,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Нет принятого brief155 и реального provider clip/cost154; выполнена только техническая проверка прежнего synthetic fixture."
+      ],
+      "evidence": [
+        "reviews/implementation/156.md",
+        "reviews/implementation/145-156.checks.json"
+      ]
     },
     {
       "id": 157,

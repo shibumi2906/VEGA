@@ -1,0 +1,11 @@
+# Контрольное видео — этапы155–156
+
+Статус: **предложение, не утверждено**. Ранее принятых конкретных shots/duration/audio/provider/cost в документах не найдено. Пользователь разрешил явно обозначенные заглушки; это не одобрение художественного brief или платной генерации.
+
+[Измеримый проект brief](../../../tests/fixtures/studios/media/control-brief.proposed.json): 1280×720,24fps,288frames=12с, три последовательных шота по96frames=4с. Собственный красный круг на синем фоне: статичен слева → движется вправо → статичен справа. Плоская2D-графика; одинаковая форма/размер/цвет и непрерывность движения. Собственный синтетический тон,48kHz/stereo; без речи/внешней музыки/персонажей. Metadata локали pt-BR/zh-Hans; текста в кадре не требуется. Это кандидат, а не скрытый продуктовый default.
+
+Нужно заполнить: product decision.reference/by/at, provider/model/region, currency/maxCostMicros/maxAttempts, rightsEvidence собственных/разрешённых sources. Принять или изменить размеры/шоты/аудио/continuity до выполнения156. Изменённый brief хранить новой версией/hash, не подменять ранее одобренный. Не следует повторно согласовывать уже записанные решения, но сейчас этих значений нет.
+
+После153–155: ограничить общий provider seconds/attempts/spend и reserve budget, получить approved refs, запустить реальный adapter, смонтировать согласованные шоты в existing timeline pipeline, сохранить bytes/hash и фактические request IDs/usage/currency. При unknown outcome reconcile; поздний cancelled response не применять. Затем воспроизвести полный ролик и пройти [чеклист](../protocols/media.md). Разработчик не подписывает пользовательскую оценку.
+
+Локальный инструмент: `tools/dev/pnpm.ps1 exec tsx tools/acceptance/media-sample.mjs <MP4> <brief.json>`. Читает явный локальный файл ≤16MiB; использует existing network-none/nonroot/read-only `vega-media:local`, ограниченный FFmpeg import/transcode, считает hash и сверяет профиль/длительность/звук. Нужна существующая сборка application (`pnpm build`). Отказ decoder/несовпадение или непринятый brief дают exit2 либо ошибку. Даже technical PASS не закрывает156: cost evidence и visual/audio/continuity checks остаются отдельными. Этот CLI не генерирует и не публикует контент.

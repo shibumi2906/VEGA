@@ -11,7 +11,10 @@
     150,
     151,
     152,
-    153
+    153,
+    154,
+    155,
+    156
   ],
   "targets": {
     "activeUsers": 500,
@@ -44,7 +47,14 @@
     "approvedDataClasses": null,
     "providerTestSpendingCap": null,
     "keyEscrowOwner": null,
-    "restoreOperators": null
+    "restoreOperators": null,
+    "videoProvider": null,
+    "videoModel": null,
+    "videoRegion": null,
+    "mediaBriefDecision": null,
+    "videoDurationLimitSeconds": null,
+    "videoAttemptLimit": null,
+    "videoTestSpendingCap": null
   },
   "operations": {
     "provision": false,

@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-23",
+  "baseline": "668abea",
+  "status": "blocked_stages_with_verified_local_preparation",
+  "blocked_stages": [
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156
+  ],
+  "verified_stages": [],
+  "results": [
+    {
+      "check": "static",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "22/22",
+      "log": "artifacts/145-156-static-repeat.log",
+      "sha256": "f95832a408019b53444651292b92f9b11a03f04ff51e2f8971391b70c2121522"
+    },
+    {
+      "check": "tools-types",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "tools/tests TS; also final static workspace typecheck",
+      "log": "artifacts/145-156-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "preparation-unit",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "4/4;also final static",
+      "log": "artifacts/145-156-unit.log",
+      "sha256": "5d5edd710f8702ad369eb903dbec97ca2584e0015235b81aa2446df41e65284b"
+    },
+    {
+      "check": "actual-decoder-playback",
+      "result": "PASS",
+      "exit_code": 0,
+      "detail": "1/1;4801ms;isolated existing FFmpeg,real Chrome",
+      "log": "artifacts/156-technical-repeat.log",
+      "sha256": "0be26a933451a3d2cd3cfe3a89d0700039116adfe9975e4ee69e00a4d66c683b"
+    },
+    {
+      "check": "capacity-empty",
+      "result": "EXPECTED_INPUT_REQUIRED",
+      "exit_code": 2,
+      "detail": "totals null; no price assumption",
+      "log": "artifacts/145-capacity-pending.log",
+      "sha256": "2fa08ced6c311d8af1188d056a6d24c6da515f118fe5bed10772363dab29ee3c"
+    },
+    {
+      "check": "readiness",
+      "result": "EXPECTED_NOT_READY",
+      "exit_code": 2,
+      "detail": "all145-156 blocked, missing inputs listed",
+      "log": "artifacts/145-156-readiness.log",
+      "sha256": "48f668442dcf2581d9c54ac0b0c27560fe7cf8ccbfbec3bf80378e47321f252a"
+    },
+    {
+      "check": "sample-mismatch",
+      "result": "EXPECTED_REJECTION",
+      "exit_code": 2,
+      "detail": "2s mono cannot stand in for12s stereo proposed sample; product approval absent",
+      "log": "artifacts/156-proposed-reject.log",
+      "sha256": "26072ef9e4bfa977e3632359fd97958a39a7359960839a3d060edb3b560c1790"
+    },
+    {
+      "check": "initial-media-fixture-mismatch",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "wrong expected stereo corrected to actual mono;bytes unchanged",
+      "log": "artifacts/156-technical.log",
+      "sha256": "6a2461c02db6ceb1e09dcb880b719625b1b2d9ef9486a5adec3ab5512153b70c"
+    },
+    {
+      "check": "initial-static",
+      "result": "FAIL",
+      "exit_code": 1,
+      "detail": "missing explicit Buffer import; fixed and full static repeated",
+      "log": "artifacts/145-156-static.log",
+      "sha256": "e206b25d215d74ea613e6eccd1a35d873b229333fae2347bf743fae4855eea0c"
+    },
+    {
+      "check": "docs-final",
+      "result": "PASS",
+      "exit_code": 0,
+      "log": "artifacts/145-156-docs-final.log",
+      "sha256": "d0e4272331514bce2c62891b211c045c5496a8f60759289418bf784ca74bbb3c"
+    }
+  ],
+  "static_details": "reviews/implementation/145-156.static.checks.json",
+  "continuation": "infra/environments/README.md",
+  "fixture": {
+    "path": "tests/fixtures/studios/media/technical-decoder.mp4",
+    "origin": "own synthetic stage116 local animatic",
+    "sha256": "365e5a6a74abf4bb329ce76c96e149a1147ee74f154ecf76e73c18d067e42056",
+    "controlSample": false,
+    "providerOutput": false
+  },
+  "mediaBrief": "tests/fixtures/studios/media/control-brief.proposed.json",
+  "mediaBriefAccepted": false,
+  "schema": 95,
+  "full_integration_security": "NOT_RUN",
+  "real_cloud_provider_operations": "NOT_RUN",
+  "user_acceptance": "NOT_RUN",
+  "subagents": false,
+  "push": false
+}

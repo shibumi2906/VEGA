@@ -1,0 +1,115 @@
+{
+  "local_only": true,
+  "results": [
+    {
+      "label": "toolchain:check",
+      "exit_code": 0,
+      "elapsed_ms": 437
+    },
+    {
+      "label": "docs:check",
+      "exit_code": 0,
+      "elapsed_ms": 724
+    },
+    {
+      "label": "docs:test",
+      "exit_code": 0,
+      "elapsed_ms": 610
+    },
+    {
+      "label": "trace:check",
+      "exit_code": 0,
+      "elapsed_ms": 614
+    },
+    {
+      "label": "fixtures:check",
+      "exit_code": 0,
+      "elapsed_ms": 512
+    },
+    {
+      "label": "contracts:check",
+      "exit_code": 0,
+      "elapsed_ms": 477
+    },
+    {
+      "label": "lint",
+      "exit_code": 0,
+      "elapsed_ms": 6228
+    },
+    {
+      "label": "format:check",
+      "exit_code": 0,
+      "elapsed_ms": 7555
+    },
+    {
+      "label": "build",
+      "exit_code": 0,
+      "elapsed_ms": 40701
+    },
+    {
+      "label": "typecheck",
+      "exit_code": 0,
+      "elapsed_ms": 39571
+    },
+    {
+      "label": "fixtures:test",
+      "exit_code": 0,
+      "elapsed_ms": 3658
+    },
+    {
+      "label": "test:collaboration",
+      "exit_code": 0,
+      "elapsed_ms": 726
+    },
+    {
+      "label": "test:http",
+      "exit_code": 0,
+      "elapsed_ms": 11651
+    },
+    {
+      "label": "test:ai",
+      "exit_code": 0,
+      "elapsed_ms": 1417
+    },
+    {
+      "label": "test:narrative",
+      "exit_code": 0,
+      "elapsed_ms": 1462
+    },
+    {
+      "label": "test:i18n",
+      "exit_code": 0,
+      "elapsed_ms": 767
+    },
+    {
+      "label": "test:education-outputs",
+      "exit_code": 0,
+      "elapsed_ms": 621
+    },
+    {
+      "label": "test:package-policy",
+      "exit_code": 0,
+      "elapsed_ms": 636
+    },
+    {
+      "label": "test:webhooks",
+      "exit_code": 0,
+      "elapsed_ms": 888
+    },
+    {
+      "label": "test:production-placeholders",
+      "exit_code": 0,
+      "elapsed_ms": 905
+    },
+    {
+      "label": "test:production-preparation",
+      "exit_code": 0,
+      "elapsed_ms": 1406
+    },
+    {
+      "label": "test:quality-runner",
+      "exit_code": 0,
+      "elapsed_ms": 945
+    }
+  ]
+}

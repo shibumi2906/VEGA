@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "status": "proposed",
+  "decision": null,
+  "currency": null,
+  "maxCostMicros": null,
+  "provider": null,
+  "model": null,
+  "region": null,
+  "maxAttempts": null,
+  "spec": {
+    "width": 1280,
+    "height": 720,
+    "fpsNum": 24,
+    "fpsDen": 1,
+    "frameCount": 288,
+    "audio": "stereo-48000"
+  },
+  "style": "Собственная плоская 2D-графика: красный круг на синем фоне, без персонажей и внешних референсов.",
+  "shots": [
+    {
+      "id": "shot-1",
+      "startFrame": 0,
+      "durationFrames": 96,
+      "action": "Общий план: круг неподвижен слева."
+    },
+    {
+      "id": "shot-2",
+      "startFrame": 96,
+      "durationFrames": 96,
+      "action": "Круг плавно движется слева направо."
+    },
+    {
+      "id": "shot-3",
+      "startFrame": 192,
+      "durationFrames": 96,
+      "action": "Круг останавливается справа; цвет и размер сохраняются."
+    }
+  ],
+  "audioDescription": "Собственный синтетический тон; без речи, внешней музыки и имитации голоса.",
+  "locales": [
+    "pt-BR",
+    "zh-Hans"
+  ],
+  "continuity": [
+    "Одинаковые цвета, форма и размер круга между шотами.",
+    "Нет случайных объектов, текста и скачков движения.",
+    "Нет пропавших кадров, щелчков или обрыва звука."
+  ],
+  "rightsEvidence": null
+}

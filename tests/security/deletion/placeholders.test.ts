@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { PendingDeletion } from '../../../packages/application/src/operations/deletion/service.js';
 import { PendingRealProviders } from '../../../apps/worker/src/adapters/pending-providers.js';
 import { productionReadiness } from '../../../tools/operator/check-production-readiness.mjs';
-test('145-153: placeholders cannot enable purge, restore or external providers', () => {
+test('145-156: placeholders cannot enable purge, restore or external providers', () => {
   const deletion = new PendingDeletion(),
     providers = new PendingRealProviders();
   assert.throws(() => deletion.request(), /DELETION_NOT_CONFIGURED/);
@@ -13,8 +13,9 @@ test('145-153: placeholders cannot enable purge, restore or external providers',
   assert.throws(() => providers.text(), /TEXT_PROVIDER_NOT_CONFIGURED/);
   assert.throws(() => providers.image(), /IMAGE_PROVIDER_NOT_CONFIGURED/);
   assert.throws(() => providers.translate(), /MT_PROVIDER_NOT_CONFIGURED/);
+  assert.throws(() => providers.video(), /VIDEO_PROVIDER_NOT_CONFIGURED/);
 });
-test('145-153: incomplete decisions and filled template both remain NOT_READY', async () => {
+test('145-156: incomplete decisions and filled template both remain NOT_READY', async () => {
   const manifest = JSON.parse(await readFile('infra/environments/pending-decisions.json', 'utf8'));
   const result = productionReadiness(manifest);
   assert.equal(result.ready, false);

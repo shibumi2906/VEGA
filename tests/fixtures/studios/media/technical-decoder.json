@@ -1,0 +1,13 @@
+{
+  "purpose": "technical decoder regression only; not stage154 provider output or accepted stage156 sample",
+  "source": "Own synthetic blue frame/tone, prior stage116 local animatic",
+  "sha256": "365e5a6a74abf4bb329ce76c96e149a1147ee74f154ecf76e73c18d067e42056",
+  "spec": {
+    "width": 1280,
+    "height": 720,
+    "fpsNum": 24,
+    "fpsDen": 1,
+    "frameCount": 48,
+    "audio": "mono-48000"
+  }
+}

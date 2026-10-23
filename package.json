@@ -54,7 +54,10 @@
     "test:package-policy": "python -X utf8 -m unittest discover -s tests/portability -p *_test.py -v",
     "test:webhooks": "tsx --test tests/security/webhooks/security.test.ts",
     "production:readiness": "node tools/operator/check-production-readiness.mjs",
-    "test:production-placeholders": "tsx --test tests/security/deletion/placeholders.test.ts"
+    "test:production-placeholders": "tsx --test tests/security/deletion/placeholders.test.ts",
+    "capacity:calculate": "node tools/operator/calculate-capacity.mjs",
+    "test:production-preparation": "tsx --test tests/security/deletion/readiness.test.ts tests/integration/providers/media-sample.test.ts",
+    "test:media-acceptance-technical": "tsx --test tests/integration/providers/media-decoder.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

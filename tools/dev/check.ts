@@ -64,6 +64,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'test:package-policy',
     'test:webhooks',
     'test:production-placeholders',
+    'test:production-preparation',
     'test:quality-runner',
   ];
   const integrationSteps = [
