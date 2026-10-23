@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-23",
+  "baseline": "93b0ae2",
+  "scope": "Проверка предпосылок; реализация 132–142 не выполнена",
+  "initial_worktree": "clean",
+  "source_sha256": {
+    "docs/implementation/README.md": "30d239e46563fff4792adeef04d8a55e80d6a264478c5cd83e1adba98a4b6b59",
+    "docs/implementation/plan.json": "4e78460042a96d9b44536404939265cacada29fa2a62a266d831987e5c36d540",
+    "reviews/implementation/121-131.md": "c91a3ffdce327be8cbb1b4b7289f9af9870ba8194816e2f5aec9c0118e051a24",
+    "reviews/implementation/131.md": "53f566a9652556c0dc70760f5847a1ba79b9200f3fe7856a01baefa7f3593938",
+    "docs/compatibility/production-profiles.md": "29ffb647167ce407dbf77fba1ea0338386c4ab84f07eacb414df1b09332c8286",
+    "packages/domain/src/releases/profiles.ts": "8aa09c66745fdba5f3d38154fc8d5243197cb4d55b8954855cda56ac51d2dedd",
+    "packages/application/src/releases/profiles/service.ts": "ebe84d8315b3dcbcd988909d54119975950cfeebf2f0973c4b676a011118017d",
+    "tests/e2e/production-profiles.spec.ts": "754cab7327fb3660134c7a23e1c1f2fd658e34ed724dd62798aa5af0ff568d6b",
+    "docs/contracts/project-package.schema.json": "f9fc90f5ee533144e8c5053646a72710faf8f3132745cd09608e4f5fa3335eb1"
+  },
+  "icc_files_tracked": [],
+  "commands_on_PATH": {
+    "gswin64c": null,
+    "gs": null,
+    "verapdf": null,
+    "age": null,
+    "qpdf": null
+  },
+  "database_profile_inventory": "NOT_RUN: производственные профили в БД не инвентаризированы; нет выбранного пользователем проекта/профиля типографии",
+  "profile_guard": {
+    "command": "node --import tsx artifacts/stage132/profile-guard.mjs",
+    "result": "PASS",
+    "meaning": "Существующий валидатор отклоняет неполный print profile; printReady=false и для digital. Это не PDF/X validation."
+  },
+  "pdfx_builder_validator_visual": "NOT_RUN: нет конкретного разрешённого профиля типографии/ICC; pipeline не выбран",
+  "product_implementation": "NOT_RUN: зависимости не удовлетворены",
+  "checks": {
+    "docs:check": {
+      "command": ".\\tools\\dev\\pnpm.ps1 docs:check",
+      "result": "PASS",
+      "scope": "ID, зависимости, статусы/evidence, отчёты, rendered plan и Markdown links"
+    },
+    "git diff --check": {
+      "command": "git diff --check",
+      "result": "PASS"
+    }
+  }
+}

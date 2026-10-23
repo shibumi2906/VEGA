@@ -1196,69 +1196,124 @@
     },
     {
       "id": 132,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Не предоставлен конкретный разрешённый профиль типографии, его требования и ICC-файл. Карточка 132 требует blocked без профиля."
+      ],
+      "evidence": [
+        "reviews/implementation/132.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 133,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 132 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/133.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 134,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 133 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/134.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 135,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 134 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/135.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 136,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 135 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/136.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 137,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 136.2 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/137.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 138,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 137 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/138.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 139,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 138 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/139.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 140,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 139 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/140.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 141,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 140 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/141.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 142,
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 141 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/142.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": 143,
@@ -1466,15 +1521,25 @@
     },
     {
       "id": "136.1",
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 136 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/136.1.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     },
     {
       "id": "136.2",
-      "status": "planned",
-      "blockers": [],
-      "evidence": []
+      "status": "blocked",
+      "blockers": [
+        "Зависимость 136.1 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
+      ],
+      "evidence": [
+        "reviews/implementation/136.2.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
     }
   ]
 }
