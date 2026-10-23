@@ -458,7 +458,7 @@ before(async () => {
 // Long rendering suites must renew the real MFA step-up, just as an operator does.
 let nextAdminRecoveryCode = 1; // Code 0 is exercised by the existing browser login test.
 beforeEach(async (context) => {
-  if (/^(123|127|129):/.test(context.name)) {
+  if (/^(123|127|129|133-135|136|138-140|141-142):/.test(context.name)) {
     const code = adminRecoveryCodes[nextAdminRecoveryCode++];
     assert.ok(code);
     assert.equal((await http('POST', '/mfa/challenge', { code }, admin)).status, 204);
@@ -2445,4 +2445,46 @@ test('131: versioned production profiles missing mandatory print parameters UI a
     storage,
     base,
     admin.cookie,
+  ));
+
+import { verifyReleases } from '../integration/releases/lifecycle.js';
+test('133-135: release preflight immutable candidate exact preview idempotent approval and revoke', async () => {
+  await verifyReleases(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  );
+});
+
+import { verifySearch } from '../integration/search/search.js';
+test('136: ACL FTS LSA source freshness rebuild and internal image similarity', async () => {
+  const other = await member();
+  await verifySearch(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    await identity.authenticate(other.session.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  );
+});
+
+import { verifyPortability } from '../integration/portability/roundtrip.js';
+test('138-140: signed package quarantine age wrong-key atomic project remap offline roundtrip', async () =>
+  verifyPortability(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+
+import { verifyDistribution } from '../integration/distribution/simulator.js';
+test('141-142: simulator timeout after commit reconciliation stable operation recall history', async () =>
+  verifyDistribution(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
   ));

@@ -54,3 +54,5 @@
 ```
 
 Диапазон 121–131: [итог реализации и проверок](../../reviews/implementation/121-131.md). Схема86. Narrative package/CLI, языковые редакции19 (UI и уведомления — русский; pt-BR/zh-Hans), glossary/TM/stale, independent Fake translation jobs, bilingual editor, font/glyph/overflow proof и immutable text/layout approvals. Page/spread/frame/master editor, TTL locks/CAS, exact locked-spread approval, Chrome flow/TOC/footnotes/PDF. Versioned output profiles сохраняют неизвестные параметры и не объявляют файл печатно готовым; [production profiles](../compatibility/production-profiles.md). Native review и реальный printer profile ещё требуются; следующий этап132.
+
+Диапазон 132–142: [итог реализации и проверок](../../reviews/implementation/132-142.md). Схема94. Универсальный этап132.1 и133–142 (включая136.1/136.2) verified;132/132.2 blocked до квалификации реальной типографии. Digital release, поиск/отчёты, подписанный зашифрованный перенос и локальный симулятор каналов: [границы и эксплуатация](../compatibility/releases-portability.md). Следующий этап143.

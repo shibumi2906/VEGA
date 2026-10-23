@@ -37,6 +37,12 @@ export function configureTasks(
             oneOf: [
               {
                 type: 'object',
+                required: ['revisionId', 'nodeId', 'branchId', 'workId'],
+                properties: { revisionId: uuid, nodeId: uuid, branchId: uuid, workId: uuid },
+                additionalProperties: false,
+              },
+              {
+                type: 'object',
                 required: ['threadId', 'workId'],
                 properties: { threadId: uuid, workId: uuid },
                 additionalProperties: false,

@@ -74,6 +74,14 @@ def main():
             from .renders.books import docx,html
             if request['operation']=='render_book_html': result={'html':html(request['document'])}
             else: result={'bytes':base64.b64encode(docx(request['document'])).decode('ascii'),'toolchain':'vega-book-docx-1/python-'+sys.version.split()[0]}
+        elif request.get('operation') in ('package_build','package_inspect'):
+            from .imports.package import build,inspect as inspect_package
+            if request['operation']=='package_build': result={'bytes':build(request['files'])}
+            else: result=inspect_package(base64.b64decode(request['bytes'],validate=True))
+        elif request.get('operation')=='release_pdf_inspect':
+            if set(request)!={'operation','bytes','profile'}: raise ValueError('protocol_fields')
+            from .preflight.release import inspect_pdf
+            result=inspect_pdf(base64.b64decode(request['bytes'],validate=True),request['profile'])
         elif request.get('operation')=='image_fingerprint':
             from .renders.products import fingerprint
             result=fingerprint(base64.b64decode(request['bytes'],validate=True))

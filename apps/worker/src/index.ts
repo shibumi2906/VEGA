@@ -6,3 +6,5 @@ export * from './handlers/ai.handler.js';
 export * from './handlers/director.handler.js';
 export * from './handlers/impact.handler.js';
 export * from './handlers/localization.handler.js';
+export * from './handlers/distribution.handler.js';
+export * from './handlers/render.handler.js';

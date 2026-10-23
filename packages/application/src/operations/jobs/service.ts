@@ -111,9 +111,14 @@ export class Jobs {
       actor,
       job.project_id,
       write
-        ? ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(
-            job.kind,
-          )
+        ? [
+            'screenplay.export',
+            'director.export',
+            'book.export',
+            'studio.export',
+            'release.build',
+            'distribution.send',
+          ].includes(job.kind)
           ? 'works.export'
           : [
                 'ai.generate',
@@ -156,6 +161,37 @@ export class Jobs {
         await this.projects.access.require(c, this.projects.principal(actor), 'works.write', scope);
         await this.projects.access.require(c, this.projects.principal(actor), 'ai.run', scope);
       }
+      return;
+    }
+    if (job.kind === 'release.build' || job.kind === 'distribution.send') {
+      await this.projects.load(c, actor, job.project_id, 'works.export');
+      const query =
+        job.kind === 'release.build'
+          ? 'SELECT l.document FROM release_builds b JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id WHERE b.organization_id=$1 AND b.job_id=$2'
+          : 'SELECT l.document FROM distribution_operations d JOIN releases r ON r.id=d.release_id JOIN release_builds b ON b.job_id=r.candidate_id JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id WHERE d.organization_id=$1 AND d.job_id=$2';
+      const row = (await c.query(query, [actor.organizationId, job.id])).rows[0];
+      if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+      for (const story of row.document.stories)
+        for (const block of story.blocks) {
+          const scope = {
+            organizationId: actor.organizationId,
+            projectId: job.project_id,
+            workId: block.source.workId,
+            branchId: block.source.branchId,
+          };
+          await this.projects.access.require(
+            c,
+            this.projects.principal(actor),
+            'works.read',
+            scope,
+          );
+          await this.projects.access.require(
+            c,
+            this.projects.principal(actor),
+            'works.export',
+            scope,
+          );
+        }
       return;
     }
     if (job.kind === 'studio.export') {
@@ -273,7 +309,14 @@ export class Jobs {
       await this.projects.access.require(
         c,
         principal,
-        ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(job.kind)
+        [
+          'screenplay.export',
+          'director.export',
+          'book.export',
+          'studio.export',
+          'release.build',
+          'distribution.send',
+        ].includes(job.kind)
           ? 'works.export'
           : 'ai.run',
         scope,
@@ -376,9 +419,14 @@ export class Jobs {
             c,
             actor,
             j.project_id,
-            ['screenplay.export', 'director.export', 'book.export', 'studio.export'].includes(
-              j.kind,
-            )
+            [
+              'screenplay.export',
+              'director.export',
+              'book.export',
+              'studio.export',
+              'release.build',
+              'distribution.send',
+            ].includes(j.kind)
               ? 'works.export'
               : [
                     'ai.generate',

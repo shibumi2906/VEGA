@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vega.local/schemas/portability/package-2.schema.json",
+  "title": "Подписанный переносимый пакет VEGA 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "project", "sections", "files", "exclusions"],
+  "properties": {
+    "schemaVersion": {"const": "vega-portability-2"},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "rightsHolder"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "rightsHolder": {"type": "object", "additionalProperties": false, "required": ["kind", "name"], "properties": {"kind": {"enum": ["person", "organization"]}, "name": {"type": "string", "minLength": 1, "maxLength": 300}}}
+      }
+    },
+    "sections": {
+      "type": "object", "additionalProperties": false,
+      "required": ["canon", "works", "revisions", "dependencies", "profiles", "rights", "assets"],
+      "properties": {
+        "canon": {"$ref": "#/$defs/section"}, "works": {"$ref": "#/$defs/section"},
+        "revisions": {"$ref": "#/$defs/section"}, "dependencies": {"$ref": "#/$defs/section"},
+        "profiles": {"$ref": "#/$defs/section"}, "rights": {"$ref": "#/$defs/section"}, "assets": {"$ref": "#/$defs/section"}
+      }
+    },
+    "files": {"type": "array", "minItems": 1, "maxItems": 498, "items": {"type": "object", "additionalProperties": false, "required": ["path", "size", "sha256"], "properties": {"path": {"type": "string", "minLength": 1, "maxLength": 200}, "size": {"type": "integer", "minimum": 0, "maximum": 16777216}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}}},
+    "exclusions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["scope", "reason"], "properties": {"scope": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}}}
+  },
+  "$defs": {"section": {"type": "object", "additionalProperties": false, "required": ["count", "paths"], "properties": {"count": {"type": "integer", "minimum": 0}, "paths": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^data/[a-z_]+\\.json$"}}}}}
+}

@@ -1,3 +1,4 @@
+import { Distribution, Search, Releases, Layouts } from '../../packages/application/dist/index.js';
 import { Education, EducationGeneration } from '../../packages/application/dist/index.js';
 import { Coloring, ColoringGeneration } from '../../packages/application/dist/index.js';
 import { ChromeStudioRenderer } from '../../apps/worker/src/adapters/studio-export.js';
@@ -101,7 +102,41 @@ try {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      if (job.kind === 'localization.translate') {
+      if (job.kind === 'distribution.send') {
+        const rights = new Rights(
+          new Assets(
+            batchAi.works.projects,
+            new S3Storage(
+              'http://127.0.0.1:19000',
+              'vega-assets',
+              'vega_local',
+              localEnvironment().VEGA_OBJECT_PASSWORD!,
+            ),
+          ),
+        );
+        await new Distribution(new Releases(new Layouts(rights))).execute(actor, {
+          id: job.id,
+          workerId: job.lease_owner!,
+          token: job.fencing_token,
+        });
+      } else if (job.kind === 'release.build') {
+        const rights = new Rights(
+          new Assets(
+            batchAi.works.projects,
+            new S3Storage(
+              'http://127.0.0.1:19000',
+              'vega-assets',
+              'vega_local',
+              localEnvironment().VEGA_OBJECT_PASSWORD!,
+            ),
+          ),
+        );
+        await new Releases(new Layouts(rights)).execute(actor, {
+          id: job.id,
+          workerId: job.lease_owner!,
+          token: job.fencing_token,
+        });
+      } else if (job.kind === 'localization.translate') {
         try {
           await new TranslationJobs(new Localization(batchAi.works), batchAi).execute(actor, {
             id: job.id,
@@ -213,7 +248,7 @@ try {
           job,
         );
       else throw new Error('No handler for job kind: ' + job.kind);
-      console.log(JSON.stringify({ id: job.id, state: 'completed' }));
+      console.log(JSON.stringify({ id: job.id, state: (await jobs.get(actor, job.id)).state }));
     } catch (error) {
       if ((await jobs.get(actor, job.id)).state === 'cancel_requested')
         await recovery.settleCancel(actor, job.id);
@@ -221,6 +256,8 @@ try {
         if (
           [
             'studio.export',
+            'release.build',
+            'distribution.send',
             'coloring.generate',
             'education.learner.generate',
             'education.key.generate',
@@ -240,6 +277,7 @@ try {
     actor,
     new ImpactAnalysis(new AdaptationMappings(new Adaptations(new Works(pool, identity)))),
   );
+  await new Search(batchAi.works).consume(actor);
   console.log(JSON.stringify({ processed, workerId }));
 } finally {
   await pool.end();

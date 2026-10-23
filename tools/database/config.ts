@@ -3,7 +3,12 @@ import { localEnvironment } from '../dev/services.mjs';
 import type { PoolConfig } from '../../packages/persistence/src/index.js';
 
 export const workspaceRoot = fileURLToPath(new URL('../../', import.meta.url));
-export const databases = ['vega_dev', 'vega_test', 'vega_migration_test'] as const;
+export const databases = [
+  'vega_dev',
+  'vega_test',
+  'vega_migration_test',
+  'vega_portability_test',
+] as const;
 export type Database = (typeof databases)[number];
 export type Role = 'operator' | 'migrator' | 'app' | 'worker' | 'identity';
 

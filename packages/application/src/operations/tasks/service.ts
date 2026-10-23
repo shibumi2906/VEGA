@@ -1,3 +1,4 @@
+import { Works } from '../../works/service.js';
 import { randomUUID } from 'node:crypto';
 import { Projects } from '../../projects/service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
@@ -10,7 +11,8 @@ export interface TaskInput {
   source:
     | { threadId: string; workId: string }
     | { checkId: string; issueIndex: number }
-    | { impactReportId: string; workId: string };
+    | { impactReportId: string; workId: string }
+    | { revisionId: string; nodeId: string; branchId: string; workId: string };
 }
 export class EditorialTasks {
   readonly notifications: Notifications;
@@ -37,7 +39,19 @@ export class EditorialTasks {
       };
       if (!(await this.projects.access.check(this.projects.principal(actor), 'works.write', scope)))
         throw new IdentityError(403, 'ACCESS_DENIED');
-      if ('threadId' in source) {
+      if ('revisionId' in source) {
+        const works = new Works(this.projects.pool, this.projects.identity),
+          scope = {
+            organizationId: actor.organizationId,
+            projectId,
+            workId: source.workId,
+            branchId: source.branchId,
+          };
+        await works.authorize(c, actor, scope, true);
+        const revision = await works.read(c, scope, source.revisionId);
+        if (!revision.nodes.some((n) => n.id === source.nodeId))
+          throw new IdentityError(404, 'TASK_SOURCE_NOT_FOUND');
+      } else if ('threadId' in source) {
         if (
           !(
             await c.query(
@@ -88,7 +102,7 @@ export class EditorialTasks {
         throw new IdentityError(422, 'OWNER_NOT_AVAILABLE');
       const id = randomUUID();
       await c.query(
-        'INSERT INTO editorial_tasks(id,organization_id,project_id,work_id,thread_id,check_id,issue_index,owner_id,title,due_at,priority,created_by,impact_report_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
+        'INSERT INTO editorial_tasks(id,organization_id,project_id,work_id,thread_id,check_id,issue_index,owner_id,title,due_at,priority,created_by,impact_report_id,source_revision_id,source_node_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)',
         [
           id,
           actor.organizationId,
@@ -103,6 +117,8 @@ export class EditorialTasks {
           input.priority,
           actor.userId,
           'impactReportId' in source ? source.impactReportId : null,
+          'revisionId' in source ? source.revisionId : null,
+          'nodeId' in source ? source.nodeId : null,
         ],
       );
       await this.notifications.enqueue(c, {

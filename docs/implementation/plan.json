@@ -2126,9 +2126,44 @@
     {
       "id": 132,
       "group": "Вёрстка и промышленный выпуск",
-      "title": "Выбрать и проверить печатный PDF/X pipeline",
+      "title": "Проверить универсальный PDF/X pipeline и допуск типографии",
+      "depends_on": [
+        "132.1",
+        "132.2"
+      ],
+      "files": [
+        "packages/application/src/releases/preflight/",
+        "apps/converter/vega_converter/preflight/release.py",
+        "docs/adr/ADR-T008-print.md",
+        "tests/integration/releases/pipeline.test.ts"
+      ],
+      "work": "Общий этап включает 132.1 (универсальный технический pipeline с подключаемыми builder/validator и тестовым профилем) и 132.2 (подтверждение конкретной типографии). По решению пользователя от 2026-10-23 цифровой выпуск и следующие этапы могут зависеть от 132.1; промышленный печатный выпуск требует 132.2.",
+      "verification": "132 завершается только после обеих частей. Технический pipeline не объявляет тестовый профиль разрешением промышленной печати; непроверенный/неподдерживаемый PDF/X блокируется.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": "132.1",
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Создать универсальный pipeline проверки конечных PDF",
       "depends_on": [
         131
+      ],
+      "files": [
+        "packages/application/src/releases/preflight/",
+        "apps/converter/vega_converter/preflight/release.py",
+        "tests/integration/releases/pipeline.test.ts",
+        "docs/adr/ADR-T008-print.md"
+      ],
+      "work": "Подключаемые builder и независимый validator, exact ICC/profile/artifact hashes, capabilities и fail-closed допуск. Проверить технический контракт на тестовом профиле без заявления сертификации PDF/X или готовности для типографии.",
+      "verification": "Фактические bytes проверяются независимым от renderer инспектором; повреждённый ICC/hash, отсутствующий PDF/X validator или неподдерживаемый профиль блокируют print. Digital preview не получает printReady. Тесты не подменяют полную PDF/X conformance.",
+      "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
+    },
+    {
+      "id": "132.2",
+      "group": "Вёрстка и промышленный выпуск",
+      "title": "Подтвердить печатный pipeline для конкретной типографии",
+      "depends_on": [
+        "132.1"
       ],
       "files": [
         "prototype/print/",
@@ -2136,8 +2171,8 @@
         "docs/adr/ADR-T008-print.md",
         "tests/visual/print/"
       ],
-      "work": "На конкретном разрешённом профиле проверить PDF/X builder/converter и независимый validator, CMYK/ICC/transparency/fonts. Оценить лицензии; платный инструмент требует решения стоимости.",
-      "verification": "Есть artifact и протокол фактического валидатора плюс визуальный просмотр. Обычный PDF с ICC не выдан за сертифицированный PDF/X; без профиля этап blocked.",
+      "work": "Получить разрешённые требования типографии и ICC; проверить их на конечном PDF/X независимым валидатором с полным заявленным покрытием. Оценить лицензии и стоимость, выполнить визуальную проверку.",
+      "verification": "Artifact, exact profile/ICC hashes, фактический полный PDF/X validation report и визуальный просмотр. Без профиля/валидатора blocked; только эта проверка даёт допуск промышленной печати.",
       "references": "PRD-001–003, RGT-001–004, VER-003–004; исходные AC-041–045; R-21/R-26"
     },
     {
@@ -2145,7 +2180,7 @@
       "group": "Вёрстка и промышленный выпуск",
       "title": "Реализовать общий preflight и понятные исправления",
       "depends_on": [
-        132
+        "132.1"
       ],
       "files": [
         "packages/application/src/releases/preflight/",

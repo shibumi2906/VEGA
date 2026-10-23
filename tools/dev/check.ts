@@ -61,12 +61,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'test:narrative',
     'test:i18n',
     'test:education-outputs',
+    'test:package-policy',
     'test:quality-runner',
   ];
   const integrationSteps = [
     'db:bootstrap',
     'test:database',
     'test:identity',
+    'test:releases',
     'test:security',
     'test:tree',
   ];

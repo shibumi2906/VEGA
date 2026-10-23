@@ -1,3 +1,6 @@
+import { PortabilityPanel } from './portability/PortabilityPanel';
+import { SearchPanel } from '../search/SearchPanel';
+import { ReleasesPanel } from '../releases/ReleasesPanel';
 import { ui } from '@vega/i18n';
 import { EducationEditor } from '../education/EducationEditor';
 import { StoryboardEditor } from '../storyboard/StoryboardEditor';
@@ -370,6 +373,28 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {project && (
         <ProductionProfiles
           key={'production-profiles-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <PortabilityPanel
+          key={'portability-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <SearchPanel
+          key={'search-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+          userId={session.userId}
+        />
+      )}
+      {project && (
+        <ReleasesPanel
+          key={'releases-' + project.id}
           projectId={project.id}
           csrf={session.csrfToken}
         />

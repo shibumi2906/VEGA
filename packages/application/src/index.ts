@@ -93,3 +93,16 @@ export { mediaSubtitles, mediaPreflight, mediaExportProfile, frameSeconds } from
 export * from './ai/education/service.js';
 export * from './education/validation/package.js';
 export { legacyLanguageFonts } from '@vega/platform';
+
+export * from './releases/service.js';
+export * from './releases/preflight/pipeline.js';
+export * from './releases/preflight/inspector.js';
+export * from './operations/search/service.js';
+export * from './operations/search/semantic.js';
+export * from './operations/search/images.js';
+export * from './operations/reports/service.js';
+export * from './portability/archive.js';
+export * from './portability/service.js';
+export * from './distribution/channel.js';
+export * from './distribution/service.js';
+export * from './releases/preflight/container-adapter.js';

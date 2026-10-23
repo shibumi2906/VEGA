@@ -1,0 +1,100 @@
+{
+  "local_only": true,
+  "results": [
+    {
+      "label": "toolchain:check",
+      "exit_code": 0,
+      "elapsed_ms": 656
+    },
+    {
+      "label": "docs:check",
+      "exit_code": 0,
+      "elapsed_ms": 880
+    },
+    {
+      "label": "docs:test",
+      "exit_code": 0,
+      "elapsed_ms": 731
+    },
+    {
+      "label": "trace:check",
+      "exit_code": 0,
+      "elapsed_ms": 760
+    },
+    {
+      "label": "fixtures:check",
+      "exit_code": 0,
+      "elapsed_ms": 654
+    },
+    {
+      "label": "contracts:check",
+      "exit_code": 0,
+      "elapsed_ms": 751
+    },
+    {
+      "label": "lint",
+      "exit_code": 0,
+      "elapsed_ms": 17739
+    },
+    {
+      "label": "format:check",
+      "exit_code": 0,
+      "elapsed_ms": 20647
+    },
+    {
+      "label": "build",
+      "exit_code": 0,
+      "elapsed_ms": 91346
+    },
+    {
+      "label": "typecheck",
+      "exit_code": 0,
+      "elapsed_ms": 80555
+    },
+    {
+      "label": "fixtures:test",
+      "exit_code": 0,
+      "elapsed_ms": 3095
+    },
+    {
+      "label": "test:collaboration",
+      "exit_code": 0,
+      "elapsed_ms": 743
+    },
+    {
+      "label": "test:http",
+      "exit_code": 0,
+      "elapsed_ms": 12710
+    },
+    {
+      "label": "test:ai",
+      "exit_code": 0,
+      "elapsed_ms": 1552
+    },
+    {
+      "label": "test:narrative",
+      "exit_code": 0,
+      "elapsed_ms": 1287
+    },
+    {
+      "label": "test:i18n",
+      "exit_code": 0,
+      "elapsed_ms": 661
+    },
+    {
+      "label": "test:education-outputs",
+      "exit_code": 0,
+      "elapsed_ms": 607
+    },
+    {
+      "label": "test:package-policy",
+      "exit_code": 0,
+      "elapsed_ms": 488
+    },
+    {
+      "label": "test:quality-runner",
+      "exit_code": 0,
+      "elapsed_ms": 855
+    }
+  ]
+}

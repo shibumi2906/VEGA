@@ -1,0 +1,107 @@
+.vega-tool-panel {
+  margin: 24px 0;
+  padding: 24px;
+  max-width: 1200px;
+  background: #fff;
+  border: 1px solid #d7dce2;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.vega-tool-panel h2 {
+  margin-top: 0;
+}
+.vega-tool-panel label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 16px 12px 0;
+  vertical-align: top;
+  max-width: 100%;
+}
+.vega-tool-panel label:has(input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 25px;
+}
+.vega-tool-panel input:not([type='checkbox']),
+.vega-tool-panel select {
+  min-height: 36px;
+  padding: 6px 8px;
+  max-width: 100%;
+  border: 1px solid #8895a7;
+  border-radius: 4px;
+  font: inherit;
+}
+.vega-tool-panel button,
+.vega-tool-panel a[download] {
+  display: inline-block;
+  margin: 8px 8px 8px 0;
+  padding: 8px 12px;
+  border: 1px solid #58718e;
+  border-radius: 4px;
+  background: #f3f6fa;
+  color: #162d49;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vega-tool-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.vega-tool-panel :focus-visible {
+  outline: 3px solid #1765ad;
+  outline-offset: 2px;
+}
+.vega-tool-panel .vega-record,
+.vega-tool-panel article {
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid #d7dce2;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.vega-tool-panel .vega-record h4 {
+  margin: 0 0 12px;
+}
+.vega-tool-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow: auto;
+  padding: 12px;
+  background: #f3f6fa;
+  font-size: 12px;
+}
+.vega-tool-panel summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.vega-tool-panel .vega-source-text {
+  white-space: pre-wrap;
+}
+.vega-tool-panel .vega-hash {
+  font-size: 13px;
+}
+.vega-tool-panel .vega-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.vega-tool-panel .vega-counts div {
+  min-width: 90px;
+}
+.vega-tool-panel .vega-counts dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 20px;
+}
+@media (max-width: 600px) {
+  .vega-tool-panel {
+    padding: 16px;
+  }
+  .vega-tool-panel label {
+    display: flex;
+    margin-right: 0;
+  }
+}

@@ -1,3 +1,7 @@
+import { configureDistribution } from './distribution.routes.js';
+import { configurePortability } from './portability.routes.js';
+import { configureSearch } from './search.routes.js';
+import { configureReleases } from './releases.routes.js';
 import type { FastifyInstance } from 'fastify';
 import { ProductionProfiles, type IdentityService, type VisualBibles } from '@vega/application';
 import type { ProductionProfile } from '@vega/domain';
@@ -7,6 +11,10 @@ export function configureProductionProfiles(
   identity: IdentityService,
   bibles: VisualBibles,
 ) {
+  configureReleases(server, identity, bibles);
+  configureSearch(server, identity, bibles);
+  configurePortability(server, identity, bibles);
+  configureDistribution(server, identity, bibles);
   const service = new ProductionProfiles(bibles.rights),
     route = privateRoutes(server, identity),
     uuid = { type: 'string', format: 'uuid' },

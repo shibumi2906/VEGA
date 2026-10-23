@@ -1198,19 +1198,16 @@
       "id": 132,
       "status": "blocked",
       "blockers": [
-        "Не предоставлен конкретный разрешённый профиль типографии, его требования и ICC-файл. Карточка 132 требует blocked без профиля."
+        "132.2: нет разрешённого профиля типографии/ICC и квалифицированной пары полных PDF/X engines; техническая132.1 отделена решением пользователя."
       ],
       "evidence": [
-        "reviews/implementation/132.md",
-        "reviews/implementation/132-142.checks.json"
+        "reviews/implementation/132.md"
       ]
     },
     {
       "id": 133,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 132 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/133.md",
         "reviews/implementation/132-142.checks.json"
@@ -1218,10 +1215,8 @@
     },
     {
       "id": 134,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 133 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/134.md",
         "reviews/implementation/132-142.checks.json"
@@ -1229,10 +1224,8 @@
     },
     {
       "id": 135,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 134 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/135.md",
         "reviews/implementation/132-142.checks.json"
@@ -1240,10 +1233,8 @@
     },
     {
       "id": 136,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 135 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/136.md",
         "reviews/implementation/132-142.checks.json"
@@ -1251,10 +1242,8 @@
     },
     {
       "id": 137,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 136.2 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/137.md",
         "reviews/implementation/132-142.checks.json"
@@ -1262,10 +1251,8 @@
     },
     {
       "id": 138,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 137 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/138.md",
         "reviews/implementation/132-142.checks.json"
@@ -1273,10 +1260,8 @@
     },
     {
       "id": 139,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 138 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/139.md",
         "reviews/implementation/132-142.checks.json"
@@ -1284,10 +1269,8 @@
     },
     {
       "id": 140,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 139 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/140.md",
         "reviews/implementation/132-142.checks.json"
@@ -1295,10 +1278,8 @@
     },
     {
       "id": 141,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 140 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/141.md",
         "reviews/implementation/132-142.checks.json"
@@ -1306,10 +1287,8 @@
     },
     {
       "id": 142,
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 141 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/142.md",
         "reviews/implementation/132-142.checks.json"
@@ -1521,10 +1500,8 @@
     },
     {
       "id": "136.1",
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 136 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/136.1.md",
         "reviews/implementation/132-142.checks.json"
@@ -1532,13 +1509,30 @@
     },
     {
       "id": "136.2",
-      "status": "blocked",
-      "blockers": [
-        "Зависимость 136.1 не имеет verified/accepted в этом диапазоне. Цепочка начинается с внешнего блокера 132; зависимости плана не изменены."
-      ],
+      "status": "verified",
+      "blockers": [],
       "evidence": [
         "reviews/implementation/136.2.md",
         "reviews/implementation/132-142.checks.json"
+      ]
+    },
+    {
+      "id": "132.1",
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/132.1.md",
+        "reviews/implementation/132-142.checks.json"
+      ]
+    },
+    {
+      "id": "132.2",
+      "status": "blocked",
+      "blockers": [
+        "132.2: нет разрешённого профиля типографии/ICC и квалифицированной пары полных PDF/X engines; техническая132.1 отделена решением пользователя."
+      ],
+      "evidence": [
+        "reviews/implementation/132.2.md"
       ]
     }
   ]

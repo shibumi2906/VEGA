@@ -22,6 +22,7 @@ export class DockerScanner implements ScannerPort {
         'docker',
         [
           'run',
+          '--pull=never',
           '--rm',
           '--name',
           name,

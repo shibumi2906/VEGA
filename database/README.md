@@ -13,7 +13,7 @@
 
 `dev:down` останавливает только VEGA и сохраняет все named volumes; в команде нет `--volumes` или глобального prune. После повторного `dev:up` проверка `node tools/dev/services-smoke.mjs --verify-persistence` читает сохранённые DB/object markers, не создавая их заново. Mail smoke доставляет письмо только локальному catcher; relay во внешнюю почту не настроен. Сеть bridge отдельная для VEGA, порты публикуются только на loopback. `internal: true` в установленном Docker Desktop не публиковал эти порты, поэтому здесь не применяется; отдельная изоляция egress будущих workers остаётся профильной задачей, а не свойством этого dev bridge. Реальные персональные/проектные данные пока не загружаются.
 
-Базы: `vega_dev` для разработки; `vega_test` — disposable доменные/HTTPS тесты; `vega_migration_test` — отдельный миграционный harness. Init SQL создаёт test DB только при первом создании volume. Административный operator используется только локальными bootstrap-инструментами; API не использует его полномочия. Этап 9 добавил отдельные `vega_migrator`, `vega_app`, `vega_worker` и транзакционный адаптер.
+Базы: `vega_dev` для разработки; `vega_test` — disposable доменные/HTTPS тесты; `vega_migration_test` — отдельный миграционный harness с частичным журналом; `vega_portability_test` — отдельная disposable БД полного offline roundtrip. Не применять полный каталог миграций к migration harness после его unit fixtures. Init SQL создаёт test DB только при первом создании volume. Административный operator используется только локальными bootstrap-инструментами; API не использует его полномочия. Этап 9 добавил отдельные `vega_migrator`, `vega_app`, `vega_worker` и транзакционный адаптер.
 
 ## Миграции и транзакции
 
