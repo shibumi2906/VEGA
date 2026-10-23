@@ -131,8 +131,7 @@ export class IdentityService {
     try {
       await this.mail.send({
         to,
-        subject: 'VEGA ' + purpose,
-        text: `VEGA ${purpose}\n${this.config.publicOrigin}/account/${purpose}#token=${token}\nСсылка одноразовая. Если вы её не запрашивали, проигнорируйте письмо.`,
+        ...tokenMail(purpose, `${this.config.publicOrigin}/account/${purpose}#token=${token}`),
       });
     } catch {
       throw new IdentityError(503, 'MAIL_DELIVERY_FAILED');
@@ -158,28 +157,7 @@ export class IdentityService {
       )
     ).rows[0];
     if (!notice) return;
-    const templates: Record<string, { subject: string; text: string }> = {
-      mfa_recovered: {
-        subject: 'VEGA восстановление MFA',
-        text: 'Второй фактор восстановлен оператором. Все сессии отозваны. Войдите с паролем и настройте новый второй фактор. Если вы этого не запрашивали, свяжитесь с администратором.',
-      },
-      password_changed: {
-        subject: 'VEGA пароль изменён',
-        text: 'Пароль VEGA изменён. Остальные сессии отозваны.',
-      },
-      password_reset: {
-        subject: 'VEGA пароль восстановлен',
-        text: 'Пароль VEGA восстановлен. Все прежние сессии отозваны.',
-      },
-      email_change_requested: {
-        subject: 'VEGA запрошена смена почты',
-        text: 'Запрошена смена почты VEGA. До подтверждения новой почты адрес не изменяется.',
-      },
-      email_changed: {
-        subject: 'VEGA почта изменена',
-        text: 'Новая почта VEGA подтверждена. Остальные сессии отозваны.',
-      },
-    };
+    const templates = noticeMail;
     try {
       await this.mail.send({ to: notice.recipient, ...templates[notice.template]! });
       await this.pool.query(
@@ -860,3 +838,4 @@ export class IdentityService {
     });
   }
 }
+import { tokenMail, noticeMail } from '@vega/i18n/mail';

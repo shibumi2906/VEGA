@@ -1,9 +1,12 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
 import { narrativeTemplate, type NarrativeGraph } from '@vega/domain/narrative';
 import type { VariableDefinition, Effect } from '@vega/domain/narrative/conditions';
 import { ConditionForm } from './ConditionForm';
 import { ValueInput } from './ValueInput';
 import { textRequest } from '../collaboration/TextWorkspace';
+import { StudioExports } from '../jobs/StudioExports';
 export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: string }) {
   const base = `/v1/projects/${projectId}/narratives`,
     [items, setItems] = useState<{ id: string; title: string; version: number }[]>([]),
@@ -26,11 +29,12 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
     [proposalId, setProposalId] = useState(''),
     [proposal, setProposal] = useState('');
   const [loading, setLoading] = useState(false);
+  const [expectations, setExpectations] = useState('[]');
   async function run(fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -70,11 +74,32 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
     ? (JSON.parse(proposal) as { result: NarrativeGraph; source_id: string; decision: string })
     : null;
   return (
-    <section className="vega-studio" aria-label="Редактор веток">
-      <h2>Ветвящийся игровой сценарий</h2>
-      <p>Редактор документа и предложений; игровой runtime не запускается.</p>
+    <section className="vega-studio" aria-label={ui('ui.434e9f2a597d')}>
+      <h2>{ui('ui.f53322c80caf')}</h2>
+      <p>{ui('ui.aacebf197620')}</p>
+      {row && (
+        <fieldset>
+          <legend>{ui('ui.b14322a3dbc6')}</legend>
+          <label>
+            {ui('ui.d48d6d1e5d7b')}
+            <textarea
+              aria-label={ui('ui.d9933d25a915')}
+              value={expectations}
+              onChange={(e) => setExpectations(e.target.value)}
+            />
+          </label>
+          <p>{ui('ui.2bc24e947da9')}</p>
+          <StudioExports
+            base={base}
+            sourceId={row.id}
+            csrf={csrf}
+            formats={['json', 'html', 'pdf']}
+            input={() => ({ expectations: JSON.parse(expectations) })}
+          />
+        </fieldset>
+      )}
       <fieldset disabled={loading} aria-busy={loading}>
-        <legend>Граф и предложения</legend>
+        <legend>{ui('ui.a7b91c2ced23')}</legend>
         <button
           onClick={() => {
             setRow(null);
@@ -83,25 +108,27 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
             setSelected(d.entry);
           }}
         >
-          Новый граф
+          {ui('ui.3346ffbb272f')}
         </button>
         <select
-          aria-label="Narrative revision"
+          aria-label={ui('ui.0d5e2509b6f5')}
           value={row?.id ?? ''}
           onChange={(e) => void run(() => open(e.target.value))}
         >
-          <option value="">Открыть</option>
+          <option value="">{ui('ui.ea1f40824607')}</option>
           {items.map((i) => (
             <option key={i.id} value={i.id}>
-              {i.title} v{i.version}
+              {i.title}
+              {ui('ui.e40f814f7ee9')}
+              {i.version}
             </option>
           ))}
         </select>
         <p>{row?.approved ? 'Approved revision' : 'Working draft'}</p>
         <label>
-          Название графа
+          {ui('ui.1c4af02aff17')}
           <input
-            aria-label="Narrative title"
+            aria-label={ui('ui.7e2103928564')}
             value={draft.title}
             onChange={(e) =>
               change((d) => {
@@ -111,7 +138,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
           />
         </label>
         <div
-          aria-label="Graph canvas"
+          aria-label={ui('ui.e9ae4cbc2ca4')}
           style={{ position: 'relative', height: 350, overflow: 'auto', border: '1px solid #999' }}
         >
           <svg
@@ -161,12 +188,12 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
             })
           }
         >
-          Добавить узел
+          {ui('ui.e5790c38ecc7')}
         </button>
         <label>
-          Entry node
+          {ui('ui.6290a682b4a1')}
           <select
-            aria-label="Entry node"
+            aria-label={ui('ui.6290a682b4a1')}
             value={draft.entry}
             onChange={(e) =>
               change((d) => {
@@ -182,14 +209,14 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
           </select>
         </label>
         <table>
-          <caption>Доступная таблица узлов</caption>
+          <caption>{ui('ui.6e82bd47cb84')}</caption>
           <thead>
             <tr>
-              <th>Узел</th>
-              <th>Текст</th>
-              <th>Концовка</th>
-              <th>Позиция X/Y</th>
-              <th>Действие</th>
+              <th>{ui('ui.e77a383ee52d')}</th>
+              <th>{ui('ui.3091aca226ef')}</th>
+              <th>{ui('ui.2c20a47f2805')}</th>
+              <th>{ui('ui.2b8ce01d26a1')}</th>
+              <th>{ui('ui.6b53aafe28bd')}</th>
             </tr>
           </thead>
           <tbody>
@@ -250,7 +277,8 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                       setSelected(n.id);
                     }}
                   >
-                    Выбрать {i + 1}
+                    {ui('ui.266aa57e010c')}
+                    {i + 1}
                   </button>
                   <button
                     onClick={() =>
@@ -260,7 +288,8 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                       })
                     }
                   >
-                    Удалить узел {i + 1}
+                    {ui('ui.984cb4388a89')}
+                    {i + 1}
                   </button>
                 </td>
               </tr>
@@ -268,9 +297,9 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
           </tbody>
         </table>
         <fieldset>
-          <legend>Переменные</legend>
+          <legend>{ui('ui.340e3b880423')}</legend>
           <label>
-            New variable name
+            {ui('ui.fa73c0772ca2')}
             <input value={varName} onChange={(e) => setVarName(e.target.value)} />
           </label>
           <button
@@ -279,7 +308,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                 !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(varName) ||
                 ['constructor', 'prototype', '__proto__'].includes(varName)
               ) {
-                setMessage('Invalid variable name');
+                setMessage(ui('ui.6886185fac0e'));
                 return;
               }
               change((d) => {
@@ -287,7 +316,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
               });
             }}
           >
-            Добавить переменную
+            {ui('ui.1cff6d2fc95f')}
           </button>
           {Object.entries(draft.variables).map(([key, def]) => (
             <fieldset key={key}>
@@ -306,7 +335,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                 ))}
               </select>
               <label>
-                Initial
+                {ui('ui.1f397413e439')}
                 <ValueInput
                   label={'Variable ' + key + ' initial'}
                   type={def.type}
@@ -335,7 +364,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                 ))}
               {def.type === 'enum' && (
                 <label>
-                  Values
+                  {ui('ui.53b09e104f60')}
                   <input
                     value={def.values.join(',')}
                     onChange={(e) =>
@@ -348,7 +377,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
               )}
               {def.type === 'string' && (
                 <label>
-                  maxLength
+                  {ui('ui.ac1dbf51b18d')}
                   <input
                     type="number"
                     value={def.maxLength}
@@ -367,7 +396,8 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                   })
                 }
               >
-                Удалить variable {key}
+                {ui('ui.3afa8b279e07')}
+                {key}
               </button>
             </fieldset>
           ))}
@@ -386,11 +416,14 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
             })
           }
         >
-          Добавить ребро
+          {ui('ui.2ca4183524fb')}
         </button>
         {draft.edges.map((e, i) => (
           <fieldset key={e.id}>
-            <legend>Ребро {i + 1}</legend>
+            <legend>
+              {ui('ui.bb767c3b04d7')}
+              {i + 1}
+            </legend>
             {(['from', 'to'] as const).map((k) => (
               <label key={k}>
                 {k}
@@ -432,7 +465,10 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
             />
             {e.effects.map((effect, j) => (
               <fieldset key={j}>
-                <legend>Эффект {j + 1}</legend>
+                <legend>
+                  {ui('ui.9a4d1c56f221')}
+                  {j + 1}
+                </legend>
                 <select
                   aria-label={`Effect ${i + 1}.${j + 1} kind`}
                   value={effect.kind}
@@ -490,7 +526,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                     })
                   }
                 >
-                  Удалить эффект
+                  {ui('ui.7b70b8546c85')}
                 </button>
               </fieldset>
             ))}
@@ -504,7 +540,7 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                 })
               }
             >
-              Добавить эффект
+              {ui('ui.fdb21227e6c3')}
             </button>
             <button
               onClick={() =>
@@ -513,12 +549,13 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                 })
               }
             >
-              Удалить ребро {i + 1}
+              {ui('ui.9e952708be54')}
+              {i + 1}
             </button>
           </fieldset>
         ))}
         <label>
-          Cycle policy
+          {ui('ui.76294c081bca')}
           <select
             value={draft.cyclePolicy}
             onChange={(e) =>
@@ -527,8 +564,8 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
               })
             }
           >
-            <option>forbid</option>
-            <option>bounded</option>
+            <option value="forbid">{ui('ui.76626ec9e79c')}</option>
+            <option value="bounded">{ui('ui.73060ad79f2c')}</option>
           </select>
         </label>
         {(['maxStates', 'maxTransitions', 'maxDepth'] as const).map((k) => (
@@ -558,9 +595,9 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
             )
           }
         >
-          Проверить граф
+          {ui('ui.0a4e96aee1ea')}
         </button>
-        <pre aria-label="Narrative issues">{issues}</pre>
+        <pre aria-label={ui('ui.7e5039103f70')}>{issues}</pre>
         <button
           onClick={() =>
             void run(async () => {
@@ -571,11 +608,11 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
               });
               await refresh();
               await open(s.id);
-              setMessage('Narrative saved v' + s.version);
+              setMessage(ui('ui.db1396e95195') + s.version);
             })
           }
         >
-          Сохранить граф
+          {ui('ui.659711cfd544')}
         </button>
         {row && (
           <>
@@ -586,20 +623,20 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                     hash: row.canonical_hash,
                   });
                   await open(row.id);
-                  setMessage('Graph approved');
+                  setMessage(ui('ui.7a51ee60e795'));
                 })
               }
             >
-              Утвердить граф
+              {ui('ui.585698d098be')}
             </button>
             <fieldset>
-              <legend>Local deterministic Fake proposal</legend>
+              <legend>{ui('ui.f9d9a386a988')}</legend>
               <label>
-                Branch brief
+                {ui('ui.ed4285f9429b')}
                 <input value={brief} onChange={(e) => setBrief(e.target.value)} />
               </label>
               <label>
-                Narrative quote ID
+                {ui('ui.799085a77f2f')}
                 <input value={quote} onChange={(e) => setQuote(e.target.value)} />
               </label>
               <button
@@ -616,14 +653,14 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                     setProposal(
                       JSON.stringify(await textRequest(base + '/proposals/' + p.id, csrf), null, 2),
                     );
-                    setMessage('Fake proposal created');
+                    setMessage(ui('ui.51ca02fc1a0c'));
                   })
                 }
               >
-                Предложить ветку
+                {ui('ui.e46268dea774')}
               </button>
               <label>
-                Narrative proposal ID
+                {ui('ui.15597ff19e53')}
                 <input value={proposalId} onChange={(e) => setProposalId(e.target.value)} />
               </label>
               <button
@@ -639,12 +676,14 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                   )
                 }
               >
-                Открыть proposal
+                {ui('ui.bc1edec4402e')}
               </button>
               {proposalView && (
-                <div aria-label="Branch proposal review">
+                <div aria-label={ui('ui.3679a51309fd')}>
                   <p>
-                    {proposalView.decision} / source {proposalView.source_id}
+                    {proposalView.decision}
+                    {ui('ui.936284edf63a')}
+                    {proposalView.source_id}
                   </p>
                   {proposalView.result.nodes
                     .filter((n) => !draft.nodes.some((x) => x.id === n.id))
@@ -655,8 +694,8 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                       </article>
                     ))}
                   <details>
-                    <summary>Полный предложенный граф</summary>
-                    <pre aria-label="Narrative proposal">
+                    <summary>{ui('ui.ffd13346cdb0')}</summary>
+                    <pre aria-label={ui('ui.6c4f5238cd8a')}>
                       {JSON.stringify(proposalView.result, null, 2)}
                     </pre>
                   </details>
@@ -674,27 +713,29 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
                     );
                     await refresh();
                     await open(s.id);
-                    setMessage('Proposal accepted into working revision');
+                    setMessage(ui('ui.1c7d9af54d77'));
                   })
                 }
               >
-                Принять ветку
+                {ui('ui.98b7e96511ac')}
               </button>
               <button
                 onClick={() =>
                   void run(async () => {
                     await textRequest(base + '/proposals/' + proposalId + '/reject', csrf, {});
-                    setMessage('Proposal rejected');
+                    setMessage(ui('ui.ad35cb885cad'));
                   })
                 }
               >
-                Отклонить ветку
+                {ui('ui.6ff5373d0297')}
               </button>
             </fieldset>
           </>
         )}
       </fieldset>
-      <p role="status">{message}</p>
+      <p role="status" aria-label={ui('ui.89fb4d8bcdce')}>
+        {message}
+      </p>
     </section>
   );
 }

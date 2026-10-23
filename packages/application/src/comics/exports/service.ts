@@ -3,6 +3,10 @@ import { Education } from '../../education/service.js';
 import { Storyboards } from '../../storyboard/service.js';
 import { MediaSources } from '../../media/sources.js';
 import { MediaTimelines } from '../../media/timeline.js';
+import { Narratives } from '../../narrative/service.js';
+import { Layouts } from '../../layout/service.js';
+import type { LayoutPayload } from '@vega/rendering/layout';
+import type { NarrativePackage } from '@vega/domain';
 import type { MediaTimeline, VersionRef } from '@vega/domain';
 import type { StoryboardDocument } from '@vega/domain';
 import type { LearnerDocument, TeacherKey } from '@vega/domain';
@@ -41,6 +45,16 @@ export interface ComicExportDocument {
   }[];
 }
 export type StudioExportDocument =
+  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
+      kind: 'layout';
+      content: LayoutPayload & { sourceRefs: VersionRef[] };
+      languageLayerId: null;
+    })
+  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
+      kind: 'narrative';
+      content: NarrativePackage;
+      languageLayerId: null;
+    })
   | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
       kind: 'media';
       content: {
@@ -195,6 +209,8 @@ export class ComicExports {
     return { id: job, state: 'queued', artworkHash: document.artworkHash };
   }
   async source(actor: Actor, projectId: string, id: string, kind: string) {
+    if (kind === 'layout') return new Layouts(this.comics.bibles.rights).get(actor, projectId, id);
+    if (kind === 'narrative') return new Narratives(this.comics.projects).get(actor, projectId, id);
     if (kind === 'media')
       return new MediaTimelines(new MediaSources(this.comics.bibles.rights)).get(
         actor,

@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
 import type { StoryboardDocument, BoardPanel } from '@vega/domain';
 import { textRequest } from '../collaboration/TextWorkspace';
@@ -20,7 +22,7 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -35,8 +37,8 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
     setDocument(d);
   }
   return (
-    <section className="vega-studio" aria-label="Раскадровка">
-      <h2>Раскадровка</h2>
+    <section className="vega-studio" aria-label={ui('ui.0a49510e641c')}>
+      <h2>{ui('ui.0a49510e641c')}</h2>
       {row && (
         <StudioExports
           base={base}
@@ -51,10 +53,10 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
           setDocument({ schemaVersion: 1, title: 'Storyboard', panels: [] });
         }}
       >
-        Новая раскадровка
+        {ui('ui.9fd322fb60ce')}
       </button>
       <select
-        aria-label="Storyboard revision"
+        aria-label={ui('ui.f1067dc087b3')}
         value={row?.id ?? ''}
         onChange={(e) =>
           void run(async () => {
@@ -66,26 +68,28 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
           })
         }
       >
-        <option value="">Открыть</option>
+        <option value="">{ui('ui.ea1f40824607')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
       <label>
-        Название раскадровки
+        {ui('ui.4055931b9ae1')}
         <input
           value={document.title}
           onChange={(e) => setDocument({ ...document, title: e.target.value })}
         />
       </label>
       <label>
-        Exact director shot reference JSON
+        {ui('ui.d4616a82484a')}
         <textarea
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          placeholder='{"kind":"director","projectId":"…","workId":"…","branchId":"…","revisionId":"…","fragmentId":"…"}'
+          placeholder={ui('ui.2a1bfdb1af9c')}
         />
       </label>
       <button
@@ -112,18 +116,18 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
           })
         }
       >
-        Добавить кадр
+        {ui('ui.cabb458f33df')}
       </button>
       <table>
-        <caption>Shot list — тот же порядок, что на карточках</caption>
+        <caption>{ui('ui.47aeb5902334')}</caption>
         <thead>
           <tr>
             <th>№</th>
-            <th>Описание</th>
-            <th>Камера</th>
-            <th>Длительность ms</th>
-            <th>Изображение asset version ID</th>
-            <th>Порядок</th>
+            <th>{ui('ui.b3680f2cba5f')}</th>
+            <th>{ui('ui.ac9b1450af7a')}</th>
+            <th>{ui('ui.228a81926a25')}</th>
+            <th>{ui('ui.aab8f7bcfd5b')}</th>
+            <th>{ui('ui.f7ca1ccfc66b')}</th>
           </tr>
         </thead>
         <tbody>
@@ -168,7 +172,7 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
                     setDocument(d);
                   }}
                 >
-                  Выше
+                  {ui('ui.357ccc3e75b9')}
                 </button>
                 <button
                   onClick={() =>
@@ -178,7 +182,7 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
                     })
                   }
                 >
-                  Удалить
+                  {ui('ui.be99b1361201')}
                 </button>
               </td>
             </tr>
@@ -193,13 +197,14 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
               alt={'Storyboard panel ' + (i + 1)}
             />
           ) : (
-            <p>Placeholder image — not final animation</p>
+            <p>{ui('ui.61aabb9136f4')}</p>
           )}
           <h3>
             {i + 1}. {p.description || 'Placeholder image'}
           </h3>
           <p>
-            {p.camera} / {p.durationMs} ms
+            {p.camera} / {p.durationMs}
+            {ui('ui.20249a0dcc95')}
           </p>
           {(['location', 'vfx', 'notes'] as const).map((k) => (
             <label key={k}>
@@ -208,7 +213,7 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
             </label>
           ))}
           <label>
-            Characters
+            {ui('ui.6fac39e2845b')}
             <input
               value={p.characters.join(',')}
               onChange={(e) => change(i, 'characters', e.target.value.split(',').filter(Boolean))}
@@ -232,13 +237,13 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
             setImages(r.images);
             setReport(JSON.stringify({ stale: r.stale, coverage: r.coverage }, null, 2));
             await refresh();
-            setMessage('Storyboard saved');
+            setMessage(ui('ui.20cd9c41ef17'));
           })
         }
       >
-        Сохранить раскадровку
+        {ui('ui.da6b9e1448f8')}
       </button>
-      <pre aria-label="Storyboard coverage and stale">{report}</pre>
+      <pre aria-label={ui('ui.27d33c875f78')}>{report}</pre>
       <p role="status">{message}</p>
     </section>
   );

@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import type { RelationRow } from '@vega/ui';
 import { Relations } from './graph/Relations';
@@ -46,7 +48,7 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
     try {
       await fn();
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   }
   async function page(branchId: string, kind: 'relations' | 'events', cursor?: string) {
@@ -76,8 +78,8 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
     setTruncated(r.truncated);
   }
   return (
-    <section aria-label="Граф и хронология">
-      <h3>Граф и хронология</h3>
+    <section aria-label={ui('ui.9d354cc5a24c')}>
+      <h3>{ui('ui.9d354cc5a24c')}</h3>
       {!open ? (
         <button
           onClick={() =>
@@ -89,12 +91,12 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
             })
           }
         >
-          Открыть граф и хронологию
+          {ui('ui.f6cb4c3e19fa')}
         </button>
       ) : (
         <>
           <label>
-            Основная ветка графа
+            {ui('ui.5bb218f45984')}
             <select value={left} onChange={(e) => void run(() => load(e.target.value))}>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -104,9 +106,9 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
             </select>
           </label>
           <label>
-            Ветка для сравнения
+            {ui('ui.d3a521bfcc01')}
             <select value={right} onChange={(e) => setRight(e.target.value)}>
-              <option value="">Выберите</option>
+              <option value="">{ui('ui.6a323db2ae5b')}</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -122,16 +124,16 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
               )
             }
           >
-            Сравнить ветки
+            {ui('ui.d599eb1c0ef6')}
           </button>
           <label>
-            Фильтр отношений
+            {ui('ui.fd950b329b04')}
             <input value={filter} onChange={(e) => setFilter(e.target.value)} />
           </label>
           <Relations rows={relations} filter={filter} />
           {cursors.relations && (
             <button onClick={() => void run(() => page(left, 'relations', cursors.relations!))}>
-              Ещё связи
+              {ui('ui.19a49fa63bf4')}
             </button>
           )}
           <Timeline
@@ -167,15 +169,11 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
           />
           {cursors.events && (
             <button onClick={() => void run(() => page(left, 'events', cursors.events!))}>
-              Ещё события
+              {ui('ui.688b05bc9266')}
             </button>
           )}
-          <h4>Проверка непрерывности</h4>
-          {truncated && (
-            <p role="status">
-              Показаны первые 200 проблем. Уточните ветку и исправьте их перед утверждением.
-            </p>
-          )}
+          <h4>{ui('ui.8d709ca3dd1a')}</h4>
+          {truncated && <p role="status">{ui('ui.01c0c64d73fc')}</p>}
           <ul>
             {issues.map((issue, i) => (
               <li key={i}>
@@ -189,26 +187,29 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
                       )
                     }
                   >
-                    Создать задачу
+                    {ui('ui.c759b93d6794')}
                   </button>
                   <h5>{issue.type}</h5>
                   <p>
-                    Персонаж: {issue.characterId ?? '—'} · Факт: {issue.factId ?? '—'} · Сцены:{' '}
-                    {issue.scenes.join(', ')}
+                    {ui('ui.9f61809294c6')}
+                    {issue.characterId ?? '—'}
+                    {ui('ui.86b9d968310a')}
+                    {issue.factId ?? '—'}
+                    {ui('ui.7228f2ff25b3')} {issue.scenes.join(', ')}
                   </p>
                   <button
                     onClick={() =>
                       void run(async () => setDetail(await api('/versions/' + issue.left)))
                     }
                   >
-                    Открыть первый источник
+                    {ui('ui.26c86bcc1dc3')}
                   </button>
                   <button
                     onClick={() =>
                       void run(async () => setDetail(await api('/versions/' + issue.right)))
                     }
                   >
-                    Открыть второй источник
+                    {ui('ui.c27ccb60725e')}
                   </button>
                   <p>{JSON.stringify(issue.sources)}</p>
                 </article>
@@ -219,7 +220,7 @@ export function CanonExplorer({ projectId, csrf }: { projectId: string; csrf: st
       )}
       {error && <p role="alert">{error}</p>}
       {detail != null && (
-        <pre aria-label="Источник и версия">{JSON.stringify(detail, null, 2)}</pre>
+        <pre aria-label={ui('ui.a34481a30237')}>{JSON.stringify(detail, null, 2)}</pre>
       )}
     </section>
   );

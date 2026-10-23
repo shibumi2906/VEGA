@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { screenplayBlockTypes } from '@vega/domain/screenplay';
 import { textRequest } from '../collaboration/TextWorkspace';
@@ -95,11 +97,7 @@ export function ImportReview({
     try {
       await fn();
     } catch (e) {
-      setError(
-        String(e).includes('IMPORT_PARSE_FAILED')
-          ? 'Не удалось разобрать файл. Проверьте формат и кодировку. Повреждённые, зашифрованные или слишком сложные файлы не создают редакцию.'
-          : String(e),
-      );
+      setError(String(e).includes(ui('ui.bbfd7092fbe2')) ? ui('ui.a8345ec82eb7') : String(e));
     } finally {
       setBusy(false);
     }
@@ -138,7 +136,7 @@ export function ImportReview({
         if (!disposed) setImage(v.image);
       })
       .catch((e) => {
-        if (!disposed) setError(String(e));
+        if (!disposed) setError(operatorError(e));
       });
     return () => {
       disposed = true;
@@ -181,11 +179,11 @@ export function ImportReview({
       (!job.result.unsupported.length || corrections.unsupportedConfirmed);
   const selected = job?.result.blocks.find((b) => b.id === active);
   return (
-    <section aria-label="Импорт сценария">
-      <h3>Импорт сценария</h3>
-      <p>Сначала проверьте распознанную структуру. Подтверждение создаст отдельный документ.</p>
+    <section aria-label={ui('ui.c091967b9aed')}>
+      <h3>{ui('ui.c091967b9aed')}</h3>
+      <p>{ui('ui.be720136d98a')}</p>
       <label>
-        Формат импорта
+        {ui('ui.802ece426c01')}
         <select
           value={format}
           onChange={(e) => {
@@ -199,7 +197,7 @@ export function ImportReview({
         </select>
       </label>
       <label>
-        Кодировка
+        {ui('ui.e524088a49ca')}
         <select
           value={encoding}
           onChange={(e) => {
@@ -213,7 +211,7 @@ export function ImportReview({
         </select>
       </label>
       <label>
-        Файл сценария
+        {ui('ui.8fb1ad03d3f0')}
         <input
           type="file"
           accept=".fountain,.fdx,.docx,.rtf,.txt,.pdf"
@@ -225,7 +223,7 @@ export function ImportReview({
       </label>
       {format === 'paste' && (
         <label>
-          Текст для вставки
+          {ui('ui.5a3b1da10025')}
           <textarea
             value={paste}
             onChange={(e) => {
@@ -255,14 +253,14 @@ export function ImportReview({
                 bytes: btoa(binary),
               }),
             );
-            setMessage('Исходник сохранён. Проверьте обязательные замечания.');
+            setMessage(ui('ui.924005b7368c'));
           })
         }
       >
-        Разобрать для проверки
+        {ui('ui.b526fa822dc9')}
       </button>
       <label>
-        Номер импорта
+        {ui('ui.bc62e1eda0e4')}
         <input value={jobId} onChange={(e) => setJobId(e.target.value)} />
       </label>
       <button
@@ -273,12 +271,15 @@ export function ImportReview({
           )
         }
       >
-        Открыть импорт
+        {ui('ui.80b24bc6cdb5')}
       </button>
       {job && (
         <>
           <p>
-            Состояние: {job.status}. SHA-256 исходника: {job.original_hash}
+            {ui('ui.00755276f392')}
+            {job.status}
+            {ui('ui.3206d1f61132')}
+            {job.original_hash}
           </p>
           <label>
             <input
@@ -286,15 +287,15 @@ export function ImportReview({
               checked={lowOnly}
               onChange={(e) => setLowOnly(e.target.checked)}
             />
-            Только сомнительные блоки
+            {ui('ui.4b2ce857345b')}
           </label>
           <div className="import-review-columns">
-            <section aria-label="Исходная страница">
-              <h4>Исходная страница</h4>
+            <section aria-label={ui('ui.e6fd13df7598')}>
+              <h4>{ui('ui.e6fd13df7598')}</h4>
               {['pdf', 'ocr'].includes(job.format) && (
                 <>
                   <label>
-                    Страница источника
+                    {ui('ui.7c7e36e6feb4')}
                     <select value={page} onChange={(e) => setPage(Number(e.target.value))}>
                       {[
                         ...new Set(
@@ -312,25 +313,27 @@ export function ImportReview({
                   {image ? (
                     <img src={image} alt={'Исходная страница ' + page} />
                   ) : (
-                    <p>Загрузка изображения страницы…</p>
+                    <p>{ui('ui.70805fb58684')}</p>
                   )}
                 </>
               )}
-              <pre aria-label="Исходный текст">
+              <pre aria-label={ui('ui.290773056a2d')}>
                 {selected
                   ? job.result.sourceText.slice(selected.source.start, selected.source.end)
                   : job.result.sourceText}
               </pre>
               {selected && (
                 <p>
-                  Страница {selected.source.page ?? '—'}, диапазон {selected.source.start}–
-                  {selected.source.end}; координаты{' '}
-                  {selected.source.bbox?.join(', ') ?? 'не применимы'}
+                  {ui('ui.225e004e10d0')}
+                  {selected.source.page ?? '—'}
+                  {ui('ui.5e54584f1ed9')}
+                  {selected.source.start}–{selected.source.end}
+                  {ui('ui.dbee8f84512f')} {selected.source.bbox?.join(', ') ?? 'не применимы'}
                 </p>
               )}
             </section>
-            <section aria-label="Типизированное дерево">
-              <h4>Типизированное дерево</h4>
+            <section aria-label={ui('ui.c2fe98d36d77')}>
+              <h4>{ui('ui.c2fe98d36d77')}</h4>
               <ol>
                 {corrections.order
                   .filter(
@@ -349,14 +352,14 @@ export function ImportReview({
                               if (original.source.page) setPage(original.source.page);
                             }}
                           >
-                            Показать источник
+                            {ui('ui.34b1bba55844')}
                           </button>
                           <p>
-                            {original.parentId ? 'Вложенный блок' : 'Верхний уровень'} · уверенность{' '}
-                            {Math.round(original.confidence * 100)}%
+                            {original.parentId ? 'Вложенный блок' : 'Верхний уровень'}
+                            {ui('ui.3a2502008839')} {Math.round(original.confidence * 100)}%
                           </p>
                           <label>
-                            Тип блока
+                            {ui('ui.629cca7265da')}
                             <select
                               value={edited.type}
                               disabled={job.status !== 'review'}
@@ -377,7 +380,7 @@ export function ImportReview({
                             </select>
                           </label>
                           <label>
-                            Текст блока
+                            {ui('ui.b3d9aac76f06')}
                             <textarea
                               value={edited.text}
                               disabled={job.status !== 'review'}
@@ -396,7 +399,7 @@ export function ImportReview({
                             />
                           </label>
                           <label>
-                            Сущность канона
+                            {ui('ui.6cfc3582bb8f')}
                             <select
                               value={edited.entityId ?? ''}
                               disabled={job.status !== 'review'}
@@ -409,7 +412,7 @@ export function ImportReview({
                                 })
                               }
                             >
-                              <option value="">Без привязки</option>
+                              <option value="">{ui('ui.9d43b7c6f8c4')}</option>
                               {entities.map((entity) => (
                                 <option key={entity.entity_id} value={entity.entity_id}>
                                   {entity.label}
@@ -418,10 +421,10 @@ export function ImportReview({
                             </select>
                           </label>
                           <button disabled={job.status !== 'review'} onClick={() => move(id, -1)}>
-                            Выше
+                            {ui('ui.357ccc3e75b9')}
                           </button>
                           <button disabled={job.status !== 'review'} onClick={() => move(id, 1)}>
-                            Ниже
+                            {ui('ui.443c49da2a36')}
                           </button>
                         </article>
                       </li>
@@ -430,9 +433,12 @@ export function ImportReview({
               </ol>
             </section>
           </div>
-          <section aria-label="Обязательная проверка">
-            <h4>Обязательная проверка</h4>
-            <p>Осталось замечаний: {pending.length}</p>
+          <section aria-label={ui('ui.87e0c7ce308d')}>
+            <h4>{ui('ui.87e0c7ce308d')}</h4>
+            <p>
+              {ui('ui.24ecadb9188c')}
+              {pending.length}
+            </p>
             {job.result.issues.map((issue) => (
               <label key={issue.id}>
                 <input
@@ -459,7 +465,7 @@ export function ImportReview({
                       if (b?.source.page) setPage(b.source.page);
                     }}
                   >
-                    К источнику
+                    {ui('ui.21ec904c0106')}
                   </button>
                 )}
               </label>
@@ -467,7 +473,7 @@ export function ImportReview({
           </section>
           {!!job.result.unsupported.length && (
             <>
-              <h4>Ограничения формата</h4>
+              <h4>{ui('ui.f6216d8ec0ac')}</h4>
               <ul>
                 {job.result.unsupported.map((v) => (
                   <li key={v}>{v}</li>
@@ -482,7 +488,7 @@ export function ImportReview({
                     change({ ...corrections, unsupportedConfirmed: e.target.checked })
                   }
                 />
-                Ограничения просмотрены и приняты
+                {ui('ui.37b3f51e4be7')}
               </label>
             </>
           )}
@@ -495,11 +501,11 @@ export function ImportReview({
                   corrections,
                 });
                 load(await textRequest(base + '/' + job.id, csrf));
-                setMessage('Исправления сохранены.');
+                setMessage(ui('ui.3bb7743705f3'));
               })
             }
           >
-            Сохранить исправления
+            {ui('ui.3267067a6d13')}
           </button>
           <label>
             <input
@@ -508,7 +514,7 @@ export function ImportReview({
               disabled={!ready}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
-            Подтверждаю создание новой редакции
+            {ui('ui.b23e923daa45')}
           </label>
           <button
             disabled={busy || !ready || !confirmed}
@@ -519,15 +525,11 @@ export function ImportReview({
                   confirm: true,
                 });
                 setJob(await textRequest(base + '/' + job.id, csrf));
-                setMessage(
-                  'Создана редакция ' +
-                    result.revisionId +
-                    '. Документ появится после обновления списка.',
-                );
+                setMessage(ui('ui.4c278e234fdf') + result.revisionId + ui('ui.1488f19e5bad'));
               })
             }
           >
-            Создать редакцию из импорта
+            {ui('ui.93818827df0a')}
           </button>
           <button
             disabled={busy || job.status !== 'review'}
@@ -537,15 +539,15 @@ export function ImportReview({
                   expectedVersion: job.version,
                 });
                 setJob(await textRequest(base + '/' + job.id, csrf));
-                setMessage('Импорт отменён.');
+                setMessage(ui('ui.d808a0f312ea'));
               })
             }
           >
-            Отменить импорт
+            {ui('ui.0e8b4ceee84d')}
           </button>
         </>
       )}
-      {busy && <p role="status">Обработка…</p>}
+      {busy && <p role="status">{ui('ui.79e1b445ed55')}</p>}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
     </section>

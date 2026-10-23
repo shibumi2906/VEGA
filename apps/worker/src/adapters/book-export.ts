@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { BookRenderer, type BookExportDocument } from '@vega/application';
+import { legacyLanguageFonts } from '@vega/application';
 export class ChromeBookRenderer extends BookRenderer {
   override async render(format: string, document: BookExportDocument) {
     if (format !== 'pdf') return super.render(format, document);
     const result = await this.runner.run({ operation: 'render_book_html', document });
     if (typeof result.html !== 'string') throw new Error('BOOK_HTML_RENDER_FAILED');
+    const languageFonts = await legacyLanguageFonts(result.html);
     const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
     const fonts = await Promise.all(
       ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'].map((f) => readFile(root + f)),
@@ -20,7 +22,7 @@ export class ChromeBookRenderer extends BookRenderer {
       await page.setContent(
         result.html.replace(
           '</style>',
-          `@font-face {font-family:BookMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})} @font-face {font-family:BookArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}</style>`,
+          `@font-face {font-family:BookMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})} @font-face {font-family:BookArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}${languageFonts.css}body{font-family:BookArabic,BookMono${languageFonts.fallback ? ',' + languageFonts.fallback : ''}}</style>`,
         ),
       );
       await page.evaluate(() => globalThis.document.fonts.ready);
@@ -39,6 +41,7 @@ export class ChromeBookRenderer extends BookRenderer {
           chromium: browser.version(),
           fonts: fonts.map((b) => createHash('sha256').update(b).digest('hex')),
           notes: 'endnotes with backlinks',
+          languageFonts: languageFonts.hashes,
         },
       };
     } finally {

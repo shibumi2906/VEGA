@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiClient } from '@vega/api-client';
 import type { MfaStatus, SessionInfo } from '@vega/contracts';
@@ -51,11 +52,11 @@ export function Router() {
     } catch (failure) {
       const text = failure instanceof Error ? failure.message : '';
       setError(
-        text === 'HTTP 410'
-          ? 'Ссылка недействительна или истекла. Запросите новую ссылку у администратора; для пароля используйте восстановление ниже.'
-          : text === 'HTTP 429'
-            ? 'Слишком много попыток. Повторите позже.'
-            : 'Не удалось выполнить действие. Проверьте данные и подтверждение второго фактора.',
+        text === ui('ui.f5006e3d3775')
+          ? ui('ui.3bd0b440fd2a')
+          : text === ui('ui.abf84a21b1dd')
+            ? ui('ui.cdfb6bf36161')
+            : ui('ui.5220e9a268cc'),
       );
     } finally {
       setBusy(false);
@@ -67,25 +68,30 @@ export function Router() {
     </Form>
   );
   const passwordInput = (
-    <Input name="password" label="Пароль" type="password" autoComplete="current-password" />
+    <Input
+      name="password"
+      label={ui('ui.cb1a2074b3a0')}
+      type="password"
+      autoComplete="current-password"
+    />
   );
   return (
     <div className="vega-prototype vega-security" lang="ru">
       <a className="skip" href="#main">
-        Перейти к содержимому
+        {ui('ui.f35ba214e95d')}
       </a>
       <header>
-        <strong>VEGA</strong>
-        <span>Безопасность аккаунта</span>
+        <strong>{ui('ui.60583739eb5c')}</strong>
+        <span>{ui('ui.bea62e63b0e5')}</span>
       </header>
       <main id="main">
         {session && (
-          <nav aria-label="Разделы приложения">
+          <nav aria-label={ui('ui.66fd25705d28')}>
             <Button kind="ghost" onClick={() => setTab('security')}>
-              Аккаунт
+              {ui('ui.aecc997d3bc7')}
             </Button>
             <Button kind="ghost" onClick={() => setTab('projects')}>
-              Проекты
+              {ui('ui.5029f02d0a94')}
             </Button>
           </nav>
         )}
@@ -94,11 +100,11 @@ export function Router() {
         ) : (
           <>
             <h1>{session ? 'Аккаунт и безопасность' : 'Вход'}</h1>
-            {loading && <p role="status">Проверка сессии…</p>}
+            {loading && <p role="status">{ui('ui.3aa06053e978')}</p>}
             {error && (
               <InlineNotification
                 kind="error"
-                title="Действие не выполнено"
+                title={ui('ui.7530f803ba06')}
                 subtitle={error}
                 hideCloseButton
               />
@@ -106,13 +112,13 @@ export function Router() {
             {message && <p role="status">{message}</p>}
             {!session && !loading && (
               <>
-                <p>VEGA доступна только по приглашению администратора.</p>
+                <p>{ui('ui.2faf19f06af8')}</p>
                 {form(
                   'Войти',
                   <>
                     <Input
                       name="email"
-                      label="Электронная почта"
+                      label={ui('ui.9738aeca2427')}
                       type="email"
                       autoComplete="username"
                     />
@@ -132,13 +138,13 @@ export function Router() {
                     'Принять приглашение',
                     <Input
                       name="newPassword"
-                      label="Новый пароль (не менее 12 символов)"
+                      label={ui('ui.ba3355527ea6')}
                       type="password"
                       autoComplete="new-password"
                     />,
                     async (data) => {
                       await api.acceptInvitation({ token, password: value(data, 'newPassword') });
-                      setMessage('Приглашение принято. Войдите с новым паролем.');
+                      setMessage(ui('ui.90a3e6c92159'));
                     },
                   )}
                 {path === '/account/reset' &&
@@ -146,21 +152,21 @@ export function Router() {
                     'Установить новый пароль',
                     <Input
                       name="resetPassword"
-                      label="Новый пароль для восстановления"
+                      label={ui('ui.3e0ae919ee2b')}
                       type="password"
                       autoComplete="new-password"
                     />,
                     async (data) => {
                       await api.resetPassword({ token, password: value(data, 'resetPassword') });
-                      setMessage('Пароль восстановлен. Войдите снова. Второй фактор сохранён.');
+                      setMessage(ui('ui.c6cbf90b7ffc'));
                     },
                   )}
                 {form(
                   'Запросить восстановление пароля',
-                  <Input name="resetEmail" label="Почта для восстановления" type="email" />,
+                  <Input name="resetEmail" label={ui('ui.564664cb8fca')} type="email" />,
                   async (data) => {
                     await api.requestPasswordReset({ email: value(data, 'resetEmail') });
-                    setMessage('Если аккаунт допускает восстановление, письмо будет отправлено.');
+                    setMessage(ui('ui.aaef5ee57048'));
                   },
                 )}
               </>
@@ -168,7 +174,8 @@ export function Router() {
             {session && mfa && (
               <>
                 <p>
-                  Второй фактор: {mfa.enabled ? 'включён' : 'не настроен'}.{' '}
+                  {ui('ui.006c834eebb0')}
+                  {mfa.enabled ? 'включён' : 'не настроен'}.{' '}
                   {mfa.verified
                     ? 'Сессия подтверждена.'
                     : 'Требуется подтверждение для защищённых действий.'}
@@ -178,7 +185,7 @@ export function Router() {
                     'Настроить второй фактор',
                     <Input
                       name="enrollPassword"
-                      label="Текущий пароль для настройки MFA"
+                      label={ui('ui.109f8b3e8c85')}
                       type="password"
                       autoComplete="current-password"
                     />,
@@ -191,16 +198,14 @@ export function Router() {
                     },
                   )}
                 {secret && (
-                  <section aria-label="Настройка приложения аутентификации">
-                    <p>
-                      Введите этот ключ в приложение аутентификации: TOTP, 6 цифр, SHA1, 30 секунд.
-                    </p>
-                    <output aria-label="Ключ настройки MFA">{secret}</output>
+                  <section aria-label={ui('ui.7b51ef5ca43c')}>
+                    <p>{ui('ui.b9a55556e945')}</p>
+                    <output aria-label={ui('ui.5d17dc84c175')}>{secret}</output>
                     {form(
                       'Подтвердить настройку MFA',
                       <Input
                         name="enrollCode"
-                        label="Код из приложения"
+                        label={ui('ui.9f8695027f63')}
                         autoComplete="one-time-code"
                       />,
                       async (data) => {
@@ -216,11 +221,11 @@ export function Router() {
                   </section>
                 )}
                 {codes.length > 0 && (
-                  <section aria-label="Резервные коды">
-                    <h2>Сохраните резервные коды</h2>
-                    <p>Каждый код используется один раз. Повторно увидеть коды нельзя.</p>
+                  <section aria-label={ui('ui.31d7828e1cdd')}>
+                    <h2>{ui('ui.e0150621a9c5')}</h2>
+                    <p>{ui('ui.ae752e695b01')}</p>
                     <pre>{codes.join('\n')}</pre>
-                    <Button onClick={() => setCodes([])}>Я сохранил коды</Button>
+                    <Button onClick={() => setCodes([])}>{ui('ui.5a7baf7c6a95')}</Button>
                   </section>
                 )}
                 {mfa.enabled &&
@@ -228,7 +233,7 @@ export function Router() {
                     'Подтвердить второй фактор',
                     <Input
                       name="challengeCode"
-                      label="Код MFA или резервный код"
+                      label={ui('ui.d9c01f4456c6')}
                       autoComplete="one-time-code"
                     />,
                     async (data) => {
@@ -237,18 +242,13 @@ export function Router() {
                         session.csrfToken,
                       );
                       await refresh();
-                      setMessage(
-                        'Второй фактор подтверждён. Административное подтверждение действует 5 минут.',
-                      );
+                      setMessage(ui('ui.7013fe2b9aa1'));
                     },
                   )}
-                <p>
-                  Если приложение и резервные коды потеряны, обратитесь к оператору компании для
-                  отдельной проверки личности. Сброс пароля второй фактор не снимает.
-                </p>
+                <p>{ui('ui.afa31b73fa26')}</p>
                 {devices.length > 0 && (
                   <section>
-                    <h2>Устройства</h2>
+                    <h2>{ui('ui.2e29ee032cc0')}</h2>
                     <ul>
                       {devices.map((device) => (
                         <li key={device.id}>
@@ -263,7 +263,7 @@ export function Router() {
                               })
                             }
                           >
-                            Отключить устройство
+                            {ui('ui.eb5ac5eb1b48')}
                           </Button>
                         </li>
                       ))}
@@ -277,13 +277,13 @@ export function Router() {
                       <>
                         <Input
                           name="currentPassword"
-                          label="Текущий пароль"
+                          label={ui('ui.d83e5a22c025')}
                           type="password"
                           autoComplete="current-password"
                         />
                         <Input
                           name="changePassword"
-                          label="Новый пароль"
+                          label={ui('ui.f104cf99dcdb')}
                           type="password"
                           autoComplete="new-password"
                         />
@@ -297,16 +297,16 @@ export function Router() {
                           session.csrfToken,
                         );
                         await refresh();
-                        setMessage('Пароль изменён. Другие устройства отключены.');
+                        setMessage(ui('ui.d97cefe5edf1'));
                       },
                     )}
                     {form(
                       'Изменить почту',
                       <>
-                        <Input name="newEmail" label="Новая почта" type="email" />
+                        <Input name="newEmail" label={ui('ui.e325b01f7be9')} type="email" />
                         <Input
                           name="emailPassword"
-                          label="Пароль для изменения почты"
+                          label={ui('ui.7ce6aad40895')}
                           type="password"
                           autoComplete="current-password"
                         />
@@ -319,7 +319,7 @@ export function Router() {
                           },
                           session.csrfToken,
                         );
-                        setMessage('Подтвердите новую почту по ссылке из письма.');
+                        setMessage(ui('ui.11522c8bb53a'));
                       },
                     )}
                     {path === '/account/email_change' && (
@@ -329,23 +329,23 @@ export function Router() {
                           void run(async () => {
                             await api.confirmEmailChange({ token }, session.csrfToken);
                             await refresh();
-                            setMessage('Почта подтверждена.');
+                            setMessage(ui('ui.428ea212cfbd'));
                           })
                         }
                       >
-                        Подтвердить новую почту
+                        {ui('ui.33793fd8f9bf')}
                       </Button>
                     )}
                     {session.role === 'admin' &&
                       form(
                         'Пригласить участника',
-                        <Input name="inviteEmail" label="Почта приглашённого" type="email" />,
+                        <Input name="inviteEmail" label={ui('ui.b7e8ca09e2ec')} type="email" />,
                         async (data) => {
                           await api.createInvitation(
                             { email: value(data, 'inviteEmail') },
                             session.csrfToken,
                           );
-                          setMessage('Приглашение отправлено.');
+                          setMessage(ui('ui.d1dcd86c0c2c'));
                         },
                       )}
                   </>
@@ -365,7 +365,7 @@ export function Router() {
                     })
                   }
                 >
-                  Выйти на всех устройствах
+                  {ui('ui.2cff23b2cc3a')}
                 </Button>
               </>
             )}

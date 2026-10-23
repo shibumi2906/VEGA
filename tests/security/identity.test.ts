@@ -8,6 +8,7 @@ import { verifyMediaExports } from '../visual/media/exports.js';
 import { verifyMediaProfiles } from '../integration/media/profiles.js';
 import { verifyNarrativePersistence } from '../integration/narrative/persistence.js';
 import { verifyNarrativeEditor } from '../e2e/narrative.spec.js';
+import { verifyNarrativeExports } from '../integration/narrative/exports.js';
 import { verifyEducation } from '../integration/studios/education.js';
 import { verifyProductExports } from '../integration/studios/product-exports.js';
 import { verifyProducts } from '../integration/studios/products.js';
@@ -76,7 +77,7 @@ import { totp } from '../../packages/application/src/identity/mfa-crypto.js';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { request as httpsRequest } from 'node:https';
-import { before, after, test } from 'node:test';
+import { before, beforeEach, after, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
   Pool,
@@ -101,6 +102,13 @@ import { localCertificate } from '../../tools/testing/tls.mjs';
 import { createApplication } from '../../apps/api/dist/http/application.js';
 
 const owner = new Pool(configuration('vega_test', 'migrator'));
+test('121: approved narrative JSON HTML PDF golden paths protected export', async () =>
+  verifyNarrativeExports(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
 test('120: narrative forms keyboard manual repair Fake proposal human accept approved isolation', async () =>
   verifyNarrativeEditor(
     pool,
@@ -296,7 +304,7 @@ class Catcher implements MailPort {
   }
   token(to: string, purpose: string): string {
     const message = this.messages.findLast(
-      (mail) => mail.to === to && mail.subject === 'VEGA ' + purpose,
+      (mail) => mail.to === to && mail.text.includes('/account/' + purpose + '#token='),
     );
     const token = message?.text.match(/#token=([a-f0-9]{64})/)?.[1];
     if (!token) throw new Error('Expected synthetic mail link not found');
@@ -447,6 +455,16 @@ before(async () => {
   assert.equal(confirmation.status, 200);
   adminRecoveryCodes = confirmation.json.recoveryCodes as string[];
 });
+// Long rendering suites must renew the real MFA step-up, just as an operator does.
+let nextAdminRecoveryCode = 1; // Code 0 is exercised by the existing browser login test.
+beforeEach(async (context) => {
+  if (/^(123|127|129):/.test(context.name)) {
+    const code = adminRecoveryCodes[nextAdminRecoveryCode++];
+    assert.ok(code);
+    assert.equal((await http('POST', '/mfa/challenge', { code }, admin)).status, 204);
+  }
+});
+
 after(async () => {
   if (app) await app.close();
   await pool.end();
@@ -483,7 +501,8 @@ test('18 bootstrap is one-time, operator-only, audited; no registration route; m
   assert.ok(
     messages.messages.some(
       (message) =>
-        message.Subject === 'VEGA bootstrap' && message.To.some((to) => to.Address === adminEmail),
+        message.Subject === 'VEGA — Первый вход администратора' &&
+        message.To.some((to) => to.Address === adminEmail),
     ),
   );
   const row = (
@@ -2348,3 +2367,82 @@ test('89: versioned many-to-many mapping and bounded dependency graph', async ()
 import { verifyImpact } from '../integration/impact/revisions.js';
 test('90: RevisionCreated direct transitive impact duplicate and immutable approved text', async () =>
   verifyImpact(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+import { verifyLocalizationSegments } from '../integration/localization/segments.js';
+test('123: immutable localization source stale approved target glossary project TM', async () =>
+  verifyLocalizationSegments(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
+import { verifyTranslationBatch } from '../integration/localization/batch.js';
+test('124: independent19 Fake translation jobs budgets idempotency one-language failure', async () =>
+  verifyTranslationBatch(pool, identity, await identity.authenticate(admin.cookie.split('=')[1]!)));
+import { verifyLocalizationEditor } from '../e2e/localization.spec.js';
+test('125: bilingual stale approved text human repair keyboard and approver-only API', async () => {
+  const other = await member();
+  await verifyLocalizationEditor(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(other.session.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+    other.session.cookie,
+    other.session.csrf,
+  );
+});
+import { verifyLanguagePreflight } from '../visual/languages/preflight.js';
+test('126: Arabic copy mixed URL numbers CJK Thai Hindi Ethiopic glyph overflow exact layout proof', async () =>
+  verifyLanguagePreflight(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
+import { verifyLocales } from '../e2e/locales.spec.js';
+test('127: Russian operator catalog notifications pseudo layout and19 real language renders', async () =>
+  verifyLocales(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    base,
+    admin.cookie,
+  ));
+import { verifyLayoutModel } from '../integration/layout/model.js';
+test('128: immutable layout exact content refs units flow and locked spread snapshots', async () =>
+  verifyLayoutModel(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+import { verifyLayoutEditor } from '../e2e/layout.spec.js';
+test('129: Chrome frame numeric keyboard drag snapping save soft lock two-author conflict', async () => {
+  const other = await member();
+  await verifyLayoutEditor(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    await identity.authenticate(other.session.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  );
+});
+import { verifyLayoutFlow } from '../visual/layout/flow.js';
+test('130: real Chrome textflow TOC footnotes page numbers PDF and translation growth blocker', async () =>
+  verifyLayoutFlow(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
+import { verifyProductionProfiles } from '../e2e/production-profiles.spec.js';
+test('131: versioned production profiles missing mandatory print parameters UI and immutable manifest refs', async () =>
+  verifyProductionProfiles(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));

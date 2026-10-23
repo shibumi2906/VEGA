@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { screenplayOutline, firstAppearances, type TextNode } from '@vega/editor';
 export function StructureViews({
@@ -17,10 +18,10 @@ export function StructureViews({
     [heading, setHeading] = useState('INT. НОВАЯ СЦЕНА — ДЕНЬ');
   const selected = scenes.find((s) => s.id === sceneId);
   return (
-    <section aria-label="Структура сценария">
-      <h4>Структура, карточки и сюжетный таймлайн</h4>
+    <section aria-label={ui('ui.8698906576a8')}>
+      <h4>{ui('ui.332e853ddbe8')}</h4>
       <label>
-        Режим структуры
+        {ui('ui.6646832a5597')}
         <select value={mode} onChange={(e) => setMode(e.target.value)}>
           {['outline', 'cards', 'timeline', 'links'].map((m) => (
             <option key={m}>{m}</option>
@@ -34,10 +35,17 @@ export function StructureViews({
               {s.index + 1}. {s.heading}
             </button>
             <p>
-              {s.blocks.length} блоков · {s.characters.join(', ')}
+              {s.blocks.length}
+              {ui('ui.4477845d63ce')}
+              {s.characters.join(', ')}
             </p>
             {mode === 'cards' && <p>{s.blocks.find((n) => n.data.type === 'action')?.text}</p>}
-            {mode === 'timeline' && <p>Сюжетный порядок: {s.index + 1}</p>}
+            {mode === 'timeline' && (
+              <p>
+                {ui('ui.9c4216c1d715')}
+                {s.index + 1}
+              </p>
+            )}
             {mode === 'links' &&
               s.blocks.map((n) => (
                 <p key={n.id}>
@@ -50,7 +58,7 @@ export function StructureViews({
         ))}
       </div>
       <label>
-        Сцена
+        {ui('ui.48bc678152e8')}
         <select value={sceneId} onChange={(e) => setSceneId(e.target.value)}>
           {scenes.map((s) => (
             <option key={s.id} value={s.id}>
@@ -60,9 +68,9 @@ export function StructureViews({
         </select>
       </label>
       <label>
-        Целевая сцена
+        {ui('ui.b8b836f4ad3a')}
         <select value={target} onChange={(e) => setTarget(e.target.value)}>
-          <option value="">В конец</option>
+          <option value="">{ui('ui.64531cb1d534')}</option>
           {scenes
             .filter((s) => s.id !== sceneId)
             .map((s) => (
@@ -77,18 +85,18 @@ export function StructureViews({
           void command({ type: 'moveScene', nodeId: sceneId, beforeId: target || null })
         }
       >
-        Перенести сцену
+        {ui('ui.1966c9c89eba')}
       </button>
       <button
         disabled={!target}
         onClick={() => void command({ type: 'mergeScene', nodeId: sceneId, sourceId: target })}
       >
-        Объединить сцены
+        {ui('ui.7eb937f6bc37')}
       </button>
       <label>
-        Разделить перед блоком
+        {ui('ui.5aa6368c0335')}
         <select value={atId} onChange={(e) => setAtId(e.target.value)}>
-          <option value="">Выберите блок</option>
+          <option value="">{ui('ui.382557286a58')}</option>
           {selected?.blocks.slice(1).map((n) => (
             <option key={n.id} value={n.id}>
               {n.text?.slice(0, 50) || n.id}
@@ -97,7 +105,7 @@ export function StructureViews({
         </select>
       </label>
       <label>
-        Новый заголовок
+        {ui('ui.d38deb802163')}
         <input value={heading} onChange={(e) => setHeading(e.target.value)} />
       </label>
       <button
@@ -112,9 +120,9 @@ export function StructureViews({
           })
         }
       >
-        Разделить сцену
+        {ui('ui.a4709b18d801')}
       </button>
-      <h5>Первое появление</h5>
+      <h5>{ui('ui.df7d15a37756')}</h5>
       {[...firstAppearances(nodes)].map(([name, id]) => (
         <p key={name}>
           <button onClick={() => jump(id)}>{name}</button>

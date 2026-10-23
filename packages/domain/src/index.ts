@@ -29,3 +29,7 @@ export * from './media/exports.js';
 export * from './media/profiles/index.js';
 export * from './narrative/conditions.js';
 export * from './narrative/graph.js';
+export * from './narrative/package.js';
+export * from './localization/index.js';
+export * from './layout/index.js';
+export * from './releases/profiles.js';

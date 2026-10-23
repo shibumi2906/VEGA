@@ -1,0 +1,40 @@
+{
+  "profile": "vega-localization-fonts-1",
+  "fonts": [
+    {
+      "file": "NotoSans.ttf",
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoSans-OFL.txt",
+      "origin": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+    },
+    {
+      "file": "NotoSansDevanagari.ttf",
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoSansDevanagari-OFL.txt",
+      "origin": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf"
+    },
+    {
+      "file": "NotoSansEthiopic.ttf",
+      "sha256": "0dbccc00b22d180ebd6a4bd8a733918a29e709fa6798023adc3e6cd40da65077",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoSansEthiopic-OFL.txt",
+      "origin": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansethiopic/NotoSansEthiopic%5Bwdth%2Cwght%5D.ttf"
+    },
+    {
+      "file": "NotoSansThai.ttf",
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoSansThai-OFL.txt",
+      "origin": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf"
+    },
+    {
+      "file": "NotoSansCJKsc-Regular.otf",
+      "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "license": "OFL-1.1",
+      "licenseFile": "NotoSansCJK-OFL.txt",
+      "origin": "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+    }
+  ]
+}

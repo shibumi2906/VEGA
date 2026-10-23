@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { LetteringEditor, type TextLayer } from '../lettering/LetteringEditor';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
@@ -127,7 +129,7 @@ function AssetImage({ uploadId }: { uploadId: string }) {
   return url ? (
     <img
       src={url}
-      alt="Изображение панели"
+      alt={ui('ui.788084bab4fd')}
       style={{ width: '100%', height: '100%', objectFit: 'contain' }}
     />
   ) : null;
@@ -166,13 +168,13 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
     setResources((await textRequest('/v1/resources?projectId=' + projectId, csrf)).items);
   }
   useEffect(() => {
-    void refresh().catch((e) => setMessage(String(e)));
+    void refresh().catch((e) => setMessage(operatorError(e)));
   }, [projectId, csrf]);
   async function run(fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function open(id: string) {
@@ -210,10 +212,10 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
     </label>
   );
   return (
-    <section aria-label="Страницы комикса">
-      <h2>Комикс и вертикальная манхва</h2>
+    <section aria-label={ui('ui.d7add2775208')}>
+      <h2>{ui('ui.3ad818676410')}</h2>
       <label>
-        Точные scene refs JSON
+        {ui('ui.cbd877f08fd3')}
         <textarea value={sceneRefs} onChange={(e) => setSceneRefs(e.target.value)} />
       </label>
       {(['comic', 'manhwa'] as const).map((format) => (
@@ -227,11 +229,12 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
               });
               await refresh();
               await open(r.id);
-              setMessage('Fake panel plan; image jobs создаются отдельно в Вариантах изображения');
+              setMessage(ui('ui.99623bb60db5'));
             })
           }
         >
-          Fake panel plan {format}
+          {ui('ui.12f9179ab836')}
+          {format}
         </button>
       ))}
       {(['comic', 'manhwa'] as const).map((format) => (
@@ -248,18 +251,21 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
             })
           }
         >
-          Создать {format}
+          {ui('ui.ff6518457c1e')}
+          {format}
         </button>
       ))}
       <select
-        aria-label="Версия компоновки"
+        aria-label={ui('ui.4c9da4faa5d3')}
         value={row?.id ?? ''}
         onChange={(e) => void run(() => open(e.target.value))}
       >
-        <option value="">Открыть компоновку</option>
+        <option value="">{ui('ui.f47104bb239b')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
@@ -272,9 +278,9 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
             ; {row.document.direction}
           </p>
           <label>
-            Показать язык
+            {ui('ui.a11baab88739')}
             <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-              <option value="">Без текста</option>
+              <option value="">{ui('ui.21bf01c0626a')}</option>
               {row.document.languageLayers?.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.language} {l.direction}
@@ -282,7 +288,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
               ))}
             </select>
           </label>
-          <div aria-label="Порядок чтения">
+          <div aria-label={ui('ui.1f6e00077acd')}>
             {containers.map((c) => (
               <article
                 key={c.id}
@@ -363,7 +369,10 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
           </div>
           {panel && container && (
             <fieldset disabled={!row.canEdit}>
-              <legend>Панель {panel.id}</legend>
+              <legend>
+                {ui('ui.b7894fc8b9f2')}
+                {panel.id}
+              </legend>
               {input('Panel X', x, setX)}
               {input('Panel Y', y, setY)}
               {input('Panel width', width, setWidth)}
@@ -375,7 +384,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   )
                 }
               >
-                Resize панели
+                {ui('ui.ee6410d6b169')}
               </button>
               <button
                 onClick={() =>
@@ -390,7 +399,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   )
                 }
               >
-                Обратить порядок панелей
+                {ui('ui.f3b70008da11')}
               </button>
               {(['x', 'y'] as const).map((axis) => (
                 <button
@@ -407,15 +416,16 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                     )
                   }
                 >
-                  Split {axis}
+                  {ui('ui.d5ee5f600d23')}
+                  {axis}
                 </button>
               ))}
               <select
-                aria-label="Панель для merge"
+                aria-label={ui('ui.d6bd2f487637')}
                 value={merge}
                 onChange={(e) => setMerge(e.target.value)}
               >
-                <option value="">Вторая панель</option>
+                <option value="">{ui('ui.8760590e2570')}</option>
                 {container.panels
                   .filter((p) => p.id !== panel.id)
                   .map((p) => (
@@ -429,7 +439,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   void run(() => command({ type: 'merge', targetId: panel.id, sourceId: merge }))
                 }
               >
-                Merge панелей
+                {ui('ui.5b50d20fc3a6')}
               </button>
               {input('Grid rows', rows, setRows)}
               {input('Grid columns', columns, setColumns)}
@@ -447,14 +457,14 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   )
                 }
               >
-                Применить grid
+                {ui('ui.287658aaf7d4')}
               </button>
               <label>
-                Reviewed proposal job
+                {ui('ui.813b40d7c56c')}
                 <input value={proposalJob} onChange={(e) => setProposalJob(e.target.value)} />
               </label>
               <label>
-                Заменить image layer ID (пусто: новый)
+                {ui('ui.d2d57a00ee3e')}
                 <input value={replaceLayer} onChange={(e) => setReplaceLayer(e.target.value)} />
               </label>
               <button
@@ -471,14 +481,14 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   })
                 }
               >
-                Прикрепить проверенный image proposal
+                {ui('ui.ec8e63eb07a5')}
               </button>
               <label>
-                Image asset version
+                {ui('ui.9f24e3f68dc6')}
                 <input value={source} onChange={(e) => setSource(e.target.value)} />
               </label>
               <label>
-                Image bible version
+                {ui('ui.3b8e2901dbde')}
                 <input value={bible} onChange={(e) => setBible(e.target.value)} />
               </label>
               <button
@@ -502,11 +512,11 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   })
                 }
               >
-                Добавить image layer
+                {ui('ui.e21be3528f02')}
               </button>
             </fieldset>
           )}
-          <div aria-label="Экспорт комикса">
+          <div aria-label={ui('ui.2170f9a9d26b')}>
             {['pdf', 'png', 'web', 'editable'].map((format) => (
               <button
                 key={format}
@@ -517,15 +527,16 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                       languageLayerId: language || null,
                     });
                     setExportJob(r.id);
-                    setMessage('Export queued ' + r.id);
+                    setMessage(ui('ui.71ec34d006f2') + r.id);
                   })
                 }
               >
-                Экспорт comic {format}
+                {ui('ui.e2a93b0e36d9')}
+                {format}
               </button>
             ))}
             <label>
-              Comic export job
+              {ui('ui.bb42f4ab7bc8')}
               <input value={exportJob} onChange={(e) => setExportJob(e.target.value)} />
             </label>
             <button
@@ -533,7 +544,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                 void run(async () => {
                   const r = await textRequest('/v1/studios/exports/' + exportJob, csrf);
                   if (!r.bytes) {
-                    setMessage(r.state);
+                    setMessage(stateLabel(r.state));
                     return;
                   }
                   const bytes = Uint8Array.from(atob(r.bytes), (c) => c.charCodeAt(0)),
@@ -546,7 +557,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                 })
               }
             >
-              Скачать comic artifact
+              {ui('ui.8d76994cb6d7')}
             </button>
           </div>
           <LetteringEditor
@@ -564,7 +575,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
               await refresh();
             }}
           />
-          <ul aria-label="Lettering issues">
+          <ul aria-label={ui('ui.d8e601e6ccc3')}>
             {row.issues.map((i, n) => (
               <li key={n}>{i.code}</li>
             ))}
@@ -582,7 +593,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                   })
                 }
               >
-                Утвердить изображение панели
+                {ui('ui.cb4817af4dad')}
               </button>
             </p>
           ))}

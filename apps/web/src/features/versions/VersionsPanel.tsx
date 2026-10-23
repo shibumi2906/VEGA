@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { MergePanel } from './MergePanel';
 import { textBase, textRequest, type TextScope } from '../collaboration/TextWorkspace';
@@ -50,19 +52,16 @@ export function VersionsPanel({
         await fn();
         setError('');
       } catch (e) {
-        setError(String(e));
+        setError(operatorError(e));
       }
     };
   useEffect(() => {
     void run(() => refresh());
   }, [scope.workId]);
   return (
-    <section aria-label="История редакций">
-      <h4>Сохранённые редакции</h4>
-      <p>
-        Облачный autosave сохраняет рабочий документ. Именованная редакция создаётся отдельно на
-        sequence.
-      </p>
+    <section aria-label={ui('ui.ea4bd3208fa4')}>
+      <h4>{ui('ui.cd90bb41ab5c')}</h4>
+      <p>{ui('ui.a6af098e72c6')}</p>
       <button
         disabled={!documentId}
         onClick={() =>
@@ -74,14 +73,14 @@ export function VersionsPanel({
               sequence: sequence(),
               expectedHead: h.head,
             });
-            setMessage('Сохранена редакция ' + r.id + ' · ' + r.hash);
+            setMessage(ui('ui.0501132b323b') + r.id + ' · ' + r.hash);
             await refresh();
           })
         }
       >
-        Создать сохранённую редакцию
+        {ui('ui.c9a979bd8524')}
       </button>
-      <button onClick={() => void run(() => refresh())}>Обновить историю</button>
+      <button onClick={() => void run(() => refresh())}>{ui('ui.68ddc9e7afe4')}</button>
       <ul>
         {items.map((r) => (
           <li key={r.id}>
@@ -96,15 +95,25 @@ export function VersionsPanel({
               {r.id}
             </button>
             <p>
-              SHA-256 {r.hash} · автор {r.author_id ?? 'не зафиксирован в старой версии'} ·{' '}
-              {r.created_at}
+              {ui('ui.a8441e012daa')}
+              {r.hash}
+              {ui('ui.f9c9b03466b9')}
+              {r.author_id ?? 'не зафиксирован в старой версии'} · {r.created_at}
             </p>
-            <p>Parents: {r.parents.join(', ') || '—'}</p>
+            <p>
+              {ui('ui.d22c5598e9db')}
+              {r.parents.join(', ') || '—'}
+            </p>
           </li>
         ))}
       </ul>
-      {cursor && <button onClick={() => void run(() => refresh(true))}>Ещё редакции</button>}
-      <p>Выбрана точная редакция: {selected || '—'}</p>
+      {cursor && (
+        <button onClick={() => void run(() => refresh(true))}>{ui('ui.17d431b1a3f5')}</button>
+      )}
+      <p>
+        {ui('ui.90064a0bb238')}
+        {selected || '—'}
+      </p>
       <button
         disabled={!selected}
         onClick={() =>
@@ -113,10 +122,10 @@ export function VersionsPanel({
           )
         }
       >
-        Прочитать точную редакцию
+        {ui('ui.7a839e9d9eda')}
       </button>
       {revision !== null && (
-        <pre aria-label="Содержимое точной редакции">{JSON.stringify(revision, null, 2)}</pre>
+        <pre aria-label={ui('ui.e8ffde1bda3d')}>{JSON.stringify(revision, null, 2)}</pre>
       )}
       <button
         disabled={!selected}
@@ -127,9 +136,9 @@ export function VersionsPanel({
           })
         }
       >
-        Сравнить с HEAD
+        {ui('ui.3ba93596ef71')}
       </button>
-      <pre aria-label="Типизированные изменения">{diff ? JSON.stringify(diff, null, 2) : ''}</pre>
+      <pre aria-label={ui('ui.b8310f850981')}>{diff ? JSON.stringify(diff, null, 2) : ''}</pre>
       <button
         disabled={!selected}
         onClick={() =>
@@ -139,24 +148,25 @@ export function VersionsPanel({
           })
         }
       >
-        Предпросмотр восстановления
+        {ui('ui.0bcfde681128')}
       </button>
       {preview && (
         <>
           <p>
-            Восстановить {preview.target.id} · hash {preview.target.hash}; новая revision, новая
-            эпоха. Старые offline правки требуют переноса.
+            {ui('ui.68e029677114')}
+            {preview.target.id}
+            {ui('ui.edf714669c17')}
+            {preview.target.hash}
+            {ui('ui.ad6e42fe1f9e')}
           </p>
-          <pre aria-label="Изменения восстановления">
-            {JSON.stringify(preview.changes, null, 2)}
-          </pre>
+          <pre aria-label={ui('ui.40f05b64c9fd')}>{JSON.stringify(preview.changes, null, 2)}</pre>
           <label>
             <input
               type="checkbox"
               checked={confirmed}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
-            Подтверждаю восстановление выбранной редакции
+            {ui('ui.267a8899d611')}
           </label>
           <button
             disabled={!confirmed}
@@ -167,15 +177,13 @@ export function VersionsPanel({
                   expectedHead: preview.head,
                   expectedVersion: preview.work.version,
                 });
-                setMessage(
-                  'Создана новая редакция ' + r.id + '. Откройте документ заново для новой эпохи.',
-                );
+                setMessage(ui('ui.75a473397b6f') + r.id + ui('ui.b66a781a6932'));
                 setPreview(null);
                 await refresh();
               })
             }
           >
-            Восстановить выбранную редакцию
+            {ui('ui.d0497af2870a')}
           </button>
           <button
             onClick={() =>
@@ -190,14 +198,14 @@ export function VersionsPanel({
                   reason: 'Решение по точной выбранной редакции',
                 });
                 setMessage(
-                  state === 'working'
-                    ? 'Передано в редактирование. Обновите preview для approval.'
-                    : 'Утверждён точный hash ' + data.hash,
+                  state === ui('ui.dd5ace9e018d')
+                    ? ui('ui.5b61137cbdeb')
+                    : ui('ui.01949a8039f8') + data.hash,
                 );
               })
             }
           >
-            Применить решение к точной версии
+            {ui('ui.c9efaa8057fe')}
           </button>
         </>
       )}

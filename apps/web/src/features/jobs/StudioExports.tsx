@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { textRequest } from '../collaboration/TextWorkspace';
 export function StudioExports({
@@ -5,11 +7,13 @@ export function StudioExports({
   sourceId,
   csrf,
   formats,
+  input,
 }: {
   base: string;
   sourceId: string;
   csrf: string;
   formats: string[];
+  input?: () => Record<string, unknown>;
 }) {
   const [format, setFormat] = useState(formats[0]!),
     [id, setId] = useState(''),
@@ -18,14 +22,14 @@ export function StudioExports({
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   return (
     <fieldset>
-      <legend>Экспорт</legend>
+      <legend>{ui('ui.d2ab5a1bb639')}</legend>
       <select
-        aria-label="Studio export format"
+        aria-label={ui('ui.1f1e7836e301')}
         value={format}
         onChange={(e) => setFormat(e.target.value)}
       >
@@ -36,23 +40,26 @@ export function StudioExports({
       <button
         onClick={() =>
           void run(async () => {
-            const j = await textRequest(base + '/' + sourceId + '/exports', csrf, { format });
+            const j = await textRequest(base + '/' + sourceId + '/exports', csrf, {
+              format,
+              ...input?.(),
+            });
             setId(j.id);
-            setMessage(j.state);
+            setMessage(stateLabel(j.state));
           })
         }
       >
-        Создать экспорт
+        {ui('ui.6e7da566c7b0')}
       </button>
       <label>
-        Studio export job ID
+        {ui('ui.a6916167f76c')}
         <input value={id} onChange={(e) => setId(e.target.value)} />
       </label>
       <button
         onClick={() =>
           void run(async () => {
             const r = await textRequest(base + '/exports/' + id, csrf);
-            setMessage(r.state);
+            setMessage(stateLabel(r.state));
             if (!r.bytes) return;
             const url = URL.createObjectURL(
               new Blob([Uint8Array.from(atob(r.bytes), (c) => c.charCodeAt(0))]),
@@ -65,7 +72,7 @@ export function StudioExports({
           })
         }
       >
-        Скачать экспорт
+        {ui('ui.4a9c06ca5496')}
       </button>
       <p role="status">{message}</p>
     </fieldset>

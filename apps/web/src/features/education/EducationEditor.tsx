@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import type { LearnerDocument, EducationTask } from '@vega/domain';
 import { textRequest } from '../collaboration/TextWorkspace';
@@ -27,7 +29,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -61,8 +63,8 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <section className="vega-studio" aria-label="Учебный редактор">
-      <h2>Учебные материалы</h2>
+    <section className="vega-studio" aria-label={ui('ui.8bc0e2e68131')}>
+      <h2>{ui('ui.78ec173eab2c')}</h2>
       <button
         onClick={() =>
           void run(async () => {
@@ -72,17 +74,19 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
           })
         }
       >
-        Создать учебный документ
+        {ui('ui.bd327cdb6236')}
       </button>
       <select
-        aria-label="Версия учебного документа"
+        aria-label={ui('ui.000ded0ac1f1')}
         value={row?.id ?? ''}
         onChange={(e) => void run(() => open(e.target.value))}
       >
-        <option value="">Открыть</option>
+        <option value="">{ui('ui.ea1f40824607')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
@@ -90,9 +94,9 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
         <>
           <p>{row.approved ? 'Approved learner document' : 'Draft learner document'}</p>
           <fieldset>
-            <legend>Экспорт утверждённой версии</legend>
+            <legend>{ui('ui.0b3604001f6f')}</legend>
             <select
-              aria-label="Education export format"
+              aria-label={ui('ui.0d0d4ec459e6')}
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value)}
             >
@@ -114,7 +118,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 )
               }
             >
-              Learner export
+              {ui('ui.158a78c988ee')}
             </button>
             {row.canTeacher && (
               <button
@@ -131,11 +135,11 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   )
                 }
               >
-                Teacher export
+                {ui('ui.aa3e03b3cedf')}
               </button>
             )}
             <label>
-              Export job ID
+              {ui('ui.7fdb5e74e5f6')}
               <input value={exportId} onChange={(e) => setExportId(e.target.value)} />
             </label>
             <button
@@ -143,7 +147,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 void run(async () => {
                   const r = await textRequest(base + '/exports/' + exportId, csrf);
                   if (!r.bytes) {
-                    setMessage(r.state);
+                    setMessage(stateLabel(r.state));
                     return;
                   }
                   const url = URL.createObjectURL(
@@ -158,13 +162,13 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 })
               }
             >
-              Скачать готовый экспорт
+              {ui('ui.478532b76c3b')}
             </button>
           </fieldset>
           <fieldset disabled={!row.canEdit}>
-            <legend>Learner document</legend>
+            <legend>{ui('ui.f5f729f0c499')}</legend>
             <label>
-              Название учебного документа
+              {ui('ui.ee7ed7ac1624')}
               <input
                 value={draft.title}
                 onChange={(e) =>
@@ -175,9 +179,9 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
               />
             </label>
             <label>
-              Формат
+              {ui('ui.63fdd980cf43')}
               <select
-                aria-label="Учебный формат"
+                aria-label={ui('ui.725590869be8')}
                 value={draft.format}
                 onChange={(e) =>
                   change((d) => {
@@ -191,7 +195,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
               </select>
             </label>
             <label>
-              Язык учебного материала
+              {ui('ui.30336945b059')}
               <input
                 value={draft.language}
                 onChange={(e) =>
@@ -202,9 +206,9 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
               />
             </label>
             <label>
-              Направление
+              {ui('ui.bc0c40581492')}
               <select
-                aria-label="Учебное направление"
+                aria-label={ui('ui.2d2a5d7f7920')}
                 value={draft.direction}
                 onChange={(e) =>
                   change((d) => {
@@ -212,12 +216,12 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   })
                 }
               >
-                <option>ltr</option>
-                <option>rtl</option>
+                <option value="ltr">{ui('ui.9422b24d2f1f')}</option>
+                <option value="rtl">{ui('ui.09317fe22ca2')}</option>
               </select>
             </label>
             <label>
-              Образовательная цель
+              {ui('ui.f707c3c23b64')}
               <textarea
                 value={draft.goal}
                 onChange={(e) =>
@@ -243,7 +247,10 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
             ))}
             {draft.tasks.map((t, i) => (
               <fieldset key={row.id + t.id}>
-                <legend>Задание {i + 1}</legend>
+                <legend>
+                  {ui('ui.ef765dd31f10')}
+                  {i + 1}
+                </legend>
                 {(['title', 'prompt', 'goal'] as const).map((k) => (
                   <label key={k}>
                     {k}
@@ -274,7 +281,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   </label>
                 ))}
                 <label>
-                  Answer type
+                  {ui('ui.aff0f8d31217')}
                   <select
                     value={t.answerType}
                     onChange={(e) =>
@@ -289,7 +296,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   </select>
                 </label>
                 <label>
-                  Choices
+                  {ui('ui.2f75b64ac916')}
                   <textarea
                     value={t.choices.join('\n')}
                     onChange={(e) =>
@@ -301,9 +308,12 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 </label>
                 {t.rubric.map((r, j) => (
                   <fieldset key={r.id}>
-                    <legend>Критерий {j + 1}</legend>
+                    <legend>
+                      {ui('ui.41303d90962c')}
+                      {j + 1}
+                    </legend>
                     <label>
-                      Критерий проверки
+                      {ui('ui.5e12ada91d1a')}
                       <input
                         aria-label={'Rubric ' + i + ' ' + j}
                         value={r.criterion}
@@ -315,7 +325,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                       />
                     </label>
                     <label>
-                      Max points
+                      {ui('ui.d94bb33b9977')}
                       <input
                         type="number"
                         value={r.maxPoints}
@@ -329,7 +339,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   </fieldset>
                 ))}
                 <label>
-                  Exact source refs JSON
+                  {ui('ui.9f32c3245709')}
                   <textarea
                     defaultValue={JSON.stringify(t.sources)}
                     onBlur={(e) => {
@@ -339,14 +349,17 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                           d.tasks[i]!.sources = refs;
                         });
                       } catch {
-                        setMessage('Некорректные source refs');
+                        setMessage(ui('ui.e908d7224b05'));
                       }
                     }}
                   />
                 </label>
                 {t.illustrations.map((image, j) => (
                   <fieldset key={j}>
-                    <legend>Иллюстрация {j + 1}</legend>
+                    <legend>
+                      {ui('ui.b5f0ad17500f')}
+                      {j + 1}
+                    </legend>
                     {(['assetVersionId', 'alt', 'caption'] as const).map((k) => (
                       <label key={k}>
                         {k}
@@ -373,7 +386,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                     })
                   }
                 >
-                  Добавить иллюстрацию
+                  {ui('ui.17b8dcd59b94')}
                 </button>
                 <button
                   disabled={i === 0}
@@ -383,7 +396,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                     })
                   }
                 >
-                  Задание выше
+                  {ui('ui.3e6349e1433c')}
                 </button>
                 <button
                   onClick={() =>
@@ -392,7 +405,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                     })
                   }
                 >
-                  Удалить задание
+                  {ui('ui.e49eaaa488ad')}
                 </button>
               </fieldset>
             ))}
@@ -410,7 +423,7 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 })
               }
             >
-              Добавить задание
+              {ui('ui.5259a2961c9e')}
             </button>
             <button
               onClick={() =>
@@ -422,28 +435,28 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   });
                   await refresh();
                   await open(r.id);
-                  setMessage('Учебный документ сохранён v' + r.version);
+                  setMessage(ui('ui.ef0dfde66628') + r.version);
                 })
               }
             >
-              Сохранить учебный документ
+              {ui('ui.d9b71d2b31dc')}
             </button>
           </fieldset>
           <fieldset>
-            <legend>Раздельные Fake generation jobs</legend>
+            <legend>{ui('ui.bd56f4b348ef')}</legend>
             <label>
-              Education quote ID
+              {ui('ui.71e8e3a0100c')}
               <input value={quoteId} onChange={(e) => setQuoteId(e.target.value)} />
             </label>
             <label>
-              Education audience
+              {ui('ui.d70b77fc5831')}
               <select
-                aria-label="Education audience"
+                aria-label={ui('ui.d70b77fc5831')}
                 value={audience}
                 onChange={(e) => setAudience(e.target.value as 'learner' | 'teacher')}
               >
-                <option value="learner">learner</option>
-                {row.canTeacher && <option value="teacher">teacher key</option>}
+                <option value="learner">{ui('ui.1210f10c3412')}</option>
+                {row.canTeacher && <option value="teacher">{ui('ui.6597ebc04eda')}</option>}
               </select>
             </label>
             <button
@@ -455,14 +468,14 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                     audience,
                   });
                   setJobId(r.id);
-                  setMessage('Fake ' + r.audience + ' job ' + r.id);
+                  setMessage(ui('ui.70e96b6b37b4') + r.audience + ui('ui.a8688472f129') + r.id);
                 })
               }
             >
-              Создать education job
+              {ui('ui.bd2986f84ea6')}
             </button>
             <label>
-              Education job ID
+              {ui('ui.69e3f1109026')}
               <input value={jobId} onChange={(e) => setJobId(e.target.value)} />
             </label>
             <button
@@ -470,31 +483,31 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                 void run(async () => {
                   const r = await textRequest(base + '/generation/' + jobId, csrf);
                   if (!r.result_id) {
-                    setMessage('Job ещё не завершён');
+                    setMessage(ui('ui.d624b801c9bd'));
                     return;
                   }
                   if (r.audience === 'teacher') {
                     const k = await textRequest(base + '/keys/' + r.result_id, csrf);
                     setKeyId(k.id);
                     setKeyText(JSON.stringify(k.document, null, 2));
-                    setMessage('Открыт Fake teacher key; требуется проверка');
+                    setMessage(ui('ui.3b3a02ede51c'));
                   } else {
                     await refresh();
                     await open(r.result_id);
-                    setMessage('Открыт отдельный Fake learner proposal');
+                    setMessage(ui('ui.d8cf1f952024'));
                   }
                 })
               }
             >
-              Открыть education результат
+              {ui('ui.df2613210383')}
             </button>
           </fieldset>
           <button onClick={() => void run(() => download(base + '/' + row.id + '/artifact'))}>
-            Скачать learner JSON
+            {ui('ui.dcb97aa00e85')}
           </button>
           {row.canTeacher && (
             <fieldset>
-              <legend>Teacher key — отдельный доступ</legend>
+              <legend>{ui('ui.ca363f9c96ae')}</legend>
               <button
                 onClick={() =>
                   setKeyText(
@@ -519,12 +532,12 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   )
                 }
               >
-                Новый отдельный teacher key
+                {ui('ui.b4853b123809')}
               </button>
               <label>
-                Teacher key JSON
+                {ui('ui.bdfb5630ed8e')}
                 <textarea
-                  aria-label="Teacher key JSON"
+                  aria-label={ui('ui.bdfb5630ed8e')}
                   value={keyText}
                   onChange={(e) => setKeyText(e.target.value)}
                 />
@@ -536,14 +549,14 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                       document: JSON.parse(keyText),
                     });
                     setKeyId(r.id);
-                    setMessage('Teacher key сохранён отдельно');
+                    setMessage(ui('ui.c5787f6591b4'));
                   })
                 }
               >
-                Сохранить teacher key
+                {ui('ui.526ab89a044b')}
               </button>
               <label>
-                Teacher key ID
+                {ui('ui.09861829aa06')}
                 <input value={keyId} onChange={(e) => setKeyId(e.target.value)} />
               </label>
               <button
@@ -559,23 +572,23 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   )
                 }
               >
-                Открыть teacher key
+                {ui('ui.34fad53bd5a7')}
               </button>
               <button
                 onClick={() => void run(() => download(base + '/keys/' + keyId + '/artifact'))}
               >
-                Скачать teacher JSON
+                {ui('ui.3b7acb7d02cb')}
               </button>
               <button
                 onClick={() =>
                   void run(async () => {
                     await textRequest(base + '/' + row.id + '/approve', csrf, { hash: row.hash });
                     await open(row.id);
-                    setMessage('Learner approved');
+                    setMessage(ui('ui.3e98e2918192'));
                   })
                 }
               >
-                Утвердить learner версию
+                {ui('ui.fd99006643e5')}
               </button>
               <button
                 onClick={() =>
@@ -590,9 +603,9 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
                   })
                 }
               >
-                Проверить learner и key
+                {ui('ui.65008706e0b0')}
               </button>
-              <pre aria-label="Education validation issues">{validation}</pre>
+              <pre aria-label={ui('ui.e541b72a1cc6')}>{validation}</pre>
             </fieldset>
           )}
         </>

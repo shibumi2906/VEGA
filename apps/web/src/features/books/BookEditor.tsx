@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { textRequest, textBase } from '../collaboration/TextWorkspace';
 type Node = {
@@ -45,13 +47,13 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
     setItems((await textRequest(`/v1/projects/${projectId}/text-documents`, csrf)).items);
   }
   useEffect(() => {
-    void refresh().catch((e) => setMessage(String(e)));
+    void refresh().catch((e) => setMessage(operatorError(e)));
   }, [projectId, csrf]);
   async function run(fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   function edit(id: string, patch: Partial<Node>) {
@@ -92,7 +94,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
         .filter((n) => descendants.has(n.id) && n.data.type === 'paragraph')
         .at(-1);
       if (!paragraph) {
-        setMessage('Добавьте абзац для привязки сноски или комментария');
+        setMessage(ui('ui.0bc37eb2e89a'));
         return;
       }
       const key = type === 'footnote' ? 'noteIds' : 'commentIds';
@@ -109,10 +111,10 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
     root = ordered.find((n) => n.kind === 'root'),
     style = root?.data.style as Record<string, string | number> | undefined;
   return (
-    <section aria-label="Книжная рукопись">
-      <h2>Книга: план и рукопись</h2>
+    <section aria-label={ui('ui.1f937cb966b7')}>
+      <h2>{ui('ui.be11c91c5c1b')}</h2>
       <label>
-        Название книги
+        {ui('ui.244a4f31fc86')}
         <input value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <button
@@ -130,14 +132,14 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
               },
             });
             await refresh();
-            setMessage('Книга создана');
+            setMessage(ui('ui.191cc1a0705a'));
           })
         }
       >
-        Создать книгу
+        {ui('ui.2d1786b51bb8')}
       </button>
       <select
-        aria-label="Открыть рукопись"
+        aria-label={ui('ui.595d867e037d')}
         value={selected}
         onChange={(e) =>
           void run(async () => {
@@ -150,7 +152,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
           })
         }
       >
-        <option value="">Выберите книгу</option>
+        <option value="">{ui('ui.41cca03f8ad0')}</option>
         {items.map((i) => (
           <option key={i.branchId} value={i.branchId}>
             {i.title}
@@ -161,9 +163,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
         <>
           {style && root && (
             <fieldset disabled={!book.canEdit}>
-              <legend>Стиль книги</legend>
+              <legend>{ui('ui.c6fa59790640')}</legend>
               <label>
-                Язык книги
+                {ui('ui.8303331d499a')}
                 <input
                   value={style.language}
                   onChange={(e) =>
@@ -174,9 +176,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 />
               </label>
               <label>
-                Стиль прозы
+                {ui('ui.fe2e7be178a9')}
                 <textarea
-                  aria-label="Стиль прозы"
+                  aria-label={ui('ui.fe2e7be178a9')}
                   value={style.style}
                   onChange={(e) =>
                     edit(root.id, {
@@ -186,9 +188,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 />
               </label>
               <label>
-                POV книги
+                {ui('ui.b997210679d9')}
                 <select
-                  aria-label="POV книги"
+                  aria-label={ui('ui.b997210679d9')}
                   value={style.pov}
                   onChange={(e) =>
                     edit(root.id, {
@@ -202,9 +204,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 </select>
               </label>
               <label>
-                Время книги
+                {ui('ui.94f2ae78ed62')}
                 <select
-                  aria-label="Время книги"
+                  aria-label={ui('ui.94f2ae78ed62')}
                   value={style.tense}
                   onChange={(e) =>
                     edit(root.id, {
@@ -218,9 +220,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 </select>
               </label>
               <label>
-                Шрифт книги
+                {ui('ui.38ff4f7966de')}
                 <select
-                  aria-label="Шрифт книги"
+                  aria-label={ui('ui.38ff4f7966de')}
                   value={style.font}
                   onChange={(e) =>
                     edit(root.id, {
@@ -234,7 +236,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 </select>
               </label>
               <label>
-                Размер шрифта книги
+                {ui('ui.414043dcac56')}
                 <input
                   type="number"
                   min="8"
@@ -249,15 +251,13 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
               </label>
             </fieldset>
           )}
-          {dirty && (
-            <p>Есть несохранённые изменения. Сохраните их перед утверждением или экспортом.</p>
-          )}
-          <aside aria-label="Параллельный план">
+          {dirty && <p>{ui('ui.96d5ad0da3b9')}</p>}
+          <aside aria-label={ui('ui.d16f5e343ecb')}>
             {ordered
               .filter((n) => n.data.type === 'outline')
               .map((n) => (
                 <label key={n.id}>
-                  План
+                  {ui('ui.610d4c2115f6')}
                   <textarea
                     aria-label={`План книги ${n.id}`}
                     disabled={!book.canEdit}
@@ -268,7 +268,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
               ))}
           </aside>
           <fieldset disabled={!book.canEdit}>
-            <legend>Рукопись</legend>
+            <legend>{ui('ui.f1bf33b30306')}</legend>
             {ordered
               .filter((n) => !['root'].includes(n.kind) && n.data.type !== 'outline')
               .map((n) => (
@@ -290,7 +290,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                   </label>
                   {n.data.type === 'table' && (
                     <label>
-                      Ячейки: табуляция между колонками
+                      {ui('ui.3e1ef9272f24')}
                       <textarea
                         value={(n.data.rows as string[][]).map((r) => r.join('\t')).join('\n')}
                         onChange={(e) =>
@@ -306,10 +306,12 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                   )}
                   {n.data.type === 'chapter' && (
                     <>
-                      <button onClick={() => add('paragraph', n.id)}>Добавить абзац</button>
-                      <button onClick={() => add('table', n.id)}>Добавить таблицу</button>
-                      <button onClick={() => add('footnote', n.id)}>Добавить сноску</button>
-                      <button onClick={() => add('comment', n.id)}>Добавить комментарий</button>
+                      <button onClick={() => add('paragraph', n.id)}>
+                        {ui('ui.b26b2140c260')}
+                      </button>
+                      <button onClick={() => add('table', n.id)}>{ui('ui.85ee533ac187')}</button>
+                      <button onClick={() => add('footnote', n.id)}>{ui('ui.9a3f795589f5')}</button>
+                      <button onClick={() => add('comment', n.id)}>{ui('ui.d8ab525c4bcc')}</button>
                     </>
                   )}
                 </div>
@@ -317,7 +319,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
             <button
               onClick={() => add('chapter', book.nodes.find((n) => n.data.type === 'part')!.id)}
             >
-              Добавить главу
+              {ui('ui.81eff2d92091')}
             </button>
             <button
               onClick={() =>
@@ -325,11 +327,11 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                   await textRequest(base, csrf, { expectedHead: book.id, nodes: book.nodes });
                   setBook(await textRequest(base, csrf));
                   setDirty(false);
-                  setMessage('Рукопись сохранена');
+                  setMessage(ui('ui.6ce6508989f4'));
                 })
               }
             >
-              Сохранить рукопись
+              {ui('ui.b372861a5997')}
             </button>
           </fieldset>
           {book.chapters.map((ch) => (
@@ -369,7 +371,8 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 })
               }
             >
-              Экспорт книги {format}
+              {ui('ui.354cb288fde5')}
+              {format}
             </button>
           ))}
           {exportId && (
@@ -390,12 +393,12 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                 })
               }
             >
-              Получить экспорт книги
+              {ui('ui.d393c5246995')}
             </button>
           )}
           {download && (
             <a href={download.url} download={download.name}>
-              Скачать книгу
+              {ui('ui.eec20fb985a0')}
             </a>
           )}
         </>

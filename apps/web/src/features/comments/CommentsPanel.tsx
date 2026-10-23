@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import {
   textBase,
@@ -43,7 +45,7 @@ export function CommentsPanel({
       await refresh();
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   };
   useEffect(() => {
@@ -60,11 +62,11 @@ export function CommentsPanel({
       .filter(Boolean),
   });
   return (
-    <section aria-label="Обсуждения">
-      <h4>Обсуждения и предложения</h4>
-      <button onClick={() => void run(refresh)}>Обновить обсуждения</button>
+    <section aria-label={ui('ui.d23e4a035208')}>
+      <h4>{ui('ui.ce68a93898c7')}</h4>
+      <button onClick={() => void run(refresh)}>{ui('ui.bade920cd228')}</button>
       <label>
-        Узел комментария
+        {ui('ui.381a44f21df3')}
         <select value={nodeId} onChange={(e) => setNodeId(e.target.value)}>
           {document.nodes
             .filter((n) => n.kind !== 'root')
@@ -76,7 +78,7 @@ export function CommentsPanel({
         </select>
       </label>
       <label>
-        Начало диапазона
+        {ui('ui.c40ba8ab2386')}
         <input
           type="number"
           min="0"
@@ -85,19 +87,19 @@ export function CommentsPanel({
         />
       </label>
       <label>
-        Конец диапазона
+        {ui('ui.4d080853dafb')}
         <input type="number" min="0" value={end} onChange={(e) => setEnd(Number(e.target.value))} />
       </label>
       <label>
-        Комментарий
+        {ui('ui.d89b31028652')}
         <textarea value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
       <label>
-        Упоминания (UUID через запятую)
+        {ui('ui.ec2f5454c4eb')}
         <input value={mentions} onChange={(e) => setMentions(e.target.value)} />
       </label>
       <label>
-        Вложения (версии ресурсов)
+        {ui('ui.92c14d4b3d4a')}
         <input value={attachments} onChange={(e) => setAttachments(e.target.value)} />
       </label>
       <label>
@@ -106,11 +108,11 @@ export function CommentsPanel({
           checked={isSuggestion}
           onChange={(e) => setIsSuggestion(e.target.checked)}
         />
-        Предложить замену
+        {ui('ui.f9f3c3ea82e3')}
       </label>
       {isSuggestion && (
         <label>
-          Предложение
+          {ui('ui.c89eba90f1d8')}
           <textarea value={suggestion} onChange={(e) => setSuggestion(e.target.value)} />
         </label>
       )}
@@ -133,7 +135,7 @@ export function CommentsPanel({
           })
         }
       >
-        Добавить комментарий
+        {ui('ui.d8ab525c4bcc')}
       </button>
       <ul>
         {items.map((t) => (
@@ -150,7 +152,7 @@ export function CommentsPanel({
                 )
               }
             >
-              Создать задачу
+              {ui('ui.c759b93d6794')}
             </button>
             <p>
               {t.anchor.status === 'active' ? 'Текущий якорь' : 'Исторический якорь'} · {t.fallback}{' '}
@@ -168,7 +170,7 @@ export function CommentsPanel({
                 )
               }
             >
-              Ответить
+              {ui('ui.b9af23eeff5d')}
             </button>
             <button
               onClick={() =>
@@ -184,7 +186,8 @@ export function CommentsPanel({
             </button>
             {t.suggestion !== null && (
               <p>
-                Замена: {t.suggestion} · {t.suggestion_state}
+                {ui('ui.9528af9527d2')}
+                {t.suggestion} · {t.suggestion_state}
               </p>
             )}
             {t.suggestion_state === 'pending' && (
@@ -199,7 +202,7 @@ export function CommentsPanel({
                     )
                   }
                 >
-                  Принять предложение
+                  {ui('ui.ad8b241ae6ed')}
                 </button>
                 <button
                   onClick={() =>
@@ -211,7 +214,7 @@ export function CommentsPanel({
                     )
                   }
                 >
-                  Отклонить предложение
+                  {ui('ui.f377a23196ef')}
                 </button>
               </>
             )}

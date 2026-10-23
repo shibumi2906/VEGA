@@ -1,4 +1,6 @@
-import { productSvg, coloringSvg } from '@vega/application';
+import { productSvg, coloringSvg, narrativePackageHtml } from '@vega/application';
+import { LayoutRenderer } from '@vega/application';
+import { legacyLanguageFonts } from '@vega/application';
 import { chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +42,7 @@ export class ChromeStudioRenderer implements StudioRenderer {
     return this.flowPdf(out.html, manifest);
   }
   async flowPdf(html: string, manifest: Record<string, unknown>) {
+    const languageFonts = await legacyLanguageFonts(html);
     const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
     const fonts = await Promise.all(
       ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'].map((f) => readFile(root + f)),
@@ -52,13 +55,18 @@ export class ChromeStudioRenderer implements StudioRenderer {
       await page.setContent(
         html.replace(
           '</style>',
-          `@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}</style>`,
+          `@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}${languageFonts.css}body{font-family:StudioMono,StudioArabic${languageFonts.fallback ? ',' + languageFonts.fallback : ''}}</style>`,
         ),
       );
       await page.evaluate(() => globalThis.document.fonts.ready);
       return {
         bytes: await page.pdf({ preferCSSPageSize: true, printBackground: true }),
-        toolchain: { renderer: 'vega-studio-flow-chrome-1', manifest, chromium: browser.version() },
+        toolchain: {
+          renderer: 'vega-studio-flow-chrome-1',
+          manifest,
+          chromium: browser.version(),
+          fonts: languageFonts.hashes,
+        },
       };
     } finally {
       clearTimeout(timer);
@@ -71,6 +79,33 @@ export class ChromeStudioRenderer implements StudioRenderer {
     pids: '32',
   });
   async render(format: string, document: StudioExportDocument) {
+    if (document.kind === 'layout') {
+      if (format === 'json')
+        return {
+          bytes: Buffer.from(JSON.stringify(document.content)),
+          toolchain: { renderer: 'vega-layout-json-1', sourceHash: document.sourceHash },
+        };
+      if (format !== 'pdf') throw new Error('LAYOUT_EXPORT_FORMAT');
+      const out = await new LayoutRenderer().render(document.content);
+      if (!out.pdf) throw new Error('LAYOUT_PREFLIGHT_BLOCKED:' + out.manifest.issues.join(','));
+      return { bytes: out.pdf, toolchain: { ...out.manifest, sourceHash: document.sourceHash } };
+    }
+    if (document.kind === 'narrative') {
+      const manifest = document.content.manifest;
+      if (format === 'json')
+        return {
+          bytes: Buffer.from(JSON.stringify(document.content)),
+          toolchain: { renderer: 'vega-narrative-package-1', manifest },
+        };
+      const html = narrativePackageHtml(document.content);
+      if (format === 'html')
+        return {
+          bytes: Buffer.from(html),
+          toolchain: { renderer: 'vega-narrative-document-1', manifest },
+        };
+      if (format === 'pdf') return this.flowPdf(html, manifest);
+      throw new Error('NARRATIVE_EXPORT_FORMAT');
+    }
     if (document.kind === 'media') {
       const manifest = {
         kind: 'animatic',
@@ -201,7 +236,12 @@ export class ChromeStudioRenderer implements StudioRenderer {
     const root = fileURLToPath(new URL('../../../../packages/rendering/fonts/', import.meta.url));
     const names = ['DroidSansMono.ttf', 'NotoNaskhArabic-Regular.ttf'],
       fonts = await Promise.all(names.map((n) => readFile(root + n)));
-    const supported = new Set(fonts.flatMap((f) => [...fontCodepoints(f)]));
+    const languageFonts = await legacyLanguageFonts(
+      (document.content.languageLayers ?? [])
+        .flatMap((l) => l.objects.map((o) => o.text))
+        .join('\n'),
+    );
+    const supported = languageFonts.supported;
     for (const l of document.content.languageLayers ?? [])
       for (const o of l.objects)
         for (const ch of o.text)
@@ -225,7 +265,7 @@ export class ChromeStudioRenderer implements StudioRenderer {
         h = Math.ceil(p.height * scale);
       if (w > 16000 || h > 16000 || w * h > 20000000) throw new Error('STUDIO_DIMENSION_LIMIT');
     }
-    const fontCss = `<style>@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}svg{font-family:StudioMono,StudioArabic}</style>`;
+    const fontCss = `<style>@font-face{font-family:StudioMono;src:url(data:font/ttf;base64,${fonts[0]!.toString('base64')})}@font-face{font-family:StudioArabic;src:url(data:font/ttf;base64,${fonts[1]!.toString('base64')})}${languageFonts.css}body,svg,.letter{font-family:StudioMono,StudioArabic${languageFonts.fallback ? ',' + languageFonts.fallback : ''}}</style>`;
     const browser = await chromium.launch({ channel: 'chrome', headless: true, timeout: 10000 });
     const deadline = setTimeout(() => void browser.close(), 60000);
     try {
@@ -309,6 +349,7 @@ export class ChromeStudioRenderer implements StudioRenderer {
           fonts: fonts.map((f) => createHash('sha256').update(f).digest('hex')),
           fontLicenses: ['Apache-2.0', 'OFL-1.1'],
           glyphCheck: 'bundled cmap',
+          languageFonts: languageFonts.hashes,
           overflowCheck: 'DOM scroll bounds',
           artworkHash: document.artworkHash,
         },

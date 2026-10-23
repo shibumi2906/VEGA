@@ -1,0 +1,9 @@
+# Языковые слои
+
+Решение OPEN-09 от 2026-10-23: пользователь подтвердил закрытый внутренний сервис и выбрал русский интерфейс. UI и служебные уведомления — `ru`. Контент и метаданные изданий — исходные 19 языков: en, de, fr, es, pt-BR, tr, id, ar, zh-Hans, ja, th, vi, ko, hi, it, ru, sw, ha, am. Иврит не добавлен. Locale исходника, UI, edition и metadata независимы; UI не переключает язык произведения.
+
+Варианты выбраны по указанию пользователя ориентироваться на максимальный охват: бразильский португальский `pt-BR`, упрощённое китайское письмо `zh-Hans`. Это продуктовый выбор, а не утверждение, что варианты взаимозаменяемы для всех читателей. Основания: [IBGE, население Бразилии](https://educa.ibge.gov.br/jovens/materias-especiais/23077-populacao-estimada-passa-213-milhoes.html), [Ministry of Education, standardized Chinese characters](https://en.moe.gov.cn/documents/laws_policies/201506/t20150626_191388.html).
+
+`@vega/i18n` canonicalizes BCP47 через Intl; underscores, пробелы, extensions/private tags в этом контракте запрещены. Реестр content сохраняет исходные базовые коды pt/zh, policy выбирает конкретные edition tags. Каталог ru содержит общие ключи и русские подписи операторских экранов. Каждый результат перевода содержит requested/resolved locale и fallback/missing; UI ставит data-locale-fallback/missing и lang. Fallback не выдаётся за готовый перевод.
+
+Псевдолокализация удлиняет строки и ставит видимые границы. `pnpm i18n:audit` строит inventory прямых JSX text/attributes в artifacts/stage122/hardcoded-ui.json. После миграции этапа127 прямых JSX literals в этом inventory нет. Это не доказательство отсутствия всех встроенных строк: выражения JS, пользовательский контент и технические коды ошибок требуют отдельного рассмотрения. Русский UI/mail каталог, псевдолокализация и реальные renders всех19 языков проверены на этапе127; linguistic acceptance не заявлена.

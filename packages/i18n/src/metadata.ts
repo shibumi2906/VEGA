@@ -1,0 +1,22 @@
+/** Draft reader-facing metadata labels. Technical checks do not imply native approval. */
+export const metadataLabels = {
+  en: { title: 'Title', description: 'Description', language: 'Language', rights: 'Rights' },
+  de: { title: 'Titel', description: 'Beschreibung', language: 'Sprache', rights: 'Rechte' },
+  fr: { title: 'Titre', description: 'Description', language: 'Langue', rights: 'Droits' },
+  es: { title: 'Título', description: 'Descripción', language: 'Idioma', rights: 'Derechos' },
+  'pt-BR': { title: 'Título', description: 'Descrição', language: 'Idioma', rights: 'Direitos' },
+  tr: { title: 'Başlık', description: 'Açıklama', language: 'Dil', rights: 'Haklar' },
+  id: { title: 'Judul', description: 'Deskripsi', language: 'Bahasa', rights: 'Hak' },
+  ar: { title: 'العنوان', description: 'الوصف', language: 'اللغة', rights: 'الحقوق' },
+  'zh-Hans': { title: '标题', description: '描述', language: '语言', rights: '权利' },
+  ja: { title: 'タイトル', description: '説明', language: '言語', rights: '権利' },
+  th: { title: 'ชื่อเรื่อง', description: 'คำอธิบาย', language: 'ภาษา', rights: 'สิทธิ์' },
+  vi: { title: 'Tiêu đề', description: 'Mô tả', language: 'Ngôn ngữ', rights: 'Quyền' },
+  ko: { title: '제목', description: '설명', language: '언어', rights: '권리' },
+  hi: { title: 'शीर्षक', description: 'विवरण', language: 'भाषा', rights: 'अधिकार' },
+  it: { title: 'Titolo', description: 'Descrizione', language: 'Lingua', rights: 'Diritti' },
+  ru: { title: 'Название', description: 'Описание', language: 'Язык', rights: 'Права' },
+  sw: { title: 'Kichwa', description: 'Maelezo', language: 'Lugha', rights: 'Haki' },
+  ha: { title: 'Take', description: 'Bayani', language: 'Harshe', rights: 'Haƙƙoƙi' },
+  am: { title: 'ርዕስ', description: 'መግለጫ', language: 'ቋንቋ', rights: 'መብቶች' },
+} as const;

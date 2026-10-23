@@ -77,33 +77,35 @@ export async function verifyNarrativeEditor(
     const page = await context.newPage();
     await page.goto(base + '/?project=' + f.project.id);
     const section = page.getByRole('region', { name: 'Редактор веток', exact: true });
-    await section.getByLabel('Narrative revision', { exact: true }).selectOption(accepted.id);
+    await section
+      .getByLabel('Версия ветвящегося сценария', { exact: true })
+      .selectOption(accepted.id);
     await section.getByLabel('Variable visited type', { exact: true }).selectOption('integer');
     await section.getByRole('button', { name: 'Проверить граф', exact: true }).click();
-    await expect(section.getByLabel('Narrative issues', { exact: true })).toContainText(
-      'GRAPH_SCHEMA_INVALID',
-    );
+    await expect(
+      section.getByLabel('Проблемы ветвящегося сценария', { exact: true }),
+    ).toContainText('GRAPH_SCHEMA_INVALID');
     await section.getByLabel('Effect 1.1 value', { exact: true }).fill('1');
     await section.getByLabel('Edge 1 from', { exact: true }).selectOption(d.nodes[1]!.id);
     await section.getByRole('button', { name: 'Проверить граф', exact: true }).click();
-    await expect(section.getByLabel('Narrative issues', { exact: true })).toContainText(
-      'ENDING_HAS_EDGES',
-    );
+    await expect(
+      section.getByLabel('Проблемы ветвящегося сценария', { exact: true }),
+    ).toContainText('ENDING_HAS_EDGES');
     await section.getByLabel('Edge 1 from', { exact: true }).selectOption(d.entry);
     await section
       .getByLabel('Edge 1 condition literal value', { exact: true })
       .selectOption('false');
     await section.getByRole('button', { name: 'Проверить граф', exact: true }).click();
-    await expect(section.getByLabel('Narrative issues', { exact: true })).toContainText(
-      'CONDITIONALLY_UNREACHABLE',
-    );
+    await expect(
+      section.getByLabel('Проблемы ветвящегося сценария', { exact: true }),
+    ).toContainText('CONDITIONALLY_UNREACHABLE');
     await section
       .getByLabel('Edge 1 condition literal value', { exact: true })
       .selectOption('true');
     await section.getByRole('button', { name: 'Проверить граф', exact: true }).click();
-    await expect(section.getByLabel('Narrative issues', { exact: true })).toContainText(
-      '"issues": []',
-    );
+    await expect(
+      section.getByLabel('Проблемы ветвящегося сценария', { exact: true }),
+    ).toContainText('"issues": []');
     const node = section.getByRole('button', { name: 'Graph node Entry', exact: true });
     await node.focus();
     await page.keyboard.press('Enter');
@@ -115,7 +117,9 @@ export async function verifyNarrativeEditor(
         .evaluate((e) => e === document.activeElement),
     );
     await section.getByRole('button', { name: 'Сохранить граф', exact: true }).click();
-    await expect(section.getByRole('status')).toHaveText('Narrative saved v3');
+    await expect(
+      section.getByRole('status', { name: 'Состояние ветвящегося сценария' }),
+    ).toHaveText('Сохранена версия сценария 3');
     const uiQuote = await ai.budget.quote(
       actor,
       f.project.id,
@@ -123,17 +127,21 @@ export async function verifyNarrativeEditor(
       'narrative.branch',
       1,
     );
-    await section.getByLabel('Branch brief', { exact: true }).fill('Original UI branch');
-    await section.getByLabel('Narrative quote ID', { exact: true }).fill(uiQuote.id);
+    await section.getByLabel('Задание для ветки', { exact: true }).fill('Original UI branch');
+    await section.getByLabel('ID оценки ветки', { exact: true }).fill(uiQuote.id);
     await section.getByRole('button', { name: 'Предложить ветку', exact: true }).click();
-    await expect(section.getByRole('status')).toHaveText('Fake proposal created');
+    await expect(
+      section.getByRole('status', { name: 'Состояние ветвящегося сценария' }),
+    ).toHaveText('Проверочное предложение создано');
     await section.getByRole('button', { name: 'Принять ветку', exact: true }).click();
-    await expect(section.getByRole('status')).toHaveText('Proposal accepted into working revision');
+    await expect(
+      section.getByRole('status', { name: 'Состояние ветвящегося сценария' }),
+    ).toHaveText('Предложение принято в рабочую версию');
     await mkdir('artifacts/stage120', { recursive: true });
     await section.screenshot({ path: 'artifacts/stage120/editor.png' });
     await page.reload();
     await section
-      .getByLabel('Narrative revision', { exact: true })
+      .getByLabel('Версия ветвящегося сценария', { exact: true })
       .selectOption({ label: 'Branching story v4' });
     await expect(section.getByLabel('Variable visited type', { exact: true })).toHaveValue(
       'integer',

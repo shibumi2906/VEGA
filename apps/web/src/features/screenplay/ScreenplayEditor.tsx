@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   screenplayBlock,
@@ -36,14 +38,14 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
       const saved = localStorage.getItem(key);
       if (saved) initial = parseScreenplay(saved);
     } catch {
-      setError('Не удалось прочитать локальный черновик. Импортируйте сохранённый JSON.');
+      setError(ui('ui.c220906f1a2a'));
     }
     const mounted = mountScreenplay(element.current!, initial, (doc) => {
       try {
         localStorage.setItem(key, serializeScreenplay(doc));
         setStatus('Сохранено в браузере');
       } catch {
-        setError('Не удалось сохранить в браузере — экспортируйте JSON.');
+        setError(ui('ui.53eb14941565'));
       }
     });
     view.current = mounted;
@@ -53,11 +55,11 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     };
   }, [key]);
   return (
-    <section aria-label="Редактор сценария">
-      <h3>Сценарий — непрерывный режим</h3>
+    <section aria-label={ui('ui.9c36ddc97e36')}>
+      <h3>{ui('ui.2cf7b5c56438')}</h3>
       <p role="status">{status}</p>
       <label>
-        Тип блока
+        {ui('ui.629cca7265da')}
         <select
           defaultValue="action"
           onChange={(e) => {
@@ -78,7 +80,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
         </select>
       </label>
       <label>
-        Вариант реплики
+        {ui('ui.f05c9e8ead08')}
         <select
           defaultValue="none"
           onChange={(e) => {
@@ -94,7 +96,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
         </select>
       </label>
       <label>
-        Имя пользовательского элемента
+        {ui('ui.d269f3d07176')}
         <input
           maxLength={100}
           onChange={(e) => {
@@ -107,9 +109,9 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
           if (view.current) insertDualDialogue(view.current);
         }}
       >
-        Добавить двойной диалог
+        {ui('ui.05bd83691819')}
       </button>
-      <p>Ctrl/⌘+Alt+1–6: заголовок, действие, персонаж, реплика, заметка, скрытая заметка.</p>
+      <p>{ui('ui.533cbe2976bc')}</p>
       <div ref={element} className="screenplay-continuous" />
       <button
         onClick={() => {
@@ -122,7 +124,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
           }
         }}
       >
-        Экспортировать JSON сценария
+        {ui('ui.2f12bdab772a')}
       </button>
       <button
         onClick={() => {
@@ -135,10 +137,10 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
             );
         }}
       >
-        Обычный экспорт
+        {ui('ui.8582b1822f87')}
       </button>
       <label>
-        JSON сценария
+        {ui('ui.c3812f09dd80')}
         <textarea value={raw} onChange={(e) => setRaw(e.target.value)} />
       </label>
       <button
@@ -153,14 +155,14 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
               setError('');
             }
           } catch (e) {
-            setError(String(e));
+            setError(operatorError(e));
           }
         }}
       >
-        Импортировать JSON сценария
+        {ui('ui.c50f57113040')}
       </button>
       {error && <p role="alert">{error}</p>}
-      <pre aria-label="Обычный экспорт">{exported}</pre>
+      <pre aria-label={ui('ui.8582b1822f87')}>{exported}</pre>
     </section>
   );
 }

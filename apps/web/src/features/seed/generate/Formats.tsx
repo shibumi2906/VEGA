@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 export function GenerationFormats({
@@ -17,7 +18,7 @@ export function GenerationFormats({
   }, [projectId, csrf]);
   return (
     <fieldset>
-      <legend>Форматы общего batch · Fake</legend>
+      <legend>{ui('ui.95ea28376212')}</legend>
       {formats.map((f) => (
         <label key={f.id}>
           <input

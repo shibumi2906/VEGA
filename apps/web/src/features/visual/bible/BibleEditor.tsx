@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 import { AssetPreview } from '../AssetPreview';
@@ -50,13 +52,13 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
     setResources((await textRequest('/v1/resources?projectId=' + projectId, csrf)).items);
   }
   useEffect(() => {
-    void refresh().catch((e) => setMessage(String(e)));
+    void refresh().catch((e) => setMessage(operatorError(e)));
   }, [projectId, csrf]);
   async function run(fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function load(key: string, compare = false) {
@@ -72,21 +74,23 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
     setBibleId(r.bible_id);
     setVersion(r.version);
     setHash(r.canonical_hash);
-    setMessage(r.blockers.map((b: { code: string }) => b.code).join(', ') || 'Права проверены');
+    setMessage(r.blockers.map((b: { code: string }) => b.code).join(', ') || ui('ui.147994ffb32a'));
   }
   return (
-    <section aria-label="Визуальная библия">
-      <h2>Визуальная библия и boards</h2>
-      <p>Референс стиля не является разрешением копирования. Лицензия проверяется отдельно.</p>
+    <section aria-label={ui('ui.8f556a576106')}>
+      <h2>{ui('ui.2151a0d652b2')}</h2>
+      <p>{ui('ui.28c6daf519ed')}</p>
       <select
-        aria-label="Версия визуальной библии"
+        aria-label={ui('ui.0d39daedf2d5')}
         value={id}
         onChange={(e) => void run(() => load(e.target.value))}
       >
-        <option value="">Новая библия</option>
+        <option value="">{ui('ui.997ad6c2783d')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
@@ -98,29 +102,29 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
           setVersion(0);
         }}
       >
-        Новая библия
+        {ui('ui.997ad6c2783d')}
       </button>
       <label>
-        Название
+        {ui('ui.0918b4ba9268')}
         <input value={doc.title} onChange={(e) => setDoc({ ...doc, title: e.target.value })} />
       </label>
       <label>
-        Описание стиля
+        {ui('ui.0c5f83452ad4')}
         <textarea
-          aria-label="Описание стиля"
+          aria-label={ui('ui.0c5f83452ad4')}
           value={doc.style}
           onChange={(e) => setDoc({ ...doc, style: e.target.value })}
         />
       </label>
       <label>
-        Палитра через запятую
+        {ui('ui.2e3f10f5367e')}
         <input
           value={doc.palette.join(',')}
           onChange={(e) => setDoc({ ...doc, palette: e.target.value.split(',') })}
         />
       </label>
       <label>
-        Запрещённые элементы
+        {ui('ui.b5a68ea27a75')}
         <textarea
           value={doc.forbidden.join('\n')}
           onChange={(e) =>
@@ -130,9 +134,9 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
       </label>
       {doc.characters.map((c, i) => (
         <fieldset key={c.id}>
-          <legend>Персонаж</legend>
+          <legend>{ui('ui.3dd1cd10c9ad')}</legend>
           <input
-            aria-label="Имя персонажа"
+            aria-label={ui('ui.71e6a7282ac5')}
             value={c.name}
             onChange={(e) =>
               setDoc({
@@ -144,7 +148,7 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
             }
           />
           <textarea
-            aria-label="Черты персонажа"
+            aria-label={ui('ui.bac02ae62ca3')}
             value={c.traits.join('\n')}
             onChange={(e) =>
               setDoc({
@@ -168,14 +172,14 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        Добавить персонажа
+        {ui('ui.93c7d9672bec')}
       </button>
       <label>
-        Asset version ref
+        {ui('ui.fa060866b37f')}
         <input value={ref} onChange={(e) => setRef(e.target.value)} />
       </label>
       <label>
-        License version ref
+        {ui('ui.3feda0be10a5')}
         <input value={license} onChange={(e) => setLicense(e.target.value)} />
       </label>
       <button
@@ -201,7 +205,7 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        Добавить ref на board
+        {ui('ui.6a943f5dce1f')}
       </button>
       {doc.boards.map((b) => (
         <fieldset key={b.id}>
@@ -225,7 +229,7 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
                   })
                 }
               >
-                Убрать ref
+                {ui('ui.8723dc2e4a26')}
               </button>
             </p>
           ))}
@@ -244,7 +248,7 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        Сохранить новую версию стиля
+        {ui('ui.7076deeeaac9')}
       </button>
       {id && (
         <button
@@ -252,29 +256,34 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
           onClick={() =>
             void run(async () => {
               await textRequest(base + '/' + id + '/approve', csrf, { hash });
-              setMessage('Точная версия утверждена');
+              setMessage(ui('ui.2405e6bbe177'));
             })
           }
         >
-          Утвердить refs и стиль
+          {ui('ui.5ed1c1564e52')}
         </button>
       )}
       <select
-        aria-label="Сравнить вариант библии"
+        aria-label={ui('ui.7d54ea876551')}
         value=""
         onChange={(e) => void run(() => load(e.target.value, true))}
       >
-        <option value="">Сравнить с версией</option>
+        <option value="">{ui('ui.1c3d47740693')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
       {comparison && (
-        <aside aria-label="Сравнение стиля">
+        <aside aria-label={ui('ui.17b2ebe36229')}>
           {!!comparisonRights.length && (
-            <p>Права сравниваемого варианта: {comparisonRights.join(', ')}</p>
+            <p>
+              {ui('ui.13c3ccb38e2d')}
+              {comparisonRights.join(', ')}
+            </p>
           )}
           {comparison.boards
             .flatMap((b) => b.refs)

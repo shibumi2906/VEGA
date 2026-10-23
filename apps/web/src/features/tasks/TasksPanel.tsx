@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../collaboration/TextWorkspace';
 interface Task {
@@ -44,7 +46,7 @@ export function TasksPanel({
       await refresh();
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   };
   useEffect(() => {
@@ -61,10 +63,10 @@ export function TasksPanel({
     return () => window.removeEventListener('vega-task-source', select);
   }, [projectId]);
   return (
-    <section aria-label="Задачи и уведомления">
-      <h3>Задачи и уведомления</h3>
-      <button onClick={() => void run(refresh)}>Обновить задачи</button>
-      <p>Выберите «Создать задачу» у комментария или проблемы канона.</p>
+    <section aria-label={ui('ui.c5d002776e3d')}>
+      <h3>{ui('ui.c5d002776e3d')}</h3>
+      <button onClick={() => void run(refresh)}>{ui('ui.948da6fb99c2')}</button>
+      <p>{ui('ui.95059eb3a9aa')}</p>
       {source && (
         <form
           onSubmit={(e) => {
@@ -80,9 +82,12 @@ export function TasksPanel({
             );
           }}
         >
-          <p>Источник: {JSON.stringify(source)}</p>
+          <p>
+            {ui('ui.f30d1d487948')}
+            {JSON.stringify(source)}
+          </p>
           <label>
-            Название задачи
+            {ui('ui.2c2adc464433')}
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -91,22 +96,22 @@ export function TasksPanel({
             />
           </label>
           <label>
-            Ответственный (UUID)
+            {ui('ui.23b68412c9e6')}
             <input value={owner} onChange={(e) => setOwner(e.target.value)} required />
           </label>
           <label>
-            Срок
+            {ui('ui.b200273ada24')}
             <input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
           </label>
           <label>
-            Приоритет
+            {ui('ui.0e5ac36d3f46')}
             <select value={priority} onChange={(e) => setPriority(e.target.value)}>
               {['low', 'normal', 'high'].map((p) => (
                 <option key={p}>{p}</option>
               ))}
             </select>
           </label>
-          <button>Сохранить задачу</button>
+          <button>{ui('ui.6270b83d40bd')}</button>
         </form>
       )}
       <ul>
@@ -138,27 +143,29 @@ export function TasksPanel({
             )
           }
         />
-        Уведомления по почте
+        {ui('ui.296ee5b77060')}
       </label>
       <button onClick={() => void run(() => textRequest('/v1/notifications/deliver', csrf, {}))}>
-        Доставить почтовые уведомления
+        {ui('ui.19440ee90bb7')}
       </button>
       <ul>
         {notes.map((n) => (
           <li key={n.id}>
-            {n.kind} · почта: {n.mail_state}
+            {n.kind}
+            {ui('ui.6748278d8406')}
+            {n.mail_state}
             <button
               onClick={() =>
                 void run(() => textRequest('/v1/notifications/' + n.id + '/read', csrf, {}))
               }
             >
-              Прочитано
+              {ui('ui.1619e2c39e24')}
             </button>
           </li>
         ))}
       </ul>
       {error && <p role="alert">{error}</p>}
-      <p>Завершение задачи не утверждает материал.</p>
+      <p>{ui('ui.2ee72b2ca561')}</p>
     </section>
   );
 }

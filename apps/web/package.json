@@ -16,6 +16,7 @@
     "@vega/api-client": "workspace:*",
     "@vega/contracts": "workspace:*",
     "@vega/ui": "workspace:*",
+    "@vega/i18n": "workspace:*",
     "@vega/editor": "workspace:*",
     "@vega/domain": "workspace:*",
     "@vega/rendering": "workspace:*"

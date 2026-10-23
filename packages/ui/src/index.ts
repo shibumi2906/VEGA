@@ -14,3 +14,4 @@ export function relationRows(rows: RelationRow[], filter = '') {
 }
 
 export * from './data-grid/navigation.js';
+export * from './layout-controls/index.js';

@@ -6,7 +6,10 @@
   "exports": {
     ".": "./dist/screenplay/index.js",
     "./exports": "./dist/screenplay/export-index.js",
-    "./director": "./dist/director/exports.js"
+    "./director": "./dist/director/exports.js",
+    "./localization": "./dist/localization/index.js",
+    "./localization/fonts": "./dist/localization/fonts.js",
+    "./layout": "./dist/layout/index.js"
   },
   "scripts": {
     "build": "tsc",

@@ -1,3 +1,5 @@
+import { stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import type { ModelRoute, SnapshotNode } from '@vega/domain';
 import { textRequest, textBase } from '../../collaboration/TextWorkspace';
@@ -108,12 +110,12 @@ export function AiPanel({
     setNodeId(revision.nodes.find((n: SnapshotNode) => n.kind !== 'root')?.id ?? '');
   }
   return (
-    <section aria-label="AI предложения">
-      <h3>AI предложения · Fake</h3>
-      <p>Локальный тестовый provider. Результаты остаются предложениями до вашего решения.</p>
+    <section aria-label={ui('ui.b7e844612c36')}>
+      <h3>{ui('ui.a5fa3048e17e')}</h3>
+      <p>{ui('ui.582fd7551b38')}</p>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} onClick={() => void run(refresh)}>
-        Обновить AI
+        {ui('ui.0499e2495c93')}
       </button>
       {admin && (
         <>
@@ -129,7 +131,7 @@ export function AiPanel({
             }
           />
           <label>
-            Лимит в USD micros
+            {ui('ui.205428e5d2da')}
             <input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="numeric" />
           </label>
           <button
@@ -141,13 +143,13 @@ export function AiPanel({
               })
             }
           >
-            Сохранить лимит
+            {ui('ui.afe6cd692771')}
           </button>
         </>
       )}
       <BudgetPanel account={account} quote={quote} />
       {retry && (
-        <section aria-label="Повтор сцен">
+        <section aria-label={ui('ui.b134fbc465f9')}>
           <BudgetPanel account={account} quote={retry.quote} />
           <button
             disabled={busy}
@@ -161,16 +163,16 @@ export function AiPanel({
               })
             }
           >
-            Повторить только незавершённые сцены
+            {ui('ui.a0c288b9b5c4')}
           </button>
         </section>
       )}
       <fieldset disabled={busy}>
-        <legend>Новое предложение</legend>
+        <legend>{ui('ui.428ede0f1962')}</legend>
         <label>
-          Произведение
+          {ui('ui.e6ce54e08e28')}
           <select value={workId} onChange={(e) => void run(() => choose(e.target.value))}>
-            <option value="">Выберите произведение</option>
+            <option value="">{ui('ui.3cb8ed05db9c')}</option>
             {works.map((w) => (
               <option key={w.branchId} value={w.workId}>
                 {w.title}
@@ -179,7 +181,7 @@ export function AiPanel({
           </select>
         </label>
         <label>
-          Блок сценария
+          {ui('ui.079bd7480a9b')}
           <select
             value={nodeId}
             onChange={(e) => {
@@ -197,7 +199,7 @@ export function AiPanel({
           </select>
         </label>
         <label>
-          Маршрут
+          {ui('ui.9c2c7eeb439e')}
           <select
             value={routeId}
             onChange={(e) => {
@@ -215,7 +217,7 @@ export function AiPanel({
               ))}
           </select>
         </label>
-        {!allowed.includes(routeId) && <p>Маршрут запрещён политикой компании.</p>}
+        {!allowed.includes(routeId) && <p>{ui('ui.d6609f7ee054')}</p>}
         <button
           disabled={!head || !nodeId || !allowed.includes(routeId)}
           onClick={() =>
@@ -230,7 +232,7 @@ export function AiPanel({
             )
           }
         >
-          Рассчитать максимум
+          {ui('ui.dfbd1fc7659e')}
         </button>
         <button
           disabled={!quote || !head || !allowed.includes(routeId)}
@@ -254,7 +256,7 @@ export function AiPanel({
             })
           }
         >
-          Запустить за рассчитанный максимум
+          {ui('ui.ce76c852abf4')}
         </button>
       </fieldset>
       {items.map((item) => (
@@ -277,11 +279,12 @@ export function AiPanel({
                   )
                 }
               >
-                Рассчитать повтор оставшихся сцен
+                {ui('ui.636ea8b41f52')}
               </button>
             )}
           <p>
-            Fake · {item.state} · {item.decision}
+            {ui('ui.ed3bd1f4603e')}
+            {stateLabel(item.state)} · {item.decision}
             {item.result?.actualMicros && ` · фактически ${item.result.actualMicros} USD micros`}
           </p>
           {item.error_class && <p>{messages[item.error_class] ?? item.error_class}</p>}
@@ -294,19 +297,17 @@ export function AiPanel({
               })
             }
           >
-            Сравнить предложение
+            {ui('ui.c98394714d79')}
           </button>
         </article>
       ))}
       {compare && (
-        <section aria-label="Сравнение AI">
-          <h4>Сравнение предложения</h4>
-          {compare.stale && (
-            <p role="status">Источники изменились. Требуется новое предложение после сравнения.</p>
-          )}
-          <h5>Текущий текст</h5>
+        <section aria-label={ui('ui.9ca0a7b5ae65')}>
+          <h4>{ui('ui.2ca87cccbac5')}</h4>
+          {compare.stale && <p role="status">{ui('ui.4e75da6405da')}</p>}
+          <h5>{ui('ui.d2e97b52dfaf')}</h5>
           <pre>{compare.current.map((n) => n.text ?? '').join('\n')}</pre>
-          <h5>Предложенный текст</h5>
+          <h5>{ui('ui.cae879b67e7b')}</h5>
           <pre>
             {compare.proposal?.map((n) => n.text ?? '').join('\n') ?? 'Результат ещё не готов'}
           </pre>
@@ -322,7 +323,7 @@ export function AiPanel({
               })
             }
           >
-            Принять в рабочую редакцию
+            {ui('ui.96093848ca35')}
           </button>
           <button
             disabled={busy || !compare.proposal || compare.decision !== 'pending'}
@@ -336,7 +337,7 @@ export function AiPanel({
               })
             }
           >
-            Отклонить предложение
+            {ui('ui.f377a23196ef')}
           </button>
         </section>
       )}

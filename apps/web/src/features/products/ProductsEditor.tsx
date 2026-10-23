@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import type { ProductDocument, ProductKind, ProductObject } from '@vega/domain';
 import { textRequest } from '../collaboration/TextWorkspace';
@@ -24,7 +26,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -49,10 +51,10 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
     show = (n: number) => +(unit === 'in' ? n / 25.4 : n).toFixed(4),
     mm = (n: number) => (unit === 'in' ? n * 25.4 : n);
   return (
-    <section className="vega-studio" aria-label="Производственные макеты">
-      <h2>Производственные макеты</h2>
+    <section className="vega-studio" aria-label={ui('ui.dbe7702ca7dd')}>
+      <h2>{ui('ui.dbe7702ca7dd')}</h2>
       <select
-        aria-label="Шаблон изделия"
+        aria-label={ui('ui.b1e743a96ee1')}
         value={template}
         onChange={(e) => setTemplate(e.target.value as ProductKind)}
       >
@@ -69,26 +71,28 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Создать flat template
+        {ui('ui.508d0eb35f70')}
       </button>
       <select
-        aria-label="Версия макета"
+        aria-label={ui('ui.2737364ed265')}
         value={row?.id ?? ''}
         onChange={(e) => void run(() => open(e.target.value))}
       >
-        <option value="">Открыть макет</option>
+        <option value="">{ui('ui.f9b66f1829e3')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
       {draft && row && (
         <>
           <fieldset disabled={!row.canEdit}>
-            <legend>Flat production layout</legend>
+            <legend>{ui('ui.5165c9d7edd8')}</legend>
             <label>
-              Название макета
+              {ui('ui.e14cd51f263f')}
               <input
                 value={draft.title}
                 onChange={(e) =>
@@ -99,9 +103,9 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
               />
             </label>
             <label>
-              Единицы
+              {ui('ui.37c00cf01fa7')}
               <select
-                aria-label="Единицы"
+                aria-label={ui('ui.37c00cf01fa7')}
                 value={unit}
                 onChange={(e) =>
                   change((d) => {
@@ -109,8 +113,8 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   })
                 }
               >
-                <option>mm</option>
-                <option>in</option>
+                <option value="mm">{ui('ui.8fa1dddd5360')}</option>
+                <option value="in">{ui('ui.582967534d0f')}</option>
               </select>
             </label>
             {(['widthMm', 'heightMm'] as const).map((k) => (
@@ -128,7 +132,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
               </label>
             ))}
             <label>
-              PPI
+              {ui('ui.cc4704c7e2dd')}
               <input
                 type="number"
                 value={draft.profile.ppi}
@@ -140,7 +144,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
               />
             </label>
             <label>
-              ICC
+              {ui('ui.42365ea1c7b0')}
               <select
                 value={draft.profile.icc}
                 onChange={(e) =>
@@ -149,12 +153,12 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   })
                 }
               >
-                <option>sRGB</option>
-                <option>CMYK</option>
+                <option value="sRGB">{ui('ui.481174ff75e2')}</option>
+                <option value="CMYK">{ui('ui.4b2342d6c7f8')}</option>
               </select>
             </label>
             <label>
-              Явное зеркалирование
+              {ui('ui.30b90ac49b9a')}
               <input
                 type="checkbox"
                 checked={draft.profile.mirror}
@@ -166,7 +170,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
               />
             </label>
             <label>
-              Bleed mm
+              {ui('ui.923cbc16f89f')}
               <input
                 type="number"
                 value={draft.profile.bleedMm}
@@ -180,7 +184,9 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
             {(['trim', 'safe', 'print'] as const).map((mask) => (
               <fieldset key={mask}>
                 <legend>
-                  {mask} mask ({unit})
+                  {mask}
+                  {ui('ui.29d3f3cae15f')}
+                  {unit})
                 </legend>
                 {(['x', 'y', 'width', 'height'] as const).map((k) => (
                   <label key={k}>
@@ -199,7 +205,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
               </fieldset>
             ))}
             <label>
-              Cut mask path
+              {ui('ui.c3dfde90fda6')}
               <input
                 value={draft.profile.cutPath}
                 onChange={(e) =>
@@ -234,12 +240,17 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   })
                 }
               >
-                Добавить {kind} object
+                {ui('ui.54d9cbb7f542')}
+                {kind}
+                {ui('ui.2a5989327608')}
               </button>
             ))}
             {draft.objects.map((o, i) => (
               <fieldset key={o.id}>
-                <legend>Объект {i + 1}</legend>
+                <legend>
+                  {ui('ui.f7146ebfc862')}
+                  {i + 1}
+                </legend>
                 {(['x', 'y', 'width', 'height', 'fontSizeMm', 'strokeMm'] as const).map((k) => (
                   <label key={k}>
                     {k}
@@ -269,7 +280,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   </label>
                 ))}
                 <label>
-                  Asset version
+                  {ui('ui.987b7559583d')}
                   <input
                     value={o.assetVersionId ?? ''}
                     onChange={(e) =>
@@ -280,7 +291,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   />
                 </label>
                 <label>
-                  Font
+                  {ui('ui.64d0b3adcd2d')}
                   <select
                     value={o.font}
                     onChange={(e) =>
@@ -289,8 +300,8 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                       })
                     }
                   >
-                    <option>DroidSansMono</option>
-                    <option>NotoNaskhArabic</option>
+                    <option value="DroidSansMono">{ui('ui.ebb51706d99f')}</option>
+                    <option value="NotoNaskhArabic">{ui('ui.ac44d5dbebc1')}</option>
                   </select>
                 </label>
                 <button
@@ -300,13 +311,13 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                     })
                   }
                 >
-                  Удалить product object
+                  {ui('ui.1f53b92669d8')}
                 </button>
               </fieldset>
             ))}
             <svg
               role="img"
-              aria-label="Плоский макет"
+              aria-label={ui('ui.95a3c02c47e6')}
               viewBox={`0 0 ${draft.widthMm} ${draft.heightMm}`}
               width="420"
               style={{ border: '1px solid gray', background: 'white', maxWidth: '100%' }}
@@ -330,7 +341,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                 </g>
               ))}
             </svg>
-            <ul aria-label="Проверка print area">
+            <ul aria-label={ui('ui.e5681edc5172')}>
               {issues.map((i, n) => (
                 <li key={n}>
                   {i.code} {i.objectId}
@@ -347,15 +358,15 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   });
                   await refresh();
                   await open(r.id);
-                  setMessage('Макет сохранён v' + r.version);
+                  setMessage(ui('ui.22457dadf5b9') + r.version);
                 })
               }
             >
-              Сохранить макет
+              {ui('ui.db8c0be7c4b5')}
             </button>
           </fieldset>
           <fieldset>
-            <legend>Экспорт сохранённого макета</legend>
+            <legend>{ui('ui.b1dc55031006')}</legend>
             <button
               onClick={() =>
                 void run(async () => {
@@ -368,11 +379,11 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   a.download = 'mockup-not-production.svg';
                   a.click();
                   setTimeout(() => URL.revokeObjectURL(url), 1000);
-                  setMessage('MOCKUP — не производственный файл');
+                  setMessage(ui('ui.09b908f2400f'));
                 })
               }
             >
-              Скачать отдельный mockup
+              {ui('ui.db5b082618db')}
             </button>
             {['svg', 'png', 'pdf'].map((format) => (
               <button
@@ -381,15 +392,16 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   void run(async () => {
                     const r = await textRequest(base + '/' + row.id + '/exports', csrf, { format });
                     setExportJob(r.id);
-                    setMessage('Production queued ' + r.id);
+                    setMessage(ui('ui.16cb7efc931d') + r.id);
                   })
                 }
               >
-                Экспорт production {format}
+                {ui('ui.d0ab729d53d4')}
+                {format}
               </button>
             ))}
             <label>
-              Production export job
+              {ui('ui.3d1f2a417d80')}
               <input value={exportJob} onChange={(e) => setExportJob(e.target.value)} />
             </label>
             <button
@@ -397,7 +409,7 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                 void run(async () => {
                   const r = await textRequest('/v1/studios/exports/' + exportJob, csrf);
                   if (!r.bytes) {
-                    setMessage(r.state);
+                    setMessage(stateLabel(r.state));
                     return;
                   }
                   if (r.toolchain?.manifest?.artifactType !== 'production')
@@ -413,19 +425,19 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                 })
               }
             >
-              Скачать production artifact
+              {ui('ui.97c08ee7879d')}
             </button>
           </fieldset>
         </>
       )}
       <fieldset>
-        <legend>Внутреннее сравнение ресурсов</legend>
+        <legend>{ui('ui.5e1c1c8cd0c1')}</legend>
         <label>
-          Source asset version
+          {ui('ui.ce4857da7cd2')}
           <input value={source} onChange={(e) => setSource(e.target.value)} />
         </label>
         <label>
-          Candidate asset version
+          {ui('ui.2b73fb8afcc8')}
           <input value={candidate} onChange={(e) => setCandidate(e.target.value)} />
         </label>
         <button
@@ -440,10 +452,10 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
             })
           }
         >
-          Сравнить выбранные ресурсы
+          {ui('ui.b6b1a2a9a856')}
         </button>
         <label>
-          Finding ID
+          {ui('ui.e47ef61763eb')}
           <input value={findingId} onChange={(e) => setFindingId(e.target.value)} />
         </label>
         <button
@@ -453,11 +465,11 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
             )
           }
         >
-          Открыть finding
+          {ui('ui.c45282de9159')}
         </button>
         <pre>{finding}</pre>
         <label>
-          Комментарий проверки
+          {ui('ui.5eabf7d78f46')}
           <input value={review} onChange={(e) => setReview(e.target.value)} />
         </label>
         {['similar', 'different', 'uncertain'].map((decision) => (
@@ -469,17 +481,14 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
                   decision,
                   notes: review,
                 });
-                setMessage('Manual review saved; юридического заключения нет');
+                setMessage(ui('ui.14b797610945'));
               })
             }
           >
             {decision}
           </button>
         ))}
-        <p>
-          Локальный pixel fingerprint; не юридическое заключение. Внешний мониторинг и уведомления
-          не запускаются.
-        </p>
+        <p>{ui('ui.d0ffd53705ca')}</p>
       </fieldset>
       <p role="status">{message}</p>
     </section>

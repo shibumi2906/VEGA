@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import {
   textBase,
@@ -39,14 +41,14 @@ export function ToolsPanel({
         await fn();
         setError('');
       } catch (e) {
-        setError(String(e));
+        setError(operatorError(e));
       }
     };
   return (
-    <section aria-label="Поиск и отчёты">
-      <h4>Поиск, замена и отчёты</h4>
+    <section aria-label={ui('ui.947ebc5df8e4')}>
+      <h4>{ui('ui.db9e7030a0b0')}</h4>
       <label>
-        Найти
+        {ui('ui.be6156b8e4de')}
         <input
           value={query}
           onChange={(e) => {
@@ -56,7 +58,7 @@ export function ToolsPanel({
         />
       </label>
       <label>
-        Заменить на
+        {ui('ui.6e4964d15bac')}
         <input
           value={replacement}
           onChange={(e) => {
@@ -66,14 +68,14 @@ export function ToolsPanel({
         />
       </label>
       <label>
-        Фильтр типа
+        {ui('ui.401ef5c6f15e')}
         <input
           value={blockType}
           onChange={(e) => {
             setBlockType(e.target.value);
             setPreview(null);
           }}
-          placeholder="dialogue / action"
+          placeholder={ui('ui.cfefdf33e105')}
         />
       </label>
       <button
@@ -83,13 +85,15 @@ export function ToolsPanel({
           )
         }
       >
-        Предпросмотр замены
+        {ui('ui.c68af2408852')}
       </button>
       {preview && (
         <>
           <p>
-            {preview.matches} совпадений в {preview.blocks} блоках. Изменится только рабочий
-            документ.
+            {preview.matches}
+            {ui('ui.4b7dc7157820')}
+            {preview.blocks}
+            {ui('ui.e9f07631b522')}
           </p>
           <ul>
             {preview.items.map((i) => (
@@ -111,7 +115,7 @@ export function ToolsPanel({
               })
             }
           >
-            Применить показанные замены
+            {ui('ui.882b42fc7fb7')}
           </button>
         </>
       )}
@@ -123,11 +127,13 @@ export function ToolsPanel({
           })
         }
       >
-        Отчёт сохранённой редакции
+        {ui('ui.eee00ded4cc6')}
       </button>
-      {report !== null && <pre aria-label="Сценарный отчёт">{JSON.stringify(report, null, 2)}</pre>}
+      {report !== null && (
+        <pre aria-label={ui('ui.e5cdc35220da')}>{JSON.stringify(report, null, 2)}</pre>
+      )}
       {error && <p role="alert">{error}</p>}
-      <p>Print-профиль исключает личные заметки. Длительность — оценка речи 150 слов/мин.</p>
+      <p>{ui('ui.4ceb034a58b4')}</p>
     </section>
   );
 }

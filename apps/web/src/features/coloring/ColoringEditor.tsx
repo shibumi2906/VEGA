@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import type { ColoringDocument, VectorObject } from '@vega/domain';
 import { textRequest } from '../collaboration/TextWorkspace';
@@ -24,7 +26,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -54,8 +56,8 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <section className="vega-studio" aria-label="Редактор раскраски">
-      <h2>Раскраска</h2>
+    <section className="vega-studio" aria-label={ui('ui.deb1014c16ee')}>
+      <h2>{ui('ui.e023a0c98279')}</h2>
       <button
         onClick={() =>
           void run(async () => {
@@ -65,26 +67,28 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Создать раскраску
+        {ui('ui.b32a0101c641')}
       </button>
       <select
-        aria-label="Версия раскраски"
+        aria-label={ui('ui.f0f29add4478')}
         value={row?.id ?? ''}
         onChange={(e) => void run(() => open(e.target.value))}
       >
-        <option value="">Открыть</option>
+        <option value="">{ui('ui.ea1f40824607')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
       {draft && row && (
         <>
           <fieldset disabled={!row.canEdit}>
-            <legend>Ручной векторный документ</legend>
+            <legend>{ui('ui.48b70559f40d')}</legend>
             <label>
-              Название раскраски
+              {ui('ui.805192bf6bf4')}
               <input
                 value={draft.title}
                 onChange={(e) =>
@@ -124,7 +128,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
               </label>
             ))}
             <label>
-              Detail
+              {ui('ui.fb5f27d5457c')}
               <select
                 value={draft.profile.detail}
                 onChange={(e) =>
@@ -139,7 +143,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
               </select>
             </label>
             <label>
-              Стороны
+              {ui('ui.13df27ee2c61')}
               <select
                 value={draft.profile.sides}
                 onChange={(e) =>
@@ -148,12 +152,12 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                   })
                 }
               >
-                <option value="one">one</option>
-                <option value="two">two</option>
+                <option value="one">{ui('ui.7692c3ad3540')}</option>
+                <option value="two">{ui('ui.3fc4ccfe7458')}</option>
               </select>
             </label>
             <label>
-              Персонаж
+              {ui('ui.3dd1cd10c9ad')}
               <input
                 value={draft.profile.character}
                 onChange={(e) =>
@@ -164,7 +168,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
               />
             </label>
             <label>
-              Инструкция
+              {ui('ui.b6dc320f8c16')}
               <textarea
                 value={draft.profile.instructions}
                 onChange={(e) =>
@@ -188,10 +192,10 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                 })
               }
             >
-              Добавить контур
+              {ui('ui.de483772e52a')}
             </button>
             <table>
-              <caption>Узлы и штрихи: редактирование SVG path</caption>
+              <caption>{ui('ui.142db9f6f0b4')}</caption>
               <thead>
                 <tr>
                   {['Path', 'Stroke', 'Fill', 'mm', 'Номер цвета', 'Ластик'].map((t) => (
@@ -226,7 +230,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                           })
                         }
                       >
-                        Стереть
+                        {ui('ui.ee88ff9f0c57')}
                       </button>
                     </td>
                   </tr>
@@ -249,13 +253,16 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                 })
               }
             >
-              Добавить raster overlay
+              {ui('ui.ffd69d6c80e5')}
             </button>
             {draft.overlays.map((o, i) => (
               <fieldset key={o.id}>
-                <legend>Raster overlay {i + 1}</legend>
+                <legend>
+                  {ui('ui.98d41e864481')}
+                  {i + 1}
+                </legend>
                 <label>
-                  Exact asset version
+                  {ui('ui.210da9d1ebda')}
                   <input
                     value={o.assetVersionId}
                     onChange={(e) =>
@@ -266,7 +273,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                   />
                 </label>
                 <label>
-                  Alt
+                  {ui('ui.c91da2e0203b')}
                   <input
                     value={o.alt}
                     onChange={(e) =>
@@ -297,14 +304,14 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                     })
                   }
                 >
-                  Удалить overlay
+                  {ui('ui.103722cc1e2d')}
                 </button>
               </fieldset>
             ))}
 
             <svg
               role="img"
-              aria-label="Векторная раскраска"
+              aria-label={ui('ui.d39b555d22a7')}
               viewBox={`0 0 ${draft.widthMm} ${draft.heightMm}`}
               width="420"
               style={{ background: 'white', maxWidth: '100%', border: '1px solid gray' }}
@@ -319,7 +326,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                 />
               ))}
             </svg>
-            <ul aria-label="Предпроверка раскраски">
+            <ul aria-label={ui('ui.49396c287335')}>
               {issues.map((i, n) => (
                 <li key={n}>
                   {i.code} {i.objectId}
@@ -327,15 +334,15 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
               ))}
             </ul>
             <label>
-              Line-art quote ID
+              {ui('ui.5278de8776d1')}
               <input value={quote} onChange={(e) => setQuote(e.target.value)} />
             </label>
             <label>
-              Line-art source asset
+              {ui('ui.797eedc76c9b')}
               <input value={source} onChange={(e) => setSource(e.target.value)} />
             </label>
             <label>
-              Line-art approved bible
+              {ui('ui.5a1ed18cc784')}
               <input value={bible} onChange={(e) => setBible(e.target.value)} />
             </label>
             <button
@@ -350,14 +357,14 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                   });
                   setJob(r.id);
                   setOpenedProposal('');
-                  setMessage('Fake line-art job ' + r.id);
+                  setMessage(ui('ui.ad7740afb3f2') + r.id);
                 })
               }
             >
-              Создать Fake line-art proposal
+              {ui('ui.ff1fee21d145')}
             </button>
             <label>
-              Line-art job ID
+              {ui('ui.ff566448b293')}
               <input
                 value={job}
                 onChange={(e) => {
@@ -374,12 +381,12 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                     await refresh();
                     await open(r.result_id);
                     setOpenedProposal(r.job_id);
-                    setMessage('Fake proposed document; требуется review');
-                  } else setMessage('Job ещё не создал результат');
+                    setMessage(ui('ui.b2d5b51aeb87'));
+                  } else setMessage(ui('ui.6086046e77f8'));
                 })
               }
             >
-              Открыть line-art результат
+              {ui('ui.8c9040e581c1')}
             </button>
             <button
               disabled={openedProposal !== job}
@@ -389,11 +396,11 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                     decision: 'accepted',
                     review: 'Manual review of opened result',
                   });
-                  setMessage('Line-art review accepted');
+                  setMessage(ui('ui.7cb8d347bc3f'));
                 })
               }
             >
-              Принять line-art после проверки
+              {ui('ui.21552deb64f8')}
             </button>
             <button
               onClick={() =>
@@ -405,28 +412,28 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                   });
                   await refresh();
                   await open(r.id);
-                  setMessage('Раскраска сохранена v' + r.version);
+                  setMessage(ui('ui.fe1dda977b0c') + r.version);
                 })
               }
             >
-              Сохранить раскраску
+              {ui('ui.da3657ea2794')}
             </button>
           </fieldset>
           <fieldset>
-            <legend>Экспорт сохранённой раскраски</legend>
+            <legend>{ui('ui.7410b6e0d184')}</legend>
             <button
               onClick={() =>
                 void run(async () => {
                   const r = await textRequest(base + '/' + row.id + '/svg', csrf);
                   download(r.svg);
-                  setMessage('Скачана сохранённая версия');
+                  setMessage(ui('ui.18a06a8e3769'));
                 })
               }
             >
-              Скачать safe SVG сохранённой версии
+              {ui('ui.ef39b7aee010')}
             </button>
             <label>
-              Geometry review (approver)
+              {ui('ui.52e9b7150e59')}
               <input value={geometryReview} onChange={(e) => setGeometryReview(e.target.value)} />
             </label>
             {['svg', 'png', 'pdf'].map((format) => (
@@ -439,15 +446,16 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                       review: geometryReview,
                     });
                     setExportJob(r.id);
-                    setMessage('Export queued ' + r.id);
+                    setMessage(ui('ui.71ec34d006f2') + r.id);
                   })
                 }
               >
-                Экспорт coloring {format}
+                {ui('ui.8cdc36ef4428')}
+                {format}
               </button>
             ))}
             <label>
-              Coloring export job
+              {ui('ui.a399c6c706b2')}
               <input value={exportJob} onChange={(e) => setExportJob(e.target.value)} />
             </label>
             <button
@@ -455,7 +463,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                 void run(async () => {
                   const r = await textRequest('/v1/studios/exports/' + exportJob, csrf);
                   if (!r.bytes) {
-                    setMessage(r.state);
+                    setMessage(stateLabel(r.state));
                     return;
                   }
                   const url = URL.createObjectURL(
@@ -469,7 +477,7 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
                 })
               }
             >
-              Скачать coloring artifact
+              {ui('ui.17c3585b8d54')}
             </button>
           </fieldset>
         </>

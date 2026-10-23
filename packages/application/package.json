@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@vega/domain": "workspace:*",
+    "@vega/i18n": "workspace:*",
     "@vega/persistence": "workspace:*",
     "@vega/observability": "workspace:*",
     "@vega/platform": "workspace:*",

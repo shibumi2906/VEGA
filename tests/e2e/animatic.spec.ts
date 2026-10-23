@@ -134,19 +134,19 @@ export async function verifyAnimatic(
     const page = await context.newPage();
     await page.goto(base + '/?project=' + f.project.id);
     const section = page.getByRole('region', { name: 'Медиатаймлайн', exact: true });
-    await section.getByLabel('Timeline revision', { exact: true }).selectOption(second.id);
-    await section.getByRole('button', { name: 'acquire', exact: true }).click();
-    await expect(section.getByRole('status').last()).toHaveText('Lock acquired');
+    await section.getByLabel('Версия монтажной шкалы', { exact: true }).selectOption(second.id);
+    await section.getByRole('button', { name: 'Получить блокировку', exact: true }).click();
+    await expect(section.getByRole('status').last()).toHaveText('Блокировка получена');
     await section
-      .getByLabel('Author notes', { exact: true })
+      .getByLabel('Заметки автора', { exact: true })
       .fill('Keyboard accessible original author notes');
     await section.getByRole('button', { name: 'Сохранить аниматик', exact: true }).click();
-    await expect(section.getByRole('status').last()).toHaveText('Timeline saved');
+    await expect(section.getByRole('status').last()).toHaveText('Монтажная шкала сохранена');
     await page.reload();
     await section
-      .getByLabel('Timeline revision', { exact: true })
+      .getByLabel('Версия монтажной шкалы', { exact: true })
       .selectOption({ label: 'Original animatic v3' });
-    await expect(section.getByLabel('Author notes', { exact: true })).toHaveValue(
+    await expect(section.getByLabel('Заметки автора', { exact: true })).toHaveValue(
       'Keyboard accessible original author notes',
     );
     await mkdir('artifacts/stage115', { recursive: true });

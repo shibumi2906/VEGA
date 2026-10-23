@@ -2,12 +2,18 @@ import type { FastifyInstance } from 'fastify';
 import {
   Narratives,
   NarrativeProposals,
+  NarrativeExports,
   AiService,
   Works,
   type VisualBibles,
   type IdentityService,
 } from '@vega/application';
-import { narrativeTemplate, analyzeNarrative, type NarrativeGraph } from '@vega/domain';
+import {
+  narrativeTemplate,
+  analyzeNarrative,
+  type NarrativeGraph,
+  type NarrativeExpectation,
+} from '@vega/domain';
 import { randomUUID } from 'node:crypto';
 import { privateRoutes } from '../../http/private-routes.js';
 export function configureNarratives(
@@ -28,6 +34,36 @@ export function configureNarratives(
     },
     base = '/v1/projects/:projectId/narratives';
   const project = (r: { params: unknown }) => (r.params as { projectId: string }).projectId;
+  const exports = new NarrativeExports(service, bibles);
+  route(
+    'POST',
+    base + '/:id/exports',
+    {
+      params: idParams,
+      body: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['format', 'expectations'],
+        properties: {
+          format: { enum: ['json', 'html', 'pdf'] },
+          expectations: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'object' } },
+        },
+      },
+    },
+    (a, b, id, r) =>
+      exports.create(
+        a,
+        project(r),
+        id,
+        b.format as string,
+        b.expectations as unknown as NarrativeExpectation[],
+      ),
+  );
+  route('GET', base + '/exports/:id', { params: idParams }, async (a, _b, id, r) => {
+    const job = await exports.artifacts.jobs.get(a, id);
+    if (job.project_id !== project(r)) throw new Error('NARRATIVE_EXPORT_SCOPE');
+    return exports.artifacts.get(a, id);
+  });
   route('GET', base, { params }, (a, _b, _id, r) => service.list(a, project(r)));
   route(
     'POST',

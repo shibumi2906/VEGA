@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 export interface TimelineRow {
   id: string;
   event_id: string;
@@ -19,7 +20,7 @@ export function Timeline({
   onMove: (event: TimelineRow, time: number) => Promise<void>;
 }) {
   return (
-    <ol aria-label="Временная шкала">
+    <ol aria-label={ui('ui.c26e368e20bc')}>
       {[...events]
         .sort((a, b) => a.story_time.from - b.story_time.from)
         .map((e) => (
@@ -33,13 +34,15 @@ export function Timeline({
               }}
             >
               <p>
-                {e.label} · {e.story_time.from} {e.story_time.unit} · версия {e.version}
+                {e.label} · {e.story_time.from} {e.story_time.unit}
+                {ui('ui.aaca4567c964')}
+                {e.version}
               </p>
               <label>
-                Новое время события
+                {ui('ui.b331a58bba16')}
                 <input name="time" type="number" defaultValue={e.story_time.from} required />
               </label>
-              <button>Перенести событие</button>
+              <button>{ui('ui.30491ca7b78e')}</button>
             </form>
           </li>
         ))}

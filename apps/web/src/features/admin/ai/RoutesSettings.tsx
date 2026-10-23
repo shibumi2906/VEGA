@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import type { ModelRoute } from '@vega/domain';
 export function RoutesSettings({
   routes,
@@ -10,8 +11,8 @@ export function RoutesSettings({
 }) {
   return (
     <fieldset>
-      <legend>Разрешённые AI маршруты</legend>
-      <p>Тестовый режим Fake. Все модели работают локально.</p>
+      <legend>{ui('ui.93927d9358e9')}</legend>
+      <p>{ui('ui.1e2dd18d1707')}</p>
       {routes.map((r) => (
         <label key={r.id} style={{ display: 'block' }}>
           <input
@@ -21,7 +22,9 @@ export function RoutesSettings({
               onSave(e.target.checked ? [...allowed, r.id] : allowed.filter((id) => id !== r.id))
             }
           />
-          {r.capability} · {r.model.id} · версия {r.version}
+          {r.capability} · {r.model.id}
+          {ui('ui.aaca4567c964')}
+          {r.version}
         </label>
       ))}
     </fieldset>

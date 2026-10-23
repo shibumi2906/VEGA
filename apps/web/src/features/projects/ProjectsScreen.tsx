@@ -1,8 +1,12 @@
+import { ui } from '@vega/i18n';
 import { EducationEditor } from '../education/EducationEditor';
 import { StoryboardEditor } from '../storyboard/StoryboardEditor';
 import { TimelineEditor } from '../media/timeline/TimelineEditor';
 import { MediaProfiles } from '../media/profiles/MediaProfiles';
 import { NarrativeEditor } from '../narrative/NarrativeEditor';
+import { LocalizationEditor } from '../localization/LocalizationEditor';
+import { LayoutEditor } from '../layout/editor/LayoutEditor';
+import { ProductionProfiles } from '../releases/profiles/ProductionProfiles';
 import { ProductsEditor } from '../products/ProductsEditor';
 import { ColoringEditor } from '../coloring/ColoringEditor';
 import { DirectorTable } from '../director/DirectorTable';
@@ -100,7 +104,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         else setItems((data as { items: ProjectView[] }).items);
       })
       .catch(() => {
-        if (active) setError('Нет доступа к проекту или проект не найден.');
+        if (active) setError(ui('ui.d69710de4979'));
       });
     return () => {
       active = false;
@@ -134,9 +138,10 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       await refresh();
     } catch (failure) {
       setError(
-        failure instanceof Error && ['HTTP 409', 'HTTP 412'].includes(failure.message)
-          ? 'Проект изменился. Обновите данные и повторите действие.'
-          : 'Действие недоступно. Проверьте права и подтвердите MFA в разделе «Аккаунт».',
+        failure instanceof Error &&
+          [ui('ui.07d8974323f6'), ui('ui.56dfe8109df8')].includes(failure.message)
+          ? ui('ui.cd5ee132cd6d')
+          : ui('ui.7cfadbed26f4'),
       );
     } finally {
       setBusy(false);
@@ -158,7 +163,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
       {label}
       <select aria-label={label} className="cds--select-input" name={name} required defaultValue="">
         <option value="" disabled>
-          Выберите участника
+          {ui('ui.030e30058291')}
         </option>
         {people
           .filter((member) => member.state === 'active')
@@ -173,19 +178,19 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
   const rights = (kind: 'person' | 'organization' = 'organization', name = '') => (
     <>
       <label>
-        Тип правообладателя
+        {ui('ui.a79d280c2ec3')}
         <select
           className="cds--select-input"
-          aria-label="Тип правообладателя"
+          aria-label={ui('ui.a79d280c2ec3')}
           name="holderKind"
           defaultValue={kind}
         >
-          <option value="person">Физическое лицо</option>
-          <option value="organization">Юридическое лицо</option>
+          <option value="person">{ui('ui.c2cc7c9c85e4')}</option>
+          <option value="organization">{ui('ui.7c03534324e9')}</option>
         </select>
       </label>
       <label>
-        Имя или название правообладателя
+        {ui('ui.734cd4037df9')}
         <input
           className="cds--text-input"
           name="holderName"
@@ -197,17 +202,17 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
     </>
   );
   return (
-    <section aria-label="Управление проектами">
-      <h1>Проекты</h1>
-      <p>Компания VEGA</p>
-      {busy && <p role="status">Сохранение…</p>}
+    <section aria-label={ui('ui.657288fc6a6b')}>
+      <h1>{ui('ui.5029f02d0a94')}</h1>
+      <p>{ui('ui.7f00af11adac')}</p>
+      {busy && <p role="status">{ui('ui.bd97450c8556')}</p>}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
       <Button kind="ghost" onClick={() => open('')}>
-        Список проектов
+        {ui('ui.e999f5c204d2')}
       </Button>
       <Button kind="ghost" onClick={() => void run(refresh)}>
-        Обновить проекты
+        {ui('ui.50bead65a705')}
       </Button>
       {!selected && (
         <>
@@ -217,16 +222,18 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                 <Button kind="ghost" onClick={() => open(item.id)}>
                   {item.name}
                 </Button>{' '}
-                — {stateLabels[item.status]}, версия {item.version}
+                — {stateLabels[item.status]}
+                {ui('ui.098cf095f5f9')}
+                {item.version}
               </li>
             ))}
           </ul>
-          {items.length === 0 && !error && <p>Доступных проектов пока нет.</p>}
+          {items.length === 0 && !error && <p>{ui('ui.9de2d5125665')}</p>}
           {session.role === 'admin' &&
             form(
               'Создать проект',
               <>
-                <Input name="projectName" label="Название проекта" />
+                <Input name="projectName" label={ui('ui.720a7014d17b')} />
                 {rights()}
                 {personSelect('approver', 'Утверждающий проекта')}
               </>,
@@ -248,7 +255,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         </>
       )}
       {project && <AssetLibrary key={project.id} projectId={project.id} csrf={session.csrfToken} />}
-      {selected && !project && !error && <p role="status">Загрузка проекта…</p>}
+      {selected && !project && !error && <p role="status">{ui('ui.70c033bb226c')}</p>}
       {project && <ScreenplayEditor key={'screenplay-' + project.id} projectId={project.id} />}
       {project && (
         <ImportReview
@@ -354,6 +361,27 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         />
       )}
       {project && (
+        <LocalizationEditor
+          key={'localization-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <ProductionProfiles
+          key={'production-profiles-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
+        <LayoutEditor
+          key={'layout-' + project.id}
+          projectId={project.id}
+          csrf={session.csrfToken}
+        />
+      )}
+      {project && (
         <EducationEditor
           key={'education-' + project.id}
           projectId={project.id}
@@ -388,19 +416,22 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
         <>
           <h2>{project.name}</h2>
           <p>
-            Проект: {project.name}. Состояние: {stateLabels[project.status]}. Версия:{' '}
-            {project.version}.
+            {ui('ui.bcc91975058c')}
+            {project.name}
+            {ui('ui.3715dd24fbbe')}
+            {stateLabels[project.status]}
+            {ui('ui.69b4ded04eee')} {project.version}.
           </p>
           <p>
-            Правообладатель:{' '}
+            {ui('ui.a26447a9d8a2')}{' '}
             {project.rights_holder_kind === 'person' ? 'физическое лицо' : 'юридическое лицо'} —{' '}
             {project.rights_holder_name}.
           </p>
           <p>
-            Утверждения:{' '}
+            {ui('ui.66979023bfea')}{' '}
             {project.approvalsPaused ? 'приостановлены' : 'доступны назначенному утверждающему'}.
           </p>
-          <h3>Участники проекта</h3>
+          <h3>{ui('ui.8e2fbc67addc')}</h3>
           <ul>
             {project.members.map((member) => (
               <li key={member.id}>
@@ -421,7 +452,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                         })
                       }
                     >
-                      Отозвать участие
+                      {ui('ui.dbcedc304489')}
                     </Button>
                   )}
               </li>
@@ -429,7 +460,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
           </ul>
           {project.canManage && (
             <>
-              <h3>Состояние проекта</h3>
+              <h3>{ui('ui.c563a8034d2e')}</h3>
               {(
                 [
                   ['archive', 'Архивировать'],
@@ -459,24 +490,21 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                           { action, expectedVersion: project.version },
                           session.csrfToken,
                         );
-                        setMessage('Состояние проекта изменено.');
+                        setMessage(ui('ui.7fe213bf88c4'));
                       })
                     }
                   >
                     {label}
                   </Button>
                 ))}
-              <p>Удаление здесь только запрашивается. Физическое удаление не выполняется.</p>
+              <p>{ui('ui.396175aa3dfe')}</p>
               {project.status !== 'deleting' &&
                 form(
                   'Копировать структуру проекта',
                   <>
-                    <Input name="copyName" label="Название копии" />
+                    <Input name="copyName" label={ui('ui.8415b6c4cfe4')} />
                     {personSelect('copyApprover', 'Утверждающий копии')}
-                    <p>
-                      Копируются настройки и структура. Тексты, лицензируемые материалы, прежние
-                      grants и сервисные ключи не переносятся.
-                    </p>
+                    <p>{ui('ui.1422d573d5f3')}</p>
                   </>,
                   async (data) => {
                     const result = (await api.duplicateProject(
@@ -494,7 +522,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                 'Сохранить настройки',
                 <>
                   <label>
-                    Название проекта
+                    {ui('ui.720a7014d17b')}
                     <input
                       className="cds--text-input"
                       name="name"
@@ -518,14 +546,14 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                     },
                     session.csrfToken,
                   );
-                  setMessage('Настройки сохранены.');
+                  setMessage(ui('ui.db022e4a824b'));
                 },
               )}
               {form(
                 'Заменить утверждающего',
                 <>
                   {personSelect('nextApprover', 'Новый утверждающий')}
-                  <Input name="reason" label="Причина замены" />
+                  <Input name="reason" label={ui('ui.b236130720a7')} />
                 </>,
                 async (data) => {
                   await api.replaceApprover(
@@ -537,7 +565,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                     },
                     session.csrfToken,
                   );
-                  setMessage('Утверждающий заменён.');
+                  setMessage(ui('ui.a2608b5c8fff'));
                 },
               )}
               {form(
@@ -549,7 +577,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                     { userId: value(data, 'newMember'), expectedVersion: project.version },
                     session.csrfToken,
                   );
-                  setMessage('Участник добавлен. Права доступа настраиваются отдельно.');
+                  setMessage(ui('ui.42968b8d3803'));
                 },
               )}
               {session.role === 'admin' && (
@@ -559,28 +587,26 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                     <>
                       {personSelect('principal', 'Участник для правила')}
                       <label>
-                        Действие
-                        <select aria-label="Действие" name="action">
-                          <option value="projects.read">Просмотр проекта</option>
-                          <option value="projects.manage">Управление проектом</option>
-                          <option value="works.read">Чтение текстов</option>
-                          <option value="works.write">Редактирование текстов</option>
-                          <option value="works.export">Экспорт текстов</option>
-                          <option value="ai.run">Запуск AI</option>
-                          <option value="works.approve">
-                            Утверждение (также требуется назначение)
-                          </option>
+                        {ui('ui.6b53aafe28bd')}
+                        <select aria-label={ui('ui.6b53aafe28bd')} name="action">
+                          <option value="projects.read">{ui('ui.6acca6cc5968')}</option>
+                          <option value="projects.manage">{ui('ui.e3f4bb5654fc')}</option>
+                          <option value="works.read">{ui('ui.f0ec05ce8c0a')}</option>
+                          <option value="works.write">{ui('ui.6cf76b10dc13')}</option>
+                          <option value="works.export">{ui('ui.f39cc34dc66b')}</option>
+                          <option value="ai.run">{ui('ui.4ad01c627045')}</option>
+                          <option value="works.approve">{ui('ui.bde397449065')}</option>
                         </select>
                       </label>
                       <label>
-                        Правило
-                        <select aria-label="Правило" name="effect">
-                          <option value="allow">Разрешить</option>
-                          <option value="deny">Запретить</option>
+                        {ui('ui.1bcb0f9c020f')}
+                        <select aria-label={ui('ui.1bcb0f9c020f')} name="effect">
+                          <option value="allow">{ui('ui.241ed4211aa1')}</option>
+                          <option value="deny">{ui('ui.500e21b81e00')}</option>
                         </select>
                       </label>
                       <label>
-                        Действует до (необязательно)
+                        {ui('ui.050459ddcb02')}
                         <input name="expires" type="datetime-local" />
                       </label>
                     </>,
@@ -598,10 +624,10 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                         session.csrfToken,
                       );
                       setGrants(((await api.listGrants()) as { items: GrantView[] }).items);
-                      setMessage('Правило сохранено.');
+                      setMessage(ui('ui.b765c3ef055d'));
                     },
                   )}
-                  <h3>Правила этого проекта</h3>
+                  <h3>{ui('ui.720a0595d9ae')}</h3>
                   <ul>
                     {grants
                       .filter((grant) => grant.project_id === project.id)
@@ -623,7 +649,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                               })
                             }
                           >
-                            Отозвать правило
+                            {ui('ui.f41de1740b17')}
                           </Button>
                         </li>
                       ))}

@@ -303,6 +303,34 @@ export async function verifyComics(
     'schema',
   );
   assert.ok(renderer);
+  const chinese = structuredClone((await comics.get(actor, f.project.id, current.id)).document);
+  chinese.languageLayers![0]!.language = 'zh-Hans';
+  chinese.languageLayers![0]!.direction = 'ltr';
+  chinese.languageLayers![0]!.adaptation = 'original';
+  for (const object of chinese.languageLayers![0]!.objects) object.text = '你好';
+  const cjk = await comics.save(actor, f.project.id, { document: chinese, expectedVersion: 0 });
+  await comics.approveImage(actor, f.project.id, cjk.id, layerId);
+  const cjkJob = await exports.create(
+      actor,
+      f.project.id,
+      cjk.id,
+      'pdf',
+      chinese.languageLayers![0]!.id,
+    ),
+    cjkClaim = await exports.jobs.claim(actor, randomUUID());
+  await exports.execute(actor, {
+    id: cjkJob.id,
+    workerId: cjkClaim!.lease_owner!,
+    token: cjkClaim!.fencing_token,
+  });
+  const cjkArtifact = await exports.get(actor, cjkJob.id);
+  assert.ok(cjkArtifact.bytes);
+  assert.deepEqual(chinese.imageLayers, doc.imageLayers);
+  assert.equal(await count(), before);
+  await writeFile(
+    'artifacts/stage126/comic-zh-Hans.pdf',
+    Buffer.from(cjkArtifact.bytes!, 'base64'),
+  );
   await f.works.projects.lifecycle(actor, f.project.id, 'archive', 1);
   await assert.rejects(
     comics.save(actor, f.project.id, { document: doc, expectedVersion: 0 }),

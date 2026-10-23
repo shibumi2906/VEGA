@@ -43,6 +43,16 @@ export type JobSummary = Pick<
 export class Jobs {
   constructor(readonly projects: Projects) {}
   async releaseLocalBudget(c: PoolClient, actor: Actor, job: Pick<Job, 'id' | 'kind'>) {
+    if (job.kind === 'localization.translate') {
+      const row = (
+        await c.query(
+          'SELECT reservation_id FROM localization_jobs WHERE organization_id=$1 AND job_id=$2',
+          [actor.organizationId, job.id],
+        )
+      ).rows[0];
+      if (row) await new AiBudget(this.projects).finishIn(c, actor, row.reservation_id, 'release');
+      return;
+    }
     if (
       ![
         'visual.generate',
@@ -107,6 +117,7 @@ export class Jobs {
           ? 'works.export'
           : [
                 'ai.generate',
+                'localization.translate',
                 'director.generate',
                 'visual.generate',
                 'coloring.generate',
@@ -126,6 +137,27 @@ export class Jobs {
     job: Pick<Job, 'id' | 'kind' | 'project_id'>,
     write: boolean,
   ) {
+    if (job.kind === 'localization.translate') {
+      const row = (
+        await c.query(
+          'SELECT s.work_id,s.branch_id FROM localization_jobs j JOIN localization_sources s ON s.id=j.source_id WHERE j.organization_id=$1 AND j.project_id=$2 AND j.job_id=$3',
+          [actor.organizationId, job.project_id, job.id],
+        )
+      ).rows[0];
+      if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+      const scope = {
+        organizationId: actor.organizationId,
+        projectId: job.project_id,
+        workId: row.work_id,
+        branchId: row.branch_id,
+      };
+      await this.projects.access.require(c, this.projects.principal(actor), 'works.read', scope);
+      if (write) {
+        await this.projects.access.require(c, this.projects.principal(actor), 'works.write', scope);
+        await this.projects.access.require(c, this.projects.principal(actor), 'ai.run', scope);
+      }
+      return;
+    }
     if (job.kind === 'studio.export') {
       await this.projects.load(c, actor, job.project_id, 'works.export');
       const row = (
@@ -210,6 +242,7 @@ export class Jobs {
       ![
         'screenplay.export',
         'ai.generate',
+        'localization.translate',
         'director.generate',
         'director.export',
         'book.export',
@@ -251,6 +284,7 @@ export class Jobs {
       write &&
         [
           'ai.generate',
+          'localization.translate',
           'director.generate',
           'visual.generate',
           'coloring.generate',
@@ -348,6 +382,7 @@ export class Jobs {
               ? 'works.export'
               : [
                     'ai.generate',
+                    'localization.translate',
                     'director.generate',
                     'visual.generate',
                     'coloring.generate',

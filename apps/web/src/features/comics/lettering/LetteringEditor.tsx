@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 interface ObjectText {
   id: string;
@@ -39,8 +41,8 @@ export function LetteringEditor({
   }
   return (
     <fieldset disabled={disabled}>
-      <legend>Пузыри и языковые слои</legend>
-      <p>Изображения общие. RTL адаптация задаётся явно; artwork не зеркалируется.</p>
+      <legend>{ui('ui.5fcca3adeda8')}</legend>
+      <p>{ui('ui.3727ddf41d38')}</p>
       <button
         onClick={() =>
           setDraft([
@@ -55,12 +57,12 @@ export function LetteringEditor({
           ])
         }
       >
-        Добавить язык
+        {ui('ui.d4cde165a21e')}
       </button>
       {draft.map((l, i) => (
         <section key={l.id} aria-label={'Языковой слой ' + i}>
           <label>
-            Язык
+            {ui('ui.5bd57038dbad')}
             <input
               value={l.language}
               onChange={(e) =>
@@ -71,7 +73,7 @@ export function LetteringEditor({
             />
           </label>
           <label>
-            Адаптация
+            {ui('ui.2fbd361e2728')}
             <select
               value={l.direction}
               onChange={(e) =>
@@ -81,8 +83,8 @@ export function LetteringEditor({
                 })
               }
             >
-              <option value="ltr">LTR original</option>
-              <option value="rtl">Явная RTL adaptation</option>
+              <option value="ltr">{ui('ui.a2b8af9571a5')}</option>
+              <option value="rtl">{ui('ui.3e3cfb0519e0')}</option>
             </select>
           </label>
           <button
@@ -106,13 +108,16 @@ export function LetteringEditor({
               })
             }
           >
-            Добавить пузырь
+            {ui('ui.8ef1322841a8')}
           </button>
           {l.objects.map((o, j) => (
             <fieldset key={o.id}>
-              <legend>Текст {j + 1}</legend>
+              <legend>
+                {ui('ui.51d11cd42bb1')}
+                {j + 1}
+              </legend>
               <label>
-                Панель
+                {ui('ui.a119b7c93419')}
                 <select
                   value={o.panelId}
                   onChange={(e) =>
@@ -127,7 +132,7 @@ export function LetteringEditor({
                 </select>
               </label>
               <label>
-                Тип
+                {ui('ui.d4a6795c199f')}
                 <select
                   value={o.kind}
                   onChange={(e) =>
@@ -142,7 +147,7 @@ export function LetteringEditor({
                 </select>
               </label>
               <label>
-                Текст
+                {ui('ui.3091aca226ef')}
                 <textarea
                   dir={l.direction}
                   value={o.text}
@@ -169,7 +174,7 @@ export function LetteringEditor({
                 </label>
               ))}
               <label>
-                SVG path
+                {ui('ui.785c6cd61b69')}
                 <input
                   value={o.path}
                   onChange={(e) =>
@@ -186,7 +191,7 @@ export function LetteringEditor({
                   })
                 }
               >
-                Удалить текст
+                {ui('ui.73d344f34324')}
               </button>
             </fieldset>
           ))}
@@ -195,11 +200,11 @@ export function LetteringEditor({
       <button
         onClick={() =>
           void save(draft)
-            .then(() => setMessage('Языковые слои сохранены'))
-            .catch((e) => setMessage(String(e)))
+            .then(() => setMessage(ui('ui.cf98f17c4de6')))
+            .catch((e) => setMessage(operatorError(e)))
         }
       >
-        Сохранить lettering
+        {ui('ui.e54a399c0f46')}
       </button>
       <p aria-live="polite">{message}</p>
     </fieldset>

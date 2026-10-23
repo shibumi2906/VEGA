@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { VersionsPanel } from '../versions/VersionsPanel';
 import { ToolsPanel } from '../screenplay/tools/ToolsPanel';
 import { StructureViews } from '../screenplay/views/StructureViews';
@@ -54,7 +56,7 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
   const refresh = () =>
     textRequest(`/v1/projects/${projectId}/text-documents`, session.csrfToken)
       .then((data) => setItems(data.items))
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(operatorError(e)));
   useEffect(() => {
     void refresh();
   }, [projectId]);
@@ -69,13 +71,13 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
       setHistoryScope(null);
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   };
   return (
-    <section aria-label="Совместный сценарий">
-      <h3>Совместный сценарий</h3>
-      <button onClick={() => void refresh()}>Обновить документы</button>
+    <section aria-label={ui('ui.399e6bf7e29d')}>
+      <h3>{ui('ui.399e6bf7e29d')}</h3>
+      <button onClick={() => void refresh()}>{ui('ui.cf9d582ec215')}</button>
       <button
         onClick={() =>
           void (async () => {
@@ -89,12 +91,12 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
               setSelection(r);
               setHistoryScope(null);
             } catch (e) {
-              setError(String(e));
+              setError(operatorError(e));
             }
           })()
         }
       >
-        Создать общий сценарий
+        {ui('ui.5092fb558f49')}
       </button>
       <ul>
         {items.map((i) => (
@@ -110,7 +112,8 @@ export function TextWorkspace({ projectId, session }: { projectId: string; sessi
                 setHistoryScope({ projectId, workId: i.workId, branchId: i.branchId });
               }}
             >
-              История и чтение: {i.title}
+              {ui('ui.a53e7e8dfa13')}
+              {i.title}
             </button>
           </li>
         ))}
@@ -172,15 +175,18 @@ export function TextRoom({
     };
   }, [document.id, document.epoch]);
   return (
-    <section aria-label="Общий рабочий документ">
+    <section aria-label={ui('ui.344f7d3856e2')}>
       <p role="status">{status}</p>
       <p aria-live="polite">{presence}</p>
       <p>
-        Рабочий документ {document.id} · эпоха {document.epoch}. Облачный ACK и сохранённая редакция
-        — отдельные состояния.
+        {ui('ui.094fcd404348')}
+        {document.id}
+        {ui('ui.0b1097dbcbc5')}
+        {document.epoch}
+        {ui('ui.c94667a121b4')}
       </p>
       <label>
-        Подстановка имени или локации
+        {ui('ui.1a0de1a4a2bb')}
         <input
           list={'names-' + document.id}
           value={completion}
@@ -207,11 +213,11 @@ export function TextRoom({
               items.map((n) => (n.id === activeId ? { ...n, text: completion } : n)),
             );
           } catch (e) {
-            setStatus(String(e));
+            setStatus(operatorError(e));
           }
         }}
       >
-        Подставить в выбранный блок
+        {ui('ui.4cd9380b7de5')}
       </button>
       {nodes
         .filter((n) => n.kind !== 'root')
@@ -240,9 +246,9 @@ export function TextRoom({
           </label>
         ))}
       <button onClick={() => setExported(client.current?.exportLocal() ?? '')}>
-        Экспортировать локальный буфер
+        {ui('ui.3038a919a8c4')}
       </button>
-      <pre aria-label="Локальный буфер">{exported}</pre>
+      <pre aria-label={ui('ui.75abd720ad61')}>{exported}</pre>
       <PageView
         nodes={nodes}
         jump={(id, offset) => {
@@ -281,7 +287,7 @@ export function TextRoom({
             setLastCommand(result.id);
             setStatus('Ожидание обновления структуры');
           } catch (e) {
-            setStatus(String(e));
+            setStatus(operatorError(e));
           }
         }}
       />
@@ -300,12 +306,12 @@ export function TextRoom({
               });
               setLastCommand('');
             } catch (e) {
-              setStatus(String(e));
+              setStatus(operatorError(e));
             }
           })()
         }
       >
-        Отменить свою структурную команду
+        {ui('ui.e28da4286300')}
       </button>
       <ToolsPanel scope={scope} document={document} csrf={session.csrfToken} />
       <VersionsPanel
@@ -328,10 +334,7 @@ export function TextRoom({
           el?.setSelectionRange(offset, offset);
         }}
       />
-      <p>
-        Недавний буфер: IndexedDB, AES-GCM, срок 24 часа с последнего изменения. При смене эпохи
-        требуется явное сравнение и перенос.
-      </p>
+      <p>{ui('ui.bdff9d37c545')}</p>
     </section>
   );
 }

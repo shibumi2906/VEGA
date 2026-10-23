@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import type { NarrativeValue, VariableDefinition } from '@vega/domain/narrative/conditions';
 export function ValueInput({
   label,
@@ -16,8 +17,8 @@ export function ValueInput({
       value={String(value)}
       onChange={(e) => onChange(e.target.value === 'true')}
     >
-      <option>true</option>
-      <option>false</option>
+      <option value="true">{ui('ui.b5bea41b6c62')}</option>
+      <option value="false">{ui('ui.fcbcf165908d')}</option>
     </select>
   ) : (
     <input

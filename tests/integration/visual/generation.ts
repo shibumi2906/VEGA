@@ -102,18 +102,18 @@ export async function verifyVisualGeneration(
     await page.goto(base + '/?project=' + f.project.id);
     const section = page.getByRole('region', { name: 'Варианты изображения' }),
       accept = section.getByRole('button', { name: 'Принять проверенный вариант', exact: true });
-    await section.getByLabel('Proposal job ID', { exact: true }).fill(job.id);
+    await section.getByLabel('ID задания предложения', { exact: true }).fill(job.id);
     await expect(accept).toBeDisabled();
     await section.getByRole('button', { name: 'Открыть вариант', exact: true }).click();
     await expect(
       section.getByRole('img', { name: 'Предлагаемый Fake вариант', exact: true }),
     ).toBeVisible();
-    await section.getByLabel('Proposal job ID', { exact: true }).fill(randomUUID());
+    await section.getByLabel('ID задания предложения', { exact: true }).fill(randomUUID());
     await expect(
       section.getByRole('img', { name: 'Предлагаемый Fake вариант', exact: true }),
     ).toHaveCount(0);
     await expect(accept).toBeDisabled();
-    await section.getByLabel('Proposal job ID', { exact: true }).fill(job.id);
+    await section.getByLabel('ID задания предложения', { exact: true }).fill(job.id);
     await section.getByRole('button', { name: 'Открыть вариант', exact: true }).click();
     await expect(
       section.getByRole('img', { name: 'Предлагаемый Fake вариант', exact: true }),

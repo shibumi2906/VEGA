@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { paginateScreenplay, screenplayProfile, type ScriptPage } from '@vega/rendering';
 import type { TextNode } from '@vega/editor';
@@ -14,12 +15,14 @@ export function PageView({
   const [visible, setVisible] = useState(false),
     pages = locked ?? paginateScreenplay(nodes);
   return (
-    <section aria-label="Постраничный сценарий">
+    <section aria-label={ui('ui.8e34bd2f0ad5')}>
       <button onClick={() => setVisible((v) => !v)}>
         {visible ? 'Скрыть страницы' : 'Показать страницы'}
       </button>
       <p>
-        Профиль {screenplayProfile.id} · {pages.length} стр.
+        {ui('ui.30e5aa68aa0a')}
+        {screenplayProfile.id} · {pages.length}
+        {ui('ui.e3f20e0ab820')}
       </p>
       {visible && (
         <div className="screenplay-pages">

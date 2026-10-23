@@ -1,0 +1,25 @@
+.vega-layout {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vega-layout fieldset {
+  min-width: 0;
+}
+.vega-layout label {
+  display: inline-block;
+  margin: 6px;
+}
+.vega-layout input,
+.vega-layout select {
+  max-width: 100%;
+}
+.vega-layout svg {
+  display: block;
+  width: min(100%, 600px);
+  max-height: 800px;
+  border: 1px solid #777;
+  touch-action: none;
+}
+.vega-layout button {
+  white-space: normal;
+}

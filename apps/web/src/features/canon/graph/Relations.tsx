@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { relationRows, type RelationRow } from '@vega/ui';
 export function Relations({ rows, filter }: { rows: RelationRow[]; filter: string }) {
   const edges = relationRows(rows, filter);
@@ -5,7 +6,7 @@ export function Relations({ rows, filter }: { rows: RelationRow[]; filter: strin
     <>
       <svg
         role="img"
-        aria-label="Граф отношений"
+        aria-label={ui('ui.b2fa53437071')}
         viewBox={'0 0 600 ' + Math.max(80, edges.length * 60)}
         data-edge-count={edges.length}
       >
@@ -26,12 +27,12 @@ export function Relations({ rows, filter }: { rows: RelationRow[]; filter: strin
           </g>
         ))}
       </svg>
-      <table aria-label="Таблица отношений" data-edge-count={edges.length}>
+      <table aria-label={ui('ui.35acd875a806')} data-edge-count={edges.length}>
         <thead>
           <tr>
-            <th>Субъект</th>
-            <th>Связь</th>
-            <th>Объект</th>
+            <th>{ui('ui.c866b2c67e8e')}</th>
+            <th>{ui('ui.b17160b3d310')}</th>
+            <th>{ui('ui.cedecb919c3a')}</th>
           </tr>
         </thead>
         <tbody>

@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { textRequest } from '../collaboration/TextWorkspace';
 export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: string }) {
@@ -25,14 +27,14 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   return (
-    <section aria-label="Экранные профили">
-      <h2>Фильм, сериал и короткие форматы</h2>
+    <section aria-label={ui('ui.5cd1ce963d1e')}>
+      <h2>{ui('ui.81974b10b823')}</h2>
       <label>
-        Версия мандата
+        {ui('ui.b9fa978de5c8')}
         <input
           value={id}
           onChange={(e) => {
@@ -42,7 +44,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
         />
       </label>
       <label>
-        Формат
+        {ui('ui.63fdd980cf43')}
         <select
           value={format}
           onChange={(e) => {
@@ -56,7 +58,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
         </select>
       </label>
       <label>
-        Эпизоды
+        {ui('ui.91cc9b6eb7b3')}
         <input
           type="number"
           min="1"
@@ -69,7 +71,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
         />
       </label>
       <label>
-        Целевой хронометраж эпизода, мс
+        {ui('ui.4523ed96afbd')}
         <input
           type="number"
           min="1000"
@@ -81,8 +83,9 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
         />
       </label>
       <p>
-        Ориентация: {profile.orientation}; safe zones: 10% сверху, 20% снизу, 8% по бокам. Сезон 1;
-        арки choice/consequence.
+        {ui('ui.039d6765a213')}
+        {profile.orientation}
+        {ui('ui.4b7f56cad190')}
       </p>
       <button
         onClick={() =>
@@ -95,7 +98,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
           )
         }
       >
-        План экранной адаптации
+        {ui('ui.937c752956df')}
       </button>
       {plan && (
         <>
@@ -127,7 +130,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
               })
             }
           >
-            Запустить Fake
+            {ui('ui.ff9dd4c87e07')}
           </button>
         </>
       )}
@@ -151,7 +154,7 @@ export function ScreenProfiles({ projectId, csrf }: { projectId: string; csrf: s
             })
           }
         >
-          Проверить хронометраж результата
+          {ui('ui.79ba6d2e72f2')}
         </button>
       )}
       <p role="status">{message}</p>

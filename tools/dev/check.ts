@@ -59,6 +59,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'test:http',
     'test:ai',
     'test:narrative',
+    'test:i18n',
     'test:education-outputs',
     'test:quality-runner',
   ];

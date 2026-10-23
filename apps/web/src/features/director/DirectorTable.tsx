@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { SoundEditor, GagsEditor } from './CuesEditor';
 import { useEffect, useState } from 'react';
 import { directorTiming, type DirectorDocument, type DirectorShot } from '@vega/domain/director';
@@ -28,7 +30,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
   useEffect(() => {
     void textRequest(`/v1/projects/${projectId}/text-documents`, csrf)
       .then((r) => setWorks(r.items))
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(operatorError(e)));
   }, [projectId, csrf]);
   const work = works.find((w) => w.branchId === branchId),
     base = work ? textBase({ projectId, ...work }) + '/director' : '';
@@ -38,7 +40,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
     try {
       await fn();
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   }
   async function load(id: string) {
@@ -87,14 +89,14 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
     </label>
   );
   return (
-    <section aria-label="Режиссёрская таблица">
-      <h3>Режиссёрская таблица</h3>
+    <section aria-label={ui('ui.d5b00089a37f')}>
+      <h3>{ui('ui.d5b00089a37f')}</h3>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       <label>
-        Исходный сценарий
+        {ui('ui.3822b9496c82')}
         <select value={branchId} onChange={(e) => void run(() => load(e.target.value))}>
-          <option value="">Выберите сценарий</option>
+          <option value="">{ui('ui.5214e44c6579')}</option>
           {works.map((w) => (
             <option key={w.branchId} value={w.branchId}>
               {w.title} · {w.branchName ?? w.branchId.slice(0, 8)}
@@ -105,15 +107,22 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
       {document && (
         <>
           <p>
-            Редакция: {document.revisionId}. Источник: {document.source.revisionId}. Alt + стрелки —
-            переход между ячейками.
+            {ui('ui.2dc5c93d333c')}
+            {document.revisionId}
+            {ui('ui.d8a22f78468d')}
+            {document.source.revisionId}
+            {ui('ui.ec9046398fc0')}
           </p>
-          <p aria-label="Хронометраж">
-            Target {document.targetMs} ms · Computed {timing?.computedMs ?? 'ошибка'} ms
+          <p aria-label={ui('ui.e87c7064119d')}>
+            {ui('ui.e420dd994483')}
+            {document.targetMs}
+            {ui('ui.44cffd9babf0')}
+            {timing?.computedMs ?? 'ошибка'}
+            {ui('ui.20249a0dcc95')}
           </p>
-          <section aria-label="Экспорт режиссуры">
+          <section aria-label={ui('ui.42cecb955d89')}>
             <label>
-              Формат режиссёрского экспорта
+              {ui('ui.a987c38a70e5')}
               <select value={exportFormat} onChange={(e) => setExportFormat(e.target.value)}>
                 {['docx', 'pdf', 'json', 'csv'].map((f) => (
                   <option key={f}>{f}</option>
@@ -135,7 +144,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                 )
               }
             >
-              Подготовить экспорт режиссуры
+              {ui('ui.049de5ae70f6')}
             </button>
             {exportId && (
               <button
@@ -143,7 +152,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   void run(async () => {
                     const result = await textRequest('/v1/director/exports/' + exportId, csrf);
                     if (!result.bytes) {
-                      setMessage('Экспорт: ' + result.state);
+                      setMessage(ui('ui.74b29de477d6') + result.state);
                       return;
                     }
                     const bytes = Uint8Array.from(atob(result.bytes), (c) => c.charCodeAt(0)),
@@ -156,12 +165,12 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   })
                 }
               >
-                Скачать готовый экспорт
+                {ui('ui.478532b76c3b')}
               </button>
             )}
           </section>
-          <section aria-label="Предложения режиссуры">
-            <p>AI shot plan · Local Fake · максимум $0 (детерминированный шаблон).</p>
+          <section aria-label={ui('ui.3311eecd6455')}>
+            <p>{ui('ui.abe16ededf68')}</p>
             <button
               disabled={!canEdit}
               onClick={() =>
@@ -169,11 +178,11 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   await textRequest(base + '/generate', csrf, {
                     revisionId: document.source.revisionId,
                   });
-                  setMessage('Режиссёрское предложение поставлено в очередь · Fake');
+                  setMessage(ui('ui.1a4d8a3ff684'));
                 })
               }
             >
-              Предложить разбивку Fake
+              {ui('ui.14c2d4ad1eb9')}
             </button>
             <button
               onClick={() =>
@@ -182,7 +191,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                 )
               }
             >
-              Обновить предложения режиссуры
+              {ui('ui.c24cd854af0f')}
             </button>
             {proposals.map((p) => (
               <button
@@ -193,7 +202,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   )
                 }
               >
-                {p.state} · {p.decision}
+                {stateLabel(p.state)} · {p.decision}
               </button>
             ))}
             {comparison && (
@@ -215,11 +224,11 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                     <table>
                       <thead>
                         <tr>
-                          <th>Кадр</th>
-                          <th>Локация / камера</th>
-                          <th>Действие</th>
-                          <th>Звук</th>
-                          <th>Время ms</th>
+                          <th>{ui('ui.0216bc169a55')}</th>
+                          <th>{ui('ui.4d2c566cd888')}</th>
+                          <th>{ui('ui.6b53aafe28bd')}</th>
+                          <th>{ui('ui.6a40ca96136a')}</th>
+                          <th>{ui('ui.ca37f1a7b98e')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -259,7 +268,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                     })
                   }
                 >
-                  Принять режиссёрское предложение
+                  {ui('ui.c1915af78972')}
                 </button>
                 <button
                   disabled={!canEdit || comparison.decision !== 'pending' || !comparison.result}
@@ -274,7 +283,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                     })
                   }
                 >
-                  Отклонить режиссёрское предложение
+                  {ui('ui.d72d6c8a72ce')}
                 </button>
               </>
             )}
@@ -291,7 +300,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
               }),
             )}
             <label>
-              Целевой хронометраж
+              {ui('ui.b6b380d0a373')}
               <input
                 type="number"
                 min="0"
@@ -304,7 +313,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
               />
             </label>
             <label>
-              Переходы
+              {ui('ui.c32a9b70353b')}
               <select
                 value={document.transitionProfile}
                 onChange={(e) =>
@@ -313,8 +322,8 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   })
                 }
               >
-                <option value="cuts">Cuts</option>
-                <option value="overlap">Overlap</option>
+                <option value="cuts">{ui('ui.ff41a9e86cd5')}</option>
+                <option value="overlap">{ui('ui.38b163f9be7c')}</option>
               </select>
             </label>
             {stringField('Производственные заметки', document.productionNotes, (v) =>
@@ -324,7 +333,10 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
             )}
             {document.scenes.map((scene, si) => (
               <section aria-label={'Сцена ' + scene.number} key={scene.id}>
-                <h4>Сцена {scene.number}</h4>
+                <h4>
+                  {ui('ui.8905457d453b')}
+                  {scene.number}
+                </h4>
                 {(
                   [
                     'number',
@@ -374,7 +386,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                     })
                   }
                 >
-                  Сцену выше
+                  {ui('ui.9c370a5ea72b')}
                 </button>
                 <button
                   disabled={si === document.scenes.length - 1}
@@ -385,11 +397,14 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                     })
                   }
                 >
-                  Сцену ниже
+                  {ui('ui.acfb42e5c0ba')}
                 </button>
                 <div style={{ overflowX: 'auto' }}>
                   <table onKeyDown={gridNavigate}>
-                    <caption>Кадры сцены {scene.number}</caption>
+                    <caption>
+                      {ui('ui.8c87255bfddb')}
+                      {scene.number}
+                    </caption>
                     <thead>
                       <tr>
                         {[
@@ -462,7 +477,10 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                                     />
                                   </label>
                                 ))}
-                                <span>End {shot.startMs + shot.durationMs}</span>
+                                <span>
+                                  {ui('ui.a844a48f6707')}
+                                  {shot.startMs + shot.durationMs}
+                                </span>
                                 {(!timing || timing.issues.some((i) => i.shotId === shot.id)) && (
                                   <span role="alert">
                                     {timing?.issues
@@ -514,7 +532,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                                     })
                                   }
                                 >
-                                  Выше
+                                  {ui('ui.357ccc3e75b9')}
                                 </button>
                                 <button
                                   disabled={ri === scene.shots.length - 1}
@@ -525,7 +543,7 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                                     })
                                   }
                                 >
-                                  Ниже
+                                  {ui('ui.443c49da2a36')}
                                 </button>
                               </>,
                             )}
@@ -544,11 +562,11 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                   const r = await textRequest(base, csrf, { document, expectedVersion: version });
                   setDocument(r.document);
                   setVersion(r.version);
-                  setMessage('Режиссёрская редакция сохранена');
+                  setMessage(ui('ui.ab8c86fe1db6'));
                 })
               }
             >
-              Сохранить режиссёрскую редакцию
+              {ui('ui.8a3891d18f70')}
             </button>
           </fieldset>
         </>

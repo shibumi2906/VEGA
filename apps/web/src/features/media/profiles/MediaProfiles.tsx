@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { mediaStyleTemplate, type MediaStyleProfile } from '@vega/domain/media/profiles';
 import { textRequest } from '../../collaboration/TextWorkspace';
@@ -16,11 +17,11 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
     }
   }
   return (
-    <section className="vega-studio" aria-label="Медиапрофили">
-      <h2>Animation / Anime / K-pop</h2>
-      <p>Параметры и план; реальный video adapter выключен.</p>
+    <section className="vega-studio" aria-label={ui('ui.49a1688ee164')}>
+      <h2>{ui('ui.695e904356e2')}</h2>
+      <p>{ui('ui.14dda1d0a89a')}</p>
       <select
-        aria-label="Media style kind"
+        aria-label={ui('ui.31d3b67858f5')}
         value={draft.kind}
         onChange={(e) => {
           setDraft(mediaStyleTemplate(e.target.value as MediaStyleProfile['kind']));
@@ -32,7 +33,7 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         ))}
       </select>
       <label>
-        Profile revision ID
+        {ui('ui.2c6c165c67b7')}
         <input value={id} onChange={(e) => setId(e.target.value)} />
       </label>
       <button
@@ -44,17 +45,17 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
           })
         }
       >
-        Открыть медиапрофиль
+        {ui('ui.13345440d3fb')}
       </button>
       <label>
-        Название профиля
+        {ui('ui.c69cc8fffa25')}
         <input
           value={draft.title}
           onChange={(e) => setDraft({ ...draft, title: e.target.value })}
         />
       </label>
       <label>
-        Motion intensity
+        {ui('ui.905b89600590')}
         <input
           type="number"
           min="0"
@@ -67,9 +68,9 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         />
       </label>
       <label>
-        Motion notes
+        {ui('ui.54e4c5808146')}
         <textarea
-          aria-label="Motion notes"
+          aria-label={ui('ui.54e4c5808146')}
           value={draft.motion.notes}
           onChange={(e) =>
             setDraft({ ...draft, motion: { ...draft.motion, notes: e.target.value } })
@@ -77,7 +78,7 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         />
       </label>
       <label>
-        Cut frames
+        {ui('ui.fb6cdc30a8a7')}
         <input
           type="number"
           value={draft.editing.cutFrames}
@@ -87,7 +88,7 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         />
       </label>
       <label>
-        Transition
+        {ui('ui.2fe70464aadf')}
         <select
           value={draft.editing.transition}
           onChange={(e) =>
@@ -97,12 +98,12 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
             })
           }
         >
-          <option>cut</option>
-          <option>dissolve</option>
+          <option value="cut">{ui('ui.378bfce5cda2')}</option>
+          <option value="dissolve">{ui('ui.8364d8645a7c')}</option>
         </select>
       </label>
       <label>
-        Tempo BPM
+        {ui('ui.979d41a96a97')}
         <input
           type="number"
           value={draft.sound.tempoBpm}
@@ -112,7 +113,7 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         />
       </label>
       <label>
-        Loudness LUFS
+        {ui('ui.a0b8867f595c')}
         <input
           type="number"
           value={draft.sound.loudnessLufs}
@@ -134,9 +135,9 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
         ),
       )}
       <label>
-        References JSON
+        {ui('ui.4bec3e5426fa')}
         <textarea
-          aria-label="Media profile references JSON"
+          aria-label={ui('ui.5bb6343b5ff2')}
           value={JSON.stringify(draft.references)}
           onChange={(e) => {
             try {
@@ -161,10 +162,10 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
           })
         }
       >
-        Сохранить медиапрофиль
+        {ui('ui.d431aaf4e365')}
       </button>
       <label>
-        Timeline for media plan
+        {ui('ui.5e8896cd9256')}
         <input value={timeline} onChange={(e) => setTimeline(e.target.value)} />
       </label>
       <button
@@ -182,7 +183,7 @@ export function MediaProfiles({ projectId, csrf }: { projectId: string; csrf: st
           )
         }
       >
-        Подготовить video plan
+        {ui('ui.b8fc43f5825d')}
       </button>
       <pre role="status">{report}</pre>
     </section>

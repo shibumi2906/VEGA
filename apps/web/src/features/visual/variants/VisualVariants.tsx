@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 export function VisualVariants({ projectId, csrf }: { projectId: string; csrf: string }) {
@@ -41,27 +43,27 @@ export function VisualVariants({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   return (
-    <section aria-label="Варианты изображения">
-      <h2>Fake предложения изображений</h2>
-      <p>Внешность, пространство и стиль требуют ручной проверки.</p>
+    <section aria-label={ui('ui.ba068fcc488d')}>
+      <h2>{ui('ui.8d992255a4ad')}</h2>
+      <p>{ui('ui.adeed610883f')}</p>
       <label>
-        Approved bible version
+        {ui('ui.6a76c236a136')}
         <input value={bible} onChange={(e) => setBible(e.target.value)} />
       </label>
       <label>
-        Source asset version
+        {ui('ui.ce4857da7cd2')}
         <input value={source} onChange={(e) => setSource(e.target.value)} />
       </label>
       <label>
-        Mask edit ID
+        {ui('ui.45d14f76259c')}
         <input value={mask} onChange={(e) => setMask(e.target.value)} />
       </label>
       <label>
-        Seed
+        {ui('ui.367ef06b8fbf')}
         <input type="number" min="0" value={seed} onChange={(e) => setSeed(+e.target.value)} />
       </label>
       <button
@@ -86,10 +88,10 @@ export function VisualVariants({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Создать Fake вариант
+        {ui('ui.466c8fb68c6c')}
       </button>
       <label>
-        Proposal job ID
+        {ui('ui.50eeab0f73ac')}
         <input
           value={id}
           onChange={(e) => {
@@ -130,12 +132,12 @@ export function VisualVariants({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Открыть вариант
+        {ui('ui.3448a8a569ca')}
       </button>
       {preview && (
         <img
           src={preview}
-          alt="Предлагаемый Fake вариант"
+          alt={ui('ui.88b437b74fb5')}
           style={{ width: 240, imageRendering: 'pixelated' }}
         />
       )}
@@ -155,9 +157,9 @@ export function VisualVariants({ projectId, csrf }: { projectId: string; csrf: s
         </label>
       ))}
       <label>
-        Комментарий review
+        {ui('ui.24dcf4f9e1f2')}
         <textarea
-          aria-label="Комментарий review"
+          aria-label={ui('ui.24dcf4f9e1f2')}
           value={review.notes}
           onChange={(e) => setReview({ ...review, notes: e.target.value })}
         />

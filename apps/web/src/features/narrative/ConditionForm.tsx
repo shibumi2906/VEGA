@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import type { Condition, Variables } from '@vega/domain/narrative/conditions';
 import { ValueInput } from './ValueInput';
 export function ConditionForm({
@@ -47,9 +48,9 @@ export function ConditionForm({
               })
             }
           >
-            <option>boolean</option>
-            <option>number</option>
-            <option>string</option>
+            <option value="boolean">{ui('ui.bf84d3d60e93')}</option>
+            <option value="number">{ui('ui.12886f9d0005')}</option>
+            <option value="string">{ui('ui.473287f8298d')}</option>
           </select>
           <ValueInput
             label={path + ' literal value'}
@@ -71,7 +72,7 @@ export function ConditionForm({
           value={value.name}
           onChange={(e) => onChange({ kind: 'var', name: e.target.value })}
         >
-          <option value="">Выбрать</option>
+          <option value="">{ui('ui.38aa0ac1ffe1')}</option>
           {Object.keys(variables).map((k) => (
             <option key={k}>{k}</option>
           ))}
@@ -84,7 +85,7 @@ export function ConditionForm({
             value={value.variable}
             onChange={(e) => onChange({ ...value, variable: e.target.value })}
           >
-            <option value="">Выбрать</option>
+            <option value="">{ui('ui.38aa0ac1ffe1')}</option>
             {Object.keys(variables).map((k) => (
               <option key={k}>{k}</option>
             ))}
@@ -120,7 +121,7 @@ export function ConditionForm({
             />
           ))}
           <button onClick={() => onChange({ ...value, args: [...value.args, literal()] })}>
-            Добавить условие
+            {ui('ui.fa0a86651f7d')}
           </button>
         </>
       )}

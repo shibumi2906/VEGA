@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { GenerationFormats } from '../../seed/generate/Formats';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
@@ -37,7 +39,7 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     } finally {
       setBusy(false);
     }
@@ -50,21 +52,18 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
     setMessage('');
   }, [plan?.id]);
   return (
-    <section aria-label="План генерации">
-      <h3>План генерации · Fake</h3>
-      <p>
-        Замысел можно оставить пустым. Неизвестные сведения остаются предположениями. По умолчанию
-        отдельное согласование плана не требуется.
-      </p>
+    <section aria-label={ui('ui.795784584682')}>
+      <h3>{ui('ui.164048a0c5a4')}</h3>
+      <p>{ui('ui.d594bbe1f187')}</p>
       {error && <p role="alert">{error}</p>}
       <fieldset disabled={busy}>
-        <legend>Замысел</legend>
+        <legend>{ui('ui.cfa2d35671ef')}</legend>
         <label>
-          Описание замысла
+          {ui('ui.7ac16a670cb5')}
           <textarea value={seed} onChange={(e) => setSeed(e.target.value)} rows={4} />
         </label>
         <label>
-          Количество сцен
+          {ui('ui.e5fb10d684ec')}
           <input
             type="number"
             min="1"
@@ -74,7 +73,7 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
           />
         </label>
         <label>
-          Целевая длина сцены в словах
+          {ui('ui.3e71190a2ebf')}
           <input
             type="number"
             min="20"
@@ -85,7 +84,7 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
         </label>
         <label>
           <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
-          Строгий режим с подтверждением плана
+          {ui('ui.75ddc5bbb475')}
         </label>
         <button
           onClick={() =>
@@ -101,38 +100,44 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
             })
           }
         >
-          Создать план
+          {ui('ui.ee03cc400bb3')}
         </button>
       </fieldset>
       <button disabled={busy} onClick={() => void run(refresh)}>
-        Обновить планы
+        {ui('ui.6d9ebb5de7fa')}
       </button>
       {items.map((p, i) => (
         <button key={p.id} onClick={() => setPlan(p)}>
-          План {items.length - i} · {p.document.chunks.length} сцен
+          {ui('ui.4cd3cc28b415')}
+          {items.length - i} · {p.document.chunks.length}
+          {ui('ui.39881a411880')}
         </button>
       ))}
       {plan && (
-        <section aria-label="Содержание плана">
+        <section aria-label={ui('ui.a5968bd262ef')}>
           <GenerationFormats
             projectId={projectId}
             csrf={csrf}
             selected={formats}
             onChange={setFormats}
           />
-          <h4>Предложенный канон</h4>
+          <h4>{ui('ui.213a3b4b9a14')}</h4>
           {plan.document.proposedFacts.map((f, i) => (
-            <p key={i}>Из замысла, предложено: {f.statement}</p>
+            <p key={i}>
+              {ui('ui.ccf472531293')}
+              {f.statement}
+            </p>
           ))}
-          <h4>Предположения</h4>
+          <h4>{ui('ui.dbe01701c454')}</h4>
           {plan.document.assumptions.map((a) => (
             <p key={a.id}>{a.statement}</p>
           ))}
-          <h4>Сцены и контрольные точки</h4>
+          <h4>{ui('ui.d07c54bd0c95')}</h4>
           <ol>
             {plan.document.chunks.map((c) => (
               <li key={c.sceneId}>
-                {c.heading} · {c.targetWords} слов ·{' '}
+                {c.heading} · {c.targetWords}
+                {ui('ui.ceb1f842f8e3')}{' '}
                 {c.dependsOn.length ? 'после предыдущей сцены' : 'начальная сцена'}
               </li>
             ))}
@@ -153,7 +158,7 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
                 })
               }
             >
-              Подтвердить план для строгого режима
+              {ui('ui.4f42a98c2a44')}
             </button>
           )}
           <button
@@ -171,7 +176,7 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
               )
             }
           >
-            Рассчитать весь сценарий
+            {ui('ui.0c7fa2c559fb')}
           </button>
           {quote && (
             <>
@@ -194,20 +199,18 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
                       ),
                     );
                     setQuote(null);
-                    setMessage(
-                      'Генерация поставлена в очередь. Прогресс доступен в центре заданий, итог — в AI предложениях.',
-                    );
+                    setMessage(ui('ui.549cb00cfc86'));
                   })
                 }
               >
-                Запустить полный сценарий
+                {ui('ui.7921891dbc88')}
               </button>
             </>
           )}
         </section>
       )}
       {batch && (
-        <section aria-label="Статус общего batch">
+        <section aria-label={ui('ui.ad2c0d93eaa2')}>
           <button
             onClick={() =>
               void run(async () =>
@@ -217,13 +220,13 @@ export function StoryPlanPanel({ projectId, csrf }: { projectId: string; csrf: s
               )
             }
           >
-            Обновить общий batch
+            {ui('ui.4e814fd8cc0c')}
           </button>
-          {batch.partialSuccess && <p>Часть результатов готова</p>}
+          {batch.partialSuccess && <p>{ui('ui.3f4bc7dcb017')}</p>}
           <ul>
             {batch.jobs.map((j) => (
               <li key={j.id}>
-                {j.format}: {j.state} {j.error}
+                {j.format}: {stateLabel(j.state)} {j.error}
               </li>
             ))}
           </ul>

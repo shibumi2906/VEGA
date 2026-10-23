@@ -11,6 +11,8 @@ import { randomUUID } from 'node:crypto';
 import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
 import {
   Jobs,
+  Localization,
+  TranslationJobs,
   Works,
   ScreenplayExports,
   AiService,
@@ -99,7 +101,29 @@ try {
     const job = await jobs.claim(actor, workerId);
     if (!job) break;
     try {
-      if (['education.learner.generate', 'education.key.generate'].includes(job.kind)) {
+      if (job.kind === 'localization.translate') {
+        try {
+          await new TranslationJobs(new Localization(batchAi.works), batchAi).execute(actor, {
+            id: job.id,
+            workerId: job.lease_owner!,
+            token: job.fencing_token,
+          });
+        } catch (error) {
+          await recovery.fail(
+            actor,
+            { id: job.id, workerId: job.lease_owner!, token: job.fencing_token },
+            'schema',
+          );
+          console.error(
+            JSON.stringify({
+              id: job.id,
+              state: 'failed',
+              error: error instanceof Error ? error.message : String(error),
+            }),
+          );
+          continue;
+        }
+      } else if (['education.learner.generate', 'education.key.generate'].includes(job.kind)) {
         const rights = new Rights(
           new Assets(
             batchAi.works.projects,

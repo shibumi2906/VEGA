@@ -1,3 +1,4 @@
+import { ui } from '@vega/i18n';
 import type { SoundCue, DirectorScene } from '@vega/domain/director';
 export function SoundEditor({
   value,
@@ -14,16 +15,19 @@ export function SoundEditor({
     <div>
       {value.map((cue, i) => (
         <fieldset key={cue.id}>
-          <legend>Сигнал {i + 1}</legend>
+          <legend>
+            {ui('ui.84d54a5187e5')}
+            {i + 1}
+          </legend>
           <label>
-            Звук вид
+            {ui('ui.5b6397875bb4')}
             <select
               value={cue.kind}
               onChange={(e) => update(i, 'kind', e.target.value as SoundCue['kind'])}
             >
-              <option value="speech">Речь</option>
-              <option value="music">Музыка</option>
-              <option value="fx">Эффект</option>
+              <option value="speech">{ui('ui.836c368fffb5')}</option>
+              <option value="music">{ui('ui.26d99df6eab5')}</option>
+              <option value="fx">{ui('ui.e39133631f6b')}</option>
             </select>
           </label>
           {(['track', 'text', 'notes'] as const).map((key) => (
@@ -43,7 +47,7 @@ export function SoundEditor({
             </label>
           ))}
           <label>
-            Версия звукового файла (необязательно)
+            {ui('ui.79a08f1ccc89')}
             <input
               value={cue.assetVersionId ?? ''}
               onChange={(e) => update(i, 'assetVersionId', e.target.value || null)}
@@ -73,10 +77,10 @@ export function SoundEditor({
           {(cue.startMs < 0 ||
             cue.durationMs <= 0 ||
             cue.startMs + cue.durationMs > durationMs) && (
-            <span role="alert">Звук выходит за границы кадра или имеет неверную длительность</span>
+            <span role="alert">{ui('ui.8169148f5a3a')}</span>
           )}
           <button onClick={() => onChange(value.filter((_, index) => index !== i))}>
-            Удалить сигнал
+            {ui('ui.6fdc18ca21b4')}
           </button>
         </fieldset>
       ))}
@@ -98,7 +102,7 @@ export function SoundEditor({
           ])
         }
       >
-        Добавить сигнал
+        {ui('ui.98e14eb39c66')}
       </button>
     </div>
   );
@@ -112,7 +116,7 @@ export function GagsEditor({
 }) {
   return (
     <fieldset>
-      <legend>Гэги и шутки</legend>
+      <legend>{ui('ui.36b717415d0d')}</legend>
       {value.map((gag, i) => (
         <div key={gag.id}>
           {(['text', 'character', 'beat'] as const).map((key) => (
@@ -129,7 +133,7 @@ export function GagsEditor({
             </label>
           ))}
           <button onClick={() => onChange(value.filter((_, index) => index !== i))}>
-            Удалить гэг
+            {ui('ui.44875502f8be')}
           </button>
         </div>
       ))}
@@ -139,7 +143,7 @@ export function GagsEditor({
           onChange([...value, { id: crypto.randomUUID(), text: '', character: '', beat: '' }])
         }
       >
-        Добавить гэг
+        {ui('ui.8375d3a5fcc7')}
       </button>
     </fieldset>
   );

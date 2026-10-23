@@ -9,7 +9,9 @@
     "./director": "./dist/director/browser.js",
     "./media/profiles": "./dist/media/profiles/index.js",
     "./narrative": "./dist/narrative/graph.js",
-    "./narrative/conditions": "./dist/narrative/conditions.js"
+    "./narrative/conditions": "./dist/narrative/conditions.js",
+    "./layout": "./dist/layout/index.js",
+    "./releases/profiles": "./dist/releases/profiles.js"
   },
   "scripts": {
     "build": "tsc",

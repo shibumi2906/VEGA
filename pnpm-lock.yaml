@@ -136,6 +136,9 @@ importers:
       '@vega/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@vega/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@vega/rendering':
         specifier: workspace:*
         version: link:../../packages/rendering
@@ -182,6 +185,9 @@ importers:
 
   packages/application:
     dependencies:
+      '@vega/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@vega/domain':
         specifier: workspace:*
         version: link:../domain
@@ -226,6 +232,8 @@ importers:
         specifier: 13.6.33
         version: 13.6.33
 
+  packages/i18n: {}
+
   packages/observability: {}
 
   packages/persistence:
@@ -247,7 +255,14 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
-  packages/platform: {}
+  packages/platform:
+    dependencies:
+      '@playwright/test':
+        specifier: 1.64.1
+        version: 1.64.1
+      '@vega/rendering':
+        specifier: workspace:*
+        version: link:../rendering
 
   packages/rendering:
     dependencies:

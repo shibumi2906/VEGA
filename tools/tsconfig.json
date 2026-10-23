@@ -12,6 +12,7 @@
   "include": [
     "**/*.ts",
     "../tests/contracts/**/*.ts",
+    "../tests/contract/**/*.ts",
     "../tests/integration/**/*.ts",
     "../tests/performance/**/*.ts",
     "../tests/security/**/*.ts",

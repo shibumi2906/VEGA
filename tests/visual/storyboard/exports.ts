@@ -77,7 +77,7 @@ export async function verifyStoryboardExports(
     const page = await context.newPage();
     await page.goto(base + '/?project=' + f.project.id);
     const section = page.getByRole('region', { name: 'Раскадровка', exact: true });
-    await section.getByLabel('Storyboard revision', { exact: true }).selectOption(row.id);
+    await section.getByLabel('Версия раскадровки', { exact: true }).selectOption(row.id);
     await section
       .getByRole('button', { name: 'Показать референс Storyboard panel 1', exact: true })
       .click();

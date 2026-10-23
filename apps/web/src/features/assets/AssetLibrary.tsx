@@ -1,3 +1,5 @@
+import { operatorError, stateLabel } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { LicenseEditor } from '../rights/LicenseEditor';
 interface Resource {
@@ -44,29 +46,29 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
         if (live) setItems(data.items);
       })
       .catch((e) => {
-        if (live) setError(String(e));
+        if (live) setError(operatorError(e));
       });
     return () => {
       live = false;
     };
   }, [projectId]);
   return (
-    <section aria-label="Библиотека файлов">
-      <h3>Библиотека файлов</h3>
+    <section aria-label={ui('ui.e61c783ec6cc')}>
+      <h3>{ui('ui.e61c783ec6cc')}</h3>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void refresh().catch((e) => setError(String(e)));
+          void refresh().catch((e) => setError(operatorError(e)));
         }}
       >
         <label>
-          Поиск ресурсов
+          {ui('ui.84c43ee51c8e')}
           <input value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
-        <button>Найти</button>
+        <button>{ui('ui.be6156b8e4de')}</button>
       </form>
       <form
-        aria-label="Загрузка ресурса"
+        aria-label={ui('ui.654c61b46810')}
         onSubmit={(e) => {
           e.preventDefault();
           const form = e.currentTarget,
@@ -138,13 +140,13 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
         }}
       >
         <label>
-          Собственный файл
+          {ui('ui.2a0586dd00ae')}
           <input name="file" type="file" accept=".txt,.png,.zip,.mp4,.wav" required />
         </label>
         <label>
-          Версия ресурса
+          {ui('ui.9494b644fb2c')}
           <select name="assetId">
-            <option value="">Новый ресурс</option>
+            <option value="">{ui('ui.f3afdbcfa954')}</option>
             {[...new Map(items.map((x) => [x.id, x])).values()].map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}
@@ -152,7 +154,7 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
             ))}
           </select>
         </label>
-        <button disabled={busy}>Загрузить ресурс</button>
+        <button disabled={busy}>{ui('ui.3d8da14290e1')}</button>
       </form>
       {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}
@@ -161,9 +163,14 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
           <li key={item.versionId}>
             <article>
               <h4>
-                {item.name} — версия {item.version}
+                {item.name}
+                {ui('ui.db8caea23d41')}
+                {item.version}
               </h4>
-              <p>Источник: {JSON.stringify(item.provenance)}</p>
+              <p>
+                {ui('ui.f30d1d487948')}
+                {JSON.stringify(item.provenance)}
+              </p>
               <p>
                 {item.licenses.length
                   ? 'Основания прав сохранены'
@@ -171,14 +178,21 @@ export function AssetLibrary({ projectId, csrf }: { projectId: string; csrf: str
               </p>
               {item.licenses.map((l) => (
                 <p key={l.id}>
-                  Права, версия {l.version}: {JSON.stringify(l.terms)}
+                  {ui('ui.f950635747fe')}
+                  {l.version}: {JSON.stringify(l.terms)}
                   {l.evidence_version_id && ' • Подтверждение: ' + l.evidence_version_id}
                 </p>
               ))}
               {item.state === 'clean' ? (
-                <a href={'/v1/assets/' + item.uploadId + '/download'}>Скачать {item.name}</a>
+                <a href={'/v1/assets/' + item.uploadId + '/download'}>
+                  {ui('ui.d8214bab9711')}
+                  {item.name}
+                </a>
               ) : (
-                <p>Файл недоступен: {item.state}</p>
+                <p>
+                  {ui('ui.55976bd120e2')}
+                  {stateLabel(item.state)}
+                </p>
               )}
               <LicenseEditor
                 versionId={item.versionId}

@@ -9,6 +9,7 @@ export const aiCapabilities = [
   'education.learner',
   'education.key',
   'narrative.branch',
+  'localization.translate',
 ] as const;
 export type AiCapability = (typeof aiCapabilities)[number];
 export interface ModelRoute {

@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useRef, useState } from 'react';
 export function AssetPreview({ uploadId, alt }: { uploadId: string; alt: string }) {
   const [url, setUrl] = useState(''),
@@ -30,7 +32,7 @@ export function AssetPreview({ uploadId, alt }: { uploadId: string; alt: string 
       setUrl(next);
       setError('');
     } catch (e) {
-      if (token === generation.current) setError(String(e));
+      if (token === generation.current) setError(operatorError(e));
     }
   }
   return (
@@ -42,10 +44,13 @@ export function AssetPreview({ uploadId, alt }: { uploadId: string; alt: string 
             alt={alt}
             style={{ maxWidth: 220, maxHeight: 220, imageRendering: 'pixelated' }}
           />
-          <button onClick={() => setUrl('')}>Закрыть референс</button>
+          <button onClick={() => setUrl('')}>{ui('ui.c1b1b3696079')}</button>
         </>
       ) : (
-        <button onClick={() => void show()}>Показать референс {alt}</button>
+        <button onClick={() => void show()}>
+          {ui('ui.657b94a5a234')}
+          {alt}
+        </button>
       )}
       {error && <p role="status">{error}</p>}
     </figure>

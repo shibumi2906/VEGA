@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 type Operation = { type: string; [key: string]: string | number };
@@ -29,7 +31,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
   useEffect(() => {
     void textRequest('/v1/resources?projectId=' + projectId, csrf)
       .then((r) => setResources(r.items))
-      .catch((e) => setMessage(String(e)));
+      .catch((e) => setMessage(operatorError(e)));
   }, [projectId, csrf]);
   useEffect(() => {
     if (!url) return;
@@ -59,7 +61,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   function add() {
@@ -84,10 +86,10 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
     </label>
   );
   return (
-    <section className="vega-image-editor" aria-label="Редактор изображений">
-      <h2>Изображения и маски</h2>
+    <section className="vega-image-editor" aria-label={ui('ui.2e70f28753e9')}>
+      <h2>{ui('ui.b785c71c3e2f')}</h2>
       <select
-        aria-label="Исходная версия изображения"
+        aria-label={ui('ui.0c3234753e85')}
         value={source}
         onChange={(e) =>
           void run(async () => {
@@ -99,7 +101,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        <option value="">Выберите ресурс</option>
+        <option value="">{ui('ui.79bb9eb965cb')}</option>
         {resources.map((r) => (
           <option key={r.versionId} value={r.versionId}>
             {r.name} {r.versionId}
@@ -107,7 +109,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
         ))}
       </select>
       <label>
-        Открыть edit ID
+        {ui('ui.252c749a4971')}
         <input value={id} onChange={(e) => setId(e.target.value)} />
       </label>
       <button
@@ -125,7 +127,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        Открыть сохранённые операции
+        {ui('ui.f954ee2eff86')}
       </button>
       <canvas
         ref={canvas}
@@ -136,17 +138,17 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
           border: '1px solid #777',
           imageRendering: 'pixelated',
         }}
-        aria-label="Изображение; все операции доступны полями ниже"
+        aria-label={ui('ui.b2c92adcdf5f')}
       />
       {mask && (
         <img
-          alt="Сохранённая маска"
+          alt={ui('ui.939fc31a730c')}
           src={'data:image/png;base64,' + mask}
           style={{ maxWidth: 200 }}
         />
       )}
       <select
-        aria-label="Операция изображения"
+        aria-label={ui('ui.f9ef26c0b5b3')}
         value={kind}
         onChange={(e) => setKind(e.target.value)}
       >
@@ -165,20 +167,24 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
       {number('Непрозрачность слоя', opacity, setOpacity, 0.1)}
       {number('PPI', ppi, setPpi)}
       <label>
-        Цвет кисти
+        {ui('ui.0f4bf7d713ca')}
         <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
       </label>
-      <select aria-label="Версия слоя" value={layer} onChange={(e) => setLayer(e.target.value)}>
-        <option value="">Слой</option>
+      <select
+        aria-label={ui('ui.26e77ec288db')}
+        value={layer}
+        onChange={(e) => setLayer(e.target.value)}
+      >
+        <option value="">{ui('ui.17267b36fffa')}</option>
         {resources.map((r) => (
           <option key={r.versionId} value={r.versionId}>
             {r.name} {r.versionId}
           </option>
         ))}
       </select>
-      <button onClick={add}>Добавить операцию</button>
+      <button onClick={add}>{ui('ui.891ca7f531c3')}</button>
       <button disabled={!operations.length} onClick={() => setOperations(operations.slice(0, -1))}>
-        Undo изображения
+        {ui('ui.8d99a0c8d093')}
       </button>
       <ol>
         {operations.map((op, i) => (
@@ -208,7 +214,7 @@ export function ImageEditor({ projectId, csrf }: { projectId: string; csrf: stri
           })
         }
       >
-        Сохранить новую версию изображения
+        {ui('ui.5eae43f7dd1a')}
       </button>
       <p role="status">{message}</p>
     </section>

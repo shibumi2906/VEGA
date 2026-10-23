@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 interface Assumption {
   id: string;
@@ -63,22 +65,22 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
     try {
       await work();
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   }
   useEffect(() => {
     void run(() => refresh());
   }, [projectId]);
   return (
-    <section aria-label="Замысел и канон">
-      <h3>Замысел и канон</h3>
+    <section aria-label={ui('ui.780d1ef04080')}>
+      <h3>{ui('ui.780d1ef04080')}</h3>
       <button onClick={() => void run(() => refresh(canon.branchId ?? undefined))}>
-        Обновить канон
+        {ui('ui.64f3da9008b4')}
       </button>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       <form
-        aria-label="Замысел"
+        aria-label={ui('ui.cfa2d35671ef')}
         onSubmit={(e) => {
           e.preventDefault();
           const d = new FormData(e.currentTarget);
@@ -88,34 +90,35 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
               ...(d.get('world') ? { world: String(d.get('world')) } : {}),
               ...(d.get('characters') ? { characters: String(d.get('characters')) } : {}),
             });
-            setMessage('Замысел сохранён — введённые пользователем сведения');
+            setMessage(ui('ui.313d93b72e3a'));
             await refresh(canon.branchId ?? undefined);
           });
         }}
       >
         <label>
-          Синопсис
+          {ui('ui.db270cc13529')}
           <textarea name="synopsis" required maxLength={100000} />
         </label>
         <label>
-          Мир
+          {ui('ui.6b94b79a43c7')}
           <textarea name="world" maxLength={100000} />
         </label>
         <label>
-          Персонажи
+          {ui('ui.06f152c734c9')}
           <textarea name="characters" maxLength={100000} />
         </label>
-        <button>Сохранить замысел</button>
+        <button>{ui('ui.034d75e8b5d8')}</button>
       </form>
       {seed.seeds.map((s) => (
         <p key={s.id}>
-          Введено пользователем · версия {s.version}: {s.data.synopsis}
+          {ui('ui.5048a47b5680')}
+          {s.version}: {s.data.synopsis}
         </p>
       ))}
-      <h4>Допущения</h4>
+      <h4>{ui('ui.b214e9d46c18')}</h4>
       {seed.assumptions.map((a) => (
         <form
-          aria-label="Допущение"
+          aria-label={ui('ui.4897bfe018fb')}
           key={a.id + ':' + a.version}
           onSubmit={(e) => {
             e.preventDefault();
@@ -137,17 +140,17 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
           }}
         >
           <p>
-            {a.origin === 'ai' ? 'Предложение AI' : 'Введено пользователем'} · {a.source} · решение:{' '}
-            {a.decision}
+            {a.origin === 'ai' ? 'Предложение AI' : 'Введено пользователем'} · {a.source}
+            {ui('ui.18e7a8209ed6')} {a.decision}
             {a.significant ? ' · Значимое' : ''}
           </p>
           <label>
-            Текст допущения
+            {ui('ui.bc95c79c8695')}
             <textarea name="statement" defaultValue={a.statement} required />
           </label>
-          <button value="changed">Изменить допущение</button>
-          <button value="accepted">Принять допущение</button>
-          <button value="rejected">Отклонить допущение</button>
+          <button value="changed">{ui('ui.5d7617be8eac')}</button>
+          <button value="accepted">{ui('ui.ff53d93b0952')}</button>
+          <button value="rejected">{ui('ui.822e2673a391')}</button>
         </form>
       ))}
       <form
@@ -163,14 +166,14 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
         }}
       >
         <label>
-          Название ветки канона
+          {ui('ui.0678d341ff85')}
           <input name="name" defaultValue="Main" required />
         </label>
-        <button>Создать ветку канона</button>
+        <button>{ui('ui.af3130fe42af')}</button>
       </form>
       {canon.branches.length > 0 && (
         <label>
-          Ветка канона
+          {ui('ui.dc5a24bb9206')}
           <select
             value={canon.branchId ?? ''}
             onChange={(e) => void run(() => refresh(e.target.value))}
@@ -200,7 +203,7 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
             }}
           >
             <label>
-              Тип сущности
+              {ui('ui.12eda2071572')}
               <select name="kind">
                 {['character', 'location', 'object', 'organization', 'rule'].map((k) => (
                   <option key={k}>{k}</option>
@@ -208,22 +211,25 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
               </select>
             </label>
             <label>
-              Название сущности
+              {ui('ui.4233b1145d9c')}
               <input name="label" required />
             </label>
-            <button>Добавить сущность</button>
+            <button>{ui('ui.ce938a1e6c63')}</button>
           </form>
-          <h4>Библия канона</h4>
+          <h4>{ui('ui.bcfe2e70fc19')}</h4>
           <ul>
             {canon.entities.map((e) => (
               <li key={e.id}>
-                {e.label} · {e.kind} · версия {e.version}{' '}
+                {e.label} · {e.kind}
+                {ui('ui.aaca4567c964')}
+                {e.version}{' '}
                 <button
                   onClick={() =>
                     void run(async () => setDetail(await api('/canon/versions/' + e.id)))
                   }
                 >
-                  Открыть версию {e.label}
+                  {ui('ui.5f823ea238fd')}
+                  {e.label}
                 </button>
               </li>
             ))}
@@ -231,7 +237,9 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
           <ul>
             {canon.facts.map((f) => (
               <li key={f.id}>
-                {f.predicate}: {JSON.stringify(f.value)} · версия {f.version}
+                {f.predicate}: {JSON.stringify(f.value)}
+                {ui('ui.aaca4567c964')}
+                {f.version}
               </li>
             ))}
           </ul>
@@ -243,17 +251,22 @@ export function SeedCanon({ projectId, csrf }: { projectId: string; csrf: string
               })
             }
           >
-            Создать снимок предложений
+            {ui('ui.fdf2b900bda1')}
           </button>
         </>
       )}
       {snapshots.map((s) => (
         <article key={s.id}>
           <h4>{s.kind === 'proposed' ? 'Снимок предложений' : 'Утверждённый канон'}</h4>
-          <button onClick={() => setDetail(s.manifest)}>Открыть снимок {s.id}</button>
+          <button onClick={() => setDetail(s.manifest)}>
+            {ui('ui.00487f60a9ea')}
+            {s.id}
+          </button>
         </article>
       ))}
-      {detail != null && <pre aria-label="Версия канона">{JSON.stringify(detail, null, 2)}</pre>}
+      {detail != null && (
+        <pre aria-label={ui('ui.3c0d1a3095e5')}>{JSON.stringify(detail, null, 2)}</pre>
+      )}
     </section>
   );
 }

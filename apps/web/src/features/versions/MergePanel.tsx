@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import { textBase, textRequest, type TextScope } from '../collaboration/TextWorkspace';
 interface Preview {
@@ -23,7 +25,7 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     } finally {
       setBusy(false);
     }
@@ -31,13 +33,13 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
   useEffect(() => {
     void textRequest(path + '/branches', csrf)
       .then(setBranches)
-      .catch((e) => setMessage(String(e)));
+      .catch((e) => setMessage(operatorError(e)));
   }, [path, csrf]);
   return (
-    <section aria-label="Слияние веток">
-      <h3>Слияние веток</h3>
+    <section aria-label={ui('ui.84c705a05b2f')}>
+      <h3>{ui('ui.84c705a05b2f')}</h3>
       <label>
-        Исходная ветка
+        {ui('ui.0625c507f9fe')}
         <select
           disabled={busy}
           value={sourceBranchId}
@@ -48,7 +50,7 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
             setConfirmed(false);
           }}
         >
-          <option value="">Выберите ветку</option>
+          <option value="">{ui('ui.77014d4fe60e')}</option>
           {branches
             .filter((b) => b.id !== scope.branchId)
             .map((b) => (
@@ -69,12 +71,15 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
           })
         }
       >
-        Проверить слияние
+        {ui('ui.0cb6b2b20054')}
       </button>
       {preview && (
         <>
           <p>
-            Общий предок: {preview.base}. Родители: {preview.target}, {preview.source}
+            {ui('ui.b9f5817f093f')}
+            {preview.base}
+            {ui('ui.fc33b0034fb5')}
+            {preview.target}, {preview.source}
           </p>
           {preview.conflicts.map((c) => (
             <fieldset key={c.key}>
@@ -106,7 +111,7 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
               checked={confirmed}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
-            Подтверждаю результат слияния двух редакций
+            {ui('ui.2a4324e6555d')}
           </label>
           <button
             disabled={busy || !preview.ready || !confirmed}
@@ -117,14 +122,12 @@ export function MergePanel({ scope, csrf }: { scope: TextScope; csrf: string }) 
                   choices,
                   token: preview.token,
                 });
-                setMessage(
-                  'Создана редакция ' + result.id + '. Откройте документ заново для новой эпохи.',
-                );
+                setMessage(ui('ui.4c278e234fdf') + result.id + ui('ui.b66a781a6932'));
                 setPreview(null);
               })
             }
           >
-            Создать объединённую редакцию
+            {ui('ui.f371fae66f6e')}
           </button>
         </>
       )}

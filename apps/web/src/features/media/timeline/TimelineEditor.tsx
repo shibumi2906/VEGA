@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
 import type { MediaTimeline, MediaTrack } from '@vega/domain';
 import { textRequest } from '../../collaboration/TextWorkspace';
@@ -23,7 +25,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setMessage(String(e));
+      setMessage(operatorError(e));
     }
   }
   async function refresh() {
@@ -52,8 +54,8 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
     setDraft(d);
   }
   return (
-    <section className="vega-studio" aria-label="Медиатаймлайн">
-      <h2>Аниматик и звуковые дорожки</h2>
+    <section className="vega-studio" aria-label={ui('ui.bd1fce5f4081')}>
+      <h2>{ui('ui.dd812214bcb2')}</h2>
       {row && (
         <StudioExports
           base={base + '/timelines'}
@@ -63,7 +65,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         />
       )}
       <label>
-        Original media asset version ID
+        {ui('ui.68fbf636e4aa')}
         <input value={source} onChange={(e) => setSource(e.target.value)} />
       </label>
       <button
@@ -77,7 +79,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           )
         }
       >
-        Создать proxy исходника
+        {ui('ui.2a06ffc257d5')}
       </button>
       <button
         onClick={() => {
@@ -95,10 +97,10 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           });
         }}
       >
-        Новый аниматик
+        {ui('ui.425be1b9a932')}
       </button>
       <select
-        aria-label="Timeline revision"
+        aria-label={ui('ui.a5b6749fea08')}
         value={row?.id ?? ''}
         onChange={(e) =>
           void run(async () => {
@@ -109,16 +111,18 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        <option value="">Открыть</option>
+        <option value="">{ui('ui.ea1f40824607')}</option>
         {items.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.title} v{i.version}
+            {i.title}
+            {ui('ui.e40f814f7ee9')}
+            {i.version}
           </option>
         ))}
       </select>
       {row && (
         <fieldset>
-          <legend>Блокировка на 30 секунд</legend>
+          <legend>{ui('ui.ec0311928197')}</legend>
           {(['acquire', 'release', 'override'] as const).map((action) => (
             <button
               key={action}
@@ -129,17 +133,25 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
                     ...(token ? { token } : {}),
                   });
                   setToken(r.token ?? '');
-                  setMessage(r.released ? 'Lock released' : 'Lock acquired');
+                  setMessage(r.released ? ui('ui.59fa8a5281e1') : ui('ui.75185ee74b99'));
                 })
               }
             >
-              {action}
+              {ui(
+                (
+                  {
+                    acquire: 'ui.lock.acquire',
+                    release: 'ui.lock.release',
+                    override: 'ui.lock.override',
+                  } as const
+                )[action],
+              )}
             </button>
           ))}
         </fieldset>
       )}
       <label>
-        Название аниматика
+        {ui('ui.6b11cd20e00a')}
         <input
           value={draft.title}
           onChange={(e) =>
@@ -150,7 +162,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         />
       </label>
       <label>
-        Storyboard revision ID
+        {ui('ui.7406cfdb2a16')}
         <input
           value={draft.storyboardRevisionId ?? ''}
           onChange={(e) =>
@@ -161,7 +173,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         />
       </label>
       <label>
-        FPS
+        {ui('ui.85869174459f')}
         <select
           value={`${draft.fps.numerator}/${draft.fps.denominator}`}
           onChange={(e) =>
@@ -177,7 +189,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         </select>
       </label>
       <label>
-        Длительность в кадрах
+        {ui('ui.3258698e8a92')}
         <input
           type="number"
           value={draft.durationFrames}
@@ -188,7 +200,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           }
         />
       </label>
-      <div role="img" aria-label="Timeline overview">
+      <div role="img" aria-label={ui('ui.4dc1564b2aed')}>
         {draft.tracks.map((t) => (
           <div key={t.id}>
             {t.kind}
@@ -226,11 +238,14 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Добавить дорожку
+        {ui('ui.2546b110e282')}
       </button>
       {draft.tracks.map((t, i) => (
         <fieldset key={t.id}>
-          <legend>Дорожка {i + 1}</legend>
+          <legend>
+            {ui('ui.5a82a3768862')}
+            {i + 1}
+          </legend>
           <select
             aria-label={`Track kind ${i + 1}`}
             value={t.kind}
@@ -245,7 +260,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
             ))}
           </select>
           <label>
-            Mute
+            {ui('ui.8dd6857baf02')}
             <input
               type="checkbox"
               checked={t.muted}
@@ -257,7 +272,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
             />
           </label>
           <label>
-            Volume
+            {ui('ui.b10fb966d720')}
             <input
               type="number"
               step="0.1"
@@ -272,14 +287,14 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
             />
           </label>
           <table>
-            <caption>Текстовая альтернатива timeline</caption>
+            <caption>{ui('ui.e88a58a3d53f')}</caption>
             <thead>
               <tr>
-                <th>Клип</th>
-                <th>Источник media ID / image version ID</th>
-                <th>Start/trim/duration frames</th>
-                <th>Caption и заметки</th>
-                <th>Порядок</th>
+                <th>{ui('ui.320af97271a0')}</th>
+                <th>{ui('ui.dcb7c8bcb6cf')}</th>
+                <th>{ui('ui.b207261f19b3')}</th>
+                <th>{ui('ui.136af5975007')}</th>
+                <th>{ui('ui.f7ca1ccfc66b')}</th>
               </tr>
             </thead>
             <tbody>
@@ -347,7 +362,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
                         })
                       }
                     >
-                      Выше и собрать по порядку
+                      {ui('ui.80288a1c603d')}
                     </button>
                     <button
                       onClick={() =>
@@ -356,7 +371,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
                         })
                       }
                     >
-                      Удалить клип
+                      {ui('ui.9f1ed70a7598')}
                     </button>
                   </td>
                 </tr>
@@ -380,7 +395,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
               })
             }
           >
-            Добавить клип
+            {ui('ui.7c7d84685045')}
           </button>
         </fieldset>
       ))}
@@ -391,12 +406,12 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Добавить marker
+        {ui('ui.4f7b3cd4eb72')}
       </button>
       {draft.markers.map((m, i) => (
         <div key={m.id}>
           <label>
-            Marker frame
+            {ui('ui.2cc1ff5e1410')}
             <input
               type="number"
               value={m.frame}
@@ -408,7 +423,7 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
             />
           </label>
           <label>
-            Marker text
+            {ui('ui.ff61a3c922fe')}
             <input
               value={m.text}
               onChange={(e) =>
@@ -421,9 +436,9 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         </div>
       ))}
       <label>
-        Author notes
+        {ui('ui.fb863db23ea0')}
         <textarea
-          aria-label="Author notes"
+          aria-label={ui('ui.fb863db23ea0')}
           value={draft.notes}
           onChange={(e) =>
             change((d) => {
@@ -442,11 +457,11 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
             });
             setRow(await textRequest(base + '/timelines/' + s.id, csrf));
             await refresh();
-            setMessage('Timeline saved');
+            setMessage(ui('ui.b82daf4b6cde'));
           })
         }
       >
-        Сохранить аниматик
+        {ui('ui.8f621b440ebe')}
       </button>
       <p role="status">{message}</p>
     </section>

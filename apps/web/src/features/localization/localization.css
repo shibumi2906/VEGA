@@ -1,0 +1,31 @@
+.localization-editor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.localization-editor fieldset {
+  min-width: 0;
+}
+.localization-editor label {
+  display: block;
+  margin: 8px 0;
+}
+.localization-editor input,
+.localization-editor select,
+.localization-editor textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.localization-editor textarea {
+  display: block;
+  width: 100%;
+}
+.localization-editor button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.localization-editor del {
+  background: #ffe0e0;
+}
+.localization-editor ins {
+  background: #d2f5d2;
+}

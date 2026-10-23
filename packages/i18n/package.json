@@ -1,0 +1,15 @@
+{
+  "name": "@vega/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./mail": "./dist/mail.js",
+    "./metadata": "./dist/metadata.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  }
+}

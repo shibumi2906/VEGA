@@ -123,7 +123,7 @@ export async function verifyEducation(
       .fill('Name two details in your own words.');
     await section.getByRole('button', { name: 'Сохранить учебный документ', exact: true }).click();
     await expect(section.getByRole('status')).toContainText('v3');
-    await section.getByLabel('Teacher key ID', { exact: true }).fill(teacher.id);
+    await section.getByLabel('ID ключа преподавателя', { exact: true }).fill(teacher.id);
     const [keyResponse] = await Promise.all([
       page.waitForResponse((r) => r.url().endsWith('/education/keys/' + teacher.id)),
       section.getByRole('button', { name: 'Открыть teacher key', exact: true }).click(),
@@ -131,11 +131,11 @@ export async function verifyEducation(
     assert.equal(keyResponse.status(), 200);
     assert.equal((await keyResponse.json()).document.answers[0].answer, 'SECRET_TEACHER_482');
 
-    await expect(section.getByLabel('Teacher key JSON', { exact: true })).toHaveValue(
+    await expect(section.getByLabel('Ключ преподавателя JSON', { exact: true })).toHaveValue(
       /SECRET_TEACHER_482/,
     );
     await section.getByRole('button', { name: 'Проверить learner и key', exact: true }).click();
-    await expect(section.getByLabel('Education validation issues', { exact: true })).toContainText(
+    await expect(section.getByLabel('Проблемы учебного материала', { exact: true })).toContainText(
       'KEY_REVISION_MISMATCH',
     );
     await mkdir('artifacts/stage109', { recursive: true });

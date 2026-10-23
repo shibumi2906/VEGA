@@ -1,3 +1,5 @@
+import { operatorError } from '@vega/i18n';
+import { ui } from '@vega/i18n';
 import { useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
 interface Revision {
@@ -29,12 +31,12 @@ export function ApprovalBundle({ projectId, csrf }: { projectId: string; csrf: s
     try {
       await fn();
     } catch (e) {
-      setError(String(e));
+      setError(operatorError(e));
     }
   }
   return (
-    <section aria-label="Итоговое утверждение">
-      <h3>Канон и выбранные редакции</h3>
+    <section aria-label={ui('ui.71a18714182d')}>
+      <h3>{ui('ui.d9561218ab9e')}</h3>
       <button
         onClick={() =>
           void run(async () => {
@@ -43,11 +45,11 @@ export function ApprovalBundle({ projectId, csrf }: { projectId: string; csrf: s
           })
         }
       >
-        Загрузить доступные для утверждения
+        {ui('ui.188bf0d75db5')}
       </button>
       {error && <p role="alert">{error}</p>}
       <label>
-        Снимок канона
+        {ui('ui.bb665eae3b35')}
         <select
           value={canonId}
           onChange={(e) => {
@@ -55,7 +57,7 @@ export function ApprovalBundle({ projectId, csrf }: { projectId: string; csrf: s
             setReview(null);
           }}
         >
-          <option value="">Выберите снимок</option>
+          <option value="">{ui('ui.6611eb3ad059')}</option>
           {options.canon.map((c) => (
             <option key={c.id} value={c.id}>
               {c.id}
@@ -86,13 +88,13 @@ export function ApprovalBundle({ projectId, csrf }: { projectId: string; csrf: s
           void run(async () => setReview(await textRequest(base + '/preview', csrf, { selection })))
         }
       >
-        Проверить manifest, затраты и допущения
+        {ui('ui.86093e3f2afd')}
       </button>
       {review && (
         <>
           <pre>{JSON.stringify(review, null, 2)}</pre>
           <label>
-            Основание решения
+            {ui('ui.49fd5cc1b4d7')}
             <input value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
           <button
@@ -110,7 +112,7 @@ export function ApprovalBundle({ projectId, csrf }: { projectId: string; csrf: s
               })
             }
           >
-            Утвердить выбранный комплект
+            {ui('ui.992d4f89bc07')}
           </button>
         </>
       )}
