@@ -61,6 +61,14 @@ def main():
         elif request.get('operation')=='inspect':
             if set(request)!={'operation','mime','bytes'}: raise ValueError('protocol_fields')
             inspect(base64.b64decode(request['bytes'],validate=True),request['mime']);result={'state':'clean','scanner':'vega-format-policy-v1'}
+        elif request.get('operation')=='creative_source':
+            if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
+            from .imports.creative_source import extract
+            try:
+                result=extract(request['format'],base64.b64decode(request['bytes'],validate=True),request['encoding'])
+            except Exception as error:
+                known={'SOURCE_SIZE_LIMIT','SOURCE_FORMAT_INVALID','SOURCE_PAGE_LIMIT','SOURCE_TEXT_EMPTY','SOURCE_TEXT_LIMIT'}
+                result={'state':'rejected','code':str(error) if str(error) in known else 'SOURCE_EXTRACTION_FAILED','failureKind':type(error).__name__}
         elif request.get('operation')=='import':
             if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
             from .imports import parse

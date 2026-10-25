@@ -7,6 +7,8 @@ export * from './rights/index.js';
 export * from './canon/index.js';
 export * from './canon/continuity.js';
 export * from './ai/registry.js';
+export * from './ai/short-form.js';
+export * from './ai/creative.js';
 export * from './director/index.js';
 export * from './director/schema.js';
 export * from './director/timing.js';

@@ -1,4 +1,4 @@
-import { generationBatchSchema } from '@vega/domain';
+import { generationBatchSchema, shortFormBriefSchema } from '@vega/domain';
 import type { FastifyInstance } from 'fastify';
 import {
   AiService,
@@ -163,6 +163,7 @@ export function configureAi(server: FastifyInstance, identity: IdentityService, 
             synopsis: { type: 'string', maxLength: 100000 },
             world: { type: 'string', maxLength: 100000 },
             characters: { type: 'string', maxLength: 100000 },
+            brief: shortFormBriefSchema,
           },
           additionalProperties: false,
         },

@@ -6,6 +6,8 @@
   "exports": {
     ".": "./dist/index.js",
     "./screenplay": "./dist/screenplay/index.js",
+    "./short-form": "./dist/ai/short-form.js",
+    "./creative": "./dist/ai/creative.js",
     "./director": "./dist/director/browser.js",
     "./media/profiles": "./dist/media/profiles/index.js",
     "./narrative": "./dist/narrative/graph.js",

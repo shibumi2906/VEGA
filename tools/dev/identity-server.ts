@@ -23,9 +23,18 @@ try {
   if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
 }
 const pool = new Pool(configuration('vega_dev', 'identity'));
+try {
+  writeFileSync('var/dev/ai-credential-key', randomBytes(32).toString('hex'), {
+    flag: 'wx',
+    mode: 0o600,
+  });
+} catch (error) {
+  if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
+}
 const contentPool = new Pool(configuration('vega_dev', 'app'));
 const identity = new IdentityService(pool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
   ...identityDefaults,
+  localPasswordOnly: true,
   mfaEncryptionKey: readFileSync('var/dev/mfa-key', 'utf8'),
   publicOrigin: 'https://127.0.0.1:3443',
   csrfSecret: readFileSync('var/dev/csrf-secret', 'utf8'),
@@ -38,6 +47,8 @@ const storage = new S3Storage(
 );
 await storage.initialize();
 const app = await createApplication({
+  enableCreativeGeneration: true,
+  aiCredentialEncryptionKey: readFileSync('var/dev/ai-credential-key', 'utf8'),
   storage,
   identity,
   contentPool,

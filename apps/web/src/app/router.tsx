@@ -5,18 +5,31 @@ import type { MfaStatus, SessionInfo } from '@vega/contracts';
 import { Button } from '@carbon/react/es/components/Button/index.js';
 import { Form, Input, value } from '../features/auth/forms';
 import { ProjectsScreen } from '../features/projects/ProjectsScreen';
+import { OpenAiSettings } from '../features/admin/ai/OpenAiSettings';
 import { InlineNotification } from '@carbon/react/es/components/Notification/Notification.js';
 import '../prototype.scss';
 import './security.css';
+import './studio.css';
 
 const api = new ApiClient(location.origin);
 const entryToken = new URLSearchParams(location.hash.slice(1)).get('token') ?? '';
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 type Device = { id: string; device_label: string; last_seen_at: string };
 export function Router() {
-  const [tab, setTab] = useState<'security' | 'projects'>(
-    new URLSearchParams(location.search).has('project') ? 'projects' : 'security',
+  const [tab, setTab] = useState<'security' | 'projects' | 'admin'>(
+    new URLSearchParams(location.search).get('view') === 'admin'
+      ? 'admin'
+      : new URLSearchParams(location.search).get('view') === 'security' ||
+          location.pathname.startsWith('/account/')
+        ? 'security'
+        : 'projects',
   );
+  function navigate(next: 'security' | 'projects' | 'admin') {
+    setTab(next);
+    const url = new URL(location.href);
+    url.searchParams.set('view', next);
+    history.pushState(null, '', url);
+  }
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [mfa, setMfa] = useState<MfaStatus | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -76,26 +89,64 @@ export function Router() {
     />
   );
   return (
-    <div className="vega-prototype vega-security" lang="ru">
+    <div className="vega-prototype vega-security vega-shell" lang="ru">
       <a className="skip" href="#main">
         {ui('ui.f35ba214e95d')}
       </a>
-      <header>
-        <strong>{ui('ui.60583739eb5c')}</strong>
-        <span>{ui('ui.bea62e63b0e5')}</span>
-      </header>
-      <main id="main">
+      <header className="vega-app-header">
+        <div className="vega-brand">
+          <span className="vega-brand-mark" aria-hidden="true">
+            V
+          </span>
+          <strong>
+            VEGA<span>CREATIVE WORKSPACE</span>
+          </strong>
+        </div>
         {session && (
           <nav aria-label={ui('ui.66fd25705d28')}>
-            <Button kind="ghost" onClick={() => setTab('security')}>
+            <Button
+              kind="ghost"
+              aria-current={tab === 'security' ? 'page' : undefined}
+              onClick={() => navigate('security')}
+            >
               {ui('ui.aecc997d3bc7')}
             </Button>
-            <Button kind="ghost" onClick={() => setTab('projects')}>
+            <Button
+              kind="ghost"
+              aria-current={tab === 'projects' ? 'page' : undefined}
+              onClick={() => navigate('projects')}
+            >
               {ui('ui.5029f02d0a94')}
             </Button>
+            {session.role === 'admin' && (
+              <Button
+                kind="ghost"
+                aria-current={tab === 'admin' ? 'page' : undefined}
+                onClick={() => navigate('admin')}
+              >
+                Администрирование
+              </Button>
+            )}
           </nav>
         )}
-        {session && tab === 'projects' ? (
+        <div className="vega-profile">
+          <span className="vega-profile-avatar">{session ? 'A' : 'V'}</span>
+          <span>
+            {session?.role === 'admin'
+              ? 'Администратор'
+              : session
+                ? 'Участник'
+                : 'Творческая студия'}
+          </span>
+        </div>
+      </header>
+      <main
+        id="main"
+        className={session && tab === 'projects' ? 'vega-main-workspace' : 'vega-main-account'}
+      >
+        {session?.role === 'admin' && tab === 'admin' ? (
+          <OpenAiSettings key={session.userId} csrf={session.csrfToken} />
+        ) : session && tab === 'projects' ? (
           <ProjectsScreen session={session} />
         ) : (
           <>
@@ -173,79 +224,83 @@ export function Router() {
             )}
             {session && mfa && (
               <>
-                <p>
-                  {ui('ui.006c834eebb0')}
-                  {mfa.enabled ? 'включён' : 'не настроен'}.{' '}
-                  {mfa.verified
-                    ? 'Сессия подтверждена.'
-                    : 'Требуется подтверждение для защищённых действий.'}
-                </p>
-                {!mfa.enabled &&
-                  form(
-                    'Настроить второй фактор',
-                    <Input
-                      name="enrollPassword"
-                      label={ui('ui.109f8b3e8c85')}
-                      type="password"
-                      autoComplete="current-password"
-                    />,
-                    async (data) => {
-                      const result = await api.enrollMfa(
-                        { password: value(data, 'enrollPassword') },
-                        session.csrfToken,
-                      );
-                      setSecret(result.secret);
-                    },
-                  )}
-                {secret && (
-                  <section aria-label={ui('ui.7b51ef5ca43c')}>
-                    <p>{ui('ui.b9a55556e945')}</p>
-                    <output aria-label={ui('ui.5d17dc84c175')}>{secret}</output>
-                    {form(
-                      'Подтвердить настройку MFA',
-                      <Input
-                        name="enrollCode"
-                        label={ui('ui.9f8695027f63')}
-                        autoComplete="one-time-code"
-                      />,
-                      async (data) => {
-                        const result = await api.confirmMfa(
-                          { code: value(data, 'enrollCode') },
-                          session.csrfToken,
-                        );
-                        setSecret('');
-                        setCodes(result.recoveryCodes);
-                        await refresh();
-                      },
+                {(mfa.required || mfa.enabled) && (
+                  <>
+                    <p>
+                      {ui('ui.006c834eebb0')}
+                      {mfa.enabled ? 'включён' : 'не настроен'}.{' '}
+                      {mfa.verified
+                        ? 'Сессия подтверждена.'
+                        : 'Требуется подтверждение для защищённых действий.'}
+                    </p>
+                    {!mfa.enabled &&
+                      form(
+                        'Настроить второй фактор',
+                        <Input
+                          name="enrollPassword"
+                          label={ui('ui.109f8b3e8c85')}
+                          type="password"
+                          autoComplete="current-password"
+                        />,
+                        async (data) => {
+                          const result = await api.enrollMfa(
+                            { password: value(data, 'enrollPassword') },
+                            session.csrfToken,
+                          );
+                          setSecret(result.secret);
+                        },
+                      )}
+                    {secret && (
+                      <section aria-label={ui('ui.7b51ef5ca43c')}>
+                        <p>{ui('ui.b9a55556e945')}</p>
+                        <output aria-label={ui('ui.5d17dc84c175')}>{secret}</output>
+                        {form(
+                          'Подтвердить настройку MFA',
+                          <Input
+                            name="enrollCode"
+                            label={ui('ui.9f8695027f63')}
+                            autoComplete="one-time-code"
+                          />,
+                          async (data) => {
+                            const result = await api.confirmMfa(
+                              { code: value(data, 'enrollCode') },
+                              session.csrfToken,
+                            );
+                            setSecret('');
+                            setCodes(result.recoveryCodes);
+                            await refresh();
+                          },
+                        )}
+                      </section>
                     )}
-                  </section>
+                    {codes.length > 0 && (
+                      <section aria-label={ui('ui.31d7828e1cdd')}>
+                        <h2>{ui('ui.e0150621a9c5')}</h2>
+                        <p>{ui('ui.ae752e695b01')}</p>
+                        <pre>{codes.join('\n')}</pre>
+                        <Button onClick={() => setCodes([])}>{ui('ui.5a7baf7c6a95')}</Button>
+                      </section>
+                    )}
+                    {mfa.enabled &&
+                      form(
+                        'Подтвердить второй фактор',
+                        <Input
+                          name="challengeCode"
+                          label={ui('ui.d9c01f4456c6')}
+                          autoComplete="one-time-code"
+                        />,
+                        async (data) => {
+                          await api.challengeMfa(
+                            { code: value(data, 'challengeCode') },
+                            session.csrfToken,
+                          );
+                          await refresh();
+                          setMessage(ui('ui.7013fe2b9aa1'));
+                        },
+                      )}
+                    <p>{ui('ui.afa31b73fa26')}</p>
+                  </>
                 )}
-                {codes.length > 0 && (
-                  <section aria-label={ui('ui.31d7828e1cdd')}>
-                    <h2>{ui('ui.e0150621a9c5')}</h2>
-                    <p>{ui('ui.ae752e695b01')}</p>
-                    <pre>{codes.join('\n')}</pre>
-                    <Button onClick={() => setCodes([])}>{ui('ui.5a7baf7c6a95')}</Button>
-                  </section>
-                )}
-                {mfa.enabled &&
-                  form(
-                    'Подтвердить второй фактор',
-                    <Input
-                      name="challengeCode"
-                      label={ui('ui.d9c01f4456c6')}
-                      autoComplete="one-time-code"
-                    />,
-                    async (data) => {
-                      await api.challengeMfa(
-                        { code: value(data, 'challengeCode') },
-                        session.csrfToken,
-                      );
-                      await refresh();
-                      setMessage(ui('ui.7013fe2b9aa1'));
-                    },
-                  )}
-                <p>{ui('ui.afa31b73fa26')}</p>
                 {devices.length > 0 && (
                   <section>
                     <h2>{ui('ui.2e29ee032cc0')}</h2>

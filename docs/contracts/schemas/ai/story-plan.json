@@ -1,13 +1,153 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "title":"VEGA story plan v1",
-  "type":"object",
-  "required":["schemaVersion","fake","planner","route","seed","strictMode","proposedFacts","assumptions","proposedCanon","expectedSceneSet","chunks"],
-  "properties":{
-    "schemaVersion":{"const":1},"fake":{"const":true},"planner":{"const":"deterministic-template-v1"},
-    "route":{"type":"object"},"seed":{"type":"object","required":["id","version","hash"]},"strictMode":{"type":"boolean"},
-    "proposedFacts":{"type":"array"},"assumptions":{"type":"array"},"proposedCanon":{"type":"array"},
-    "expectedSceneSet":{"type":"array","minItems":1,"maxItems":100,"uniqueItems":true,"items":{"type":"string","format":"uuid"}},
-    "chunks":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","required":["sceneId","heading","targetWords","dependsOn","checkpoint"],"properties":{"sceneId":{"type":"string","format":"uuid"},"heading":{"type":"string"},"targetWords":{"type":"integer","minimum":20,"maximum":1000},"dependsOn":{"type":"array","items":{"type":"string","format":"uuid"}},"checkpoint":{"type":"string"}},"additionalProperties":false}}
-  },"additionalProperties":false
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VEGA story plan v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "fake",
+    "planner",
+    "route",
+    "seed",
+    "strictMode",
+    "proposedFacts",
+    "assumptions",
+    "proposedCanon",
+    "expectedSceneSet",
+    "chunks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "fake": {
+      "const": true
+    },
+    "planner": {
+      "const": "deterministic-template-v1"
+    },
+    "route": {
+      "type": "object"
+    },
+    "seed": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "hash"
+      ]
+    },
+    "strictMode": {
+      "type": "boolean"
+    },
+    "proposedFacts": {
+      "type": "array"
+    },
+    "assumptions": {
+      "type": "array"
+    },
+    "proposedCanon": {
+      "type": "array"
+    },
+    "expectedSceneSet": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "sceneId",
+          "heading",
+          "targetWords",
+          "dependsOn",
+          "checkpoint"
+        ],
+        "properties": {
+          "sceneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "heading": {
+            "type": "string"
+          },
+          "targetWords": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "checkpoint": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shortForm": {
+      "type": "object",
+      "required": [
+        "brief",
+        "research",
+        "beats"
+      ],
+      "properties": {
+        "brief": {
+          "type": "object"
+        },
+        "research": {
+          "type": "object",
+          "required": [
+            "status",
+            "userAssertions",
+            "sources",
+            "instruction"
+          ],
+          "properties": {
+            "status": {
+              "const": "not_run"
+            },
+            "userAssertions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "sources": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "instruction": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "beats": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
 }

@@ -12,6 +12,7 @@ export class DockerScanner implements ScannerPort {
     readonly timeoutMs = 10000,
     readonly maxOutputBytes = 4096,
     readonly limits = { memory: '64m', tmpfs: '/tmp:rw,noexec,nosuid,size=1048576', pids: '32' },
+    readonly cpus = '0.5',
   ) {}
   run(request: Record<string, unknown>): Promise<Record<string, unknown>> {
     return new Promise((resolve) => {
@@ -34,7 +35,7 @@ export class DockerScanner implements ScannerPort {
           '--memory-swap',
           this.limits.memory,
           '--cpus',
-          '0.5',
+          this.cpus,
           '--pids-limit',
           this.limits.pids,
           '--cap-drop',

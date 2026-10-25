@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "provider": "openai",
+  "model": "gpt-6.1-sol",
+  "enabled": true,
+  "dailyTokenLimit": 200000,
+  "resetTimezone": "UTC",
+  "resetTime": "00:00",
+  "tokenAccounting": "input_and_output_including_reasoning_and_retries",
+  "webSearchEnabled": false,
+  "complimentaryEligibilityVerified": false,
+  "dataSharingChanged": false,
+  "decisionDate": "2026-10-24",
+  "note": "Документирует локальный профиль enableCreativeGeneration; сам JSON сервером не читается. CreativeStudio ограничивает суммарные токены организации в творческой мастерской, резервируя input+max_output до генерации. Реальный тест24 октября:3887 токенов. Бесплатность не подтверждена; поиск выключен. Лимит не учитывает вызовы вне VEGA."
+}

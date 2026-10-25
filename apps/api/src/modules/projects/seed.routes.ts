@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { shortFormBriefSchema } from '@vega/domain';
 import type { IdentityService, Seeds } from '@vega/application';
 import { privateRoutes, idParams } from '../../http/private-routes.js';
 export function configureSeeds(server: FastifyInstance, identity: IdentityService, seeds: Seeds) {
@@ -21,6 +22,7 @@ export function configureSeeds(server: FastifyInstance, identity: IdentityServic
           world: { type: 'string', maxLength: 100000 },
           characters: { type: 'string', maxLength: 100000 },
           inputs: { type: 'array', maxItems: 100, items: uuid },
+          brief: shortFormBriefSchema,
         },
       },
     },

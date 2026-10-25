@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { PoolClient } from '@vega/persistence';
 import { Projects } from '../service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
+import { normalizeShortFormBrief, type ShortFormBrief } from '@vega/domain';
 export interface SeedInput {
   synopsis: string;
   world?: string;
   characters?: string;
   inputs?: string[];
+  brief?: Partial<ShortFormBrief>;
 }
 export class Seeds {
   constructor(readonly projects: Projects) {}
@@ -22,6 +24,15 @@ export class Seeds {
     input: SeedInput,
     allowEmptyForGeneration = false,
   ) {
+    if (input.brief !== undefined) {
+      try {
+        input = { ...input, brief: normalizeShortFormBrief(input.brief) };
+      } catch {
+        throw new IdentityError(422, 'SHORT_FORM_BRIEF_INVALID');
+      }
+      if (typeof input.synopsis !== 'string' || !input.synopsis.trim())
+        throw new IdentityError(422, 'SHORT_FORM_TOPIC_REQUIRED');
+    }
     if (
       typeof input.synopsis !== 'string' ||
       (!allowEmptyForGeneration && !input.synopsis.trim()) ||

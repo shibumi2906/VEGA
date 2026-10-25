@@ -14,6 +14,8 @@ export class IdentityError extends Error {
   }
 }
 export interface IdentityConfig {
+  /** Development entry point only: password sessions without MFA on a loopback origin. */
+  localPasswordOnly?: boolean;
   mfaEncryptionKey?: string;
   publicOrigin: string;
   csrfSecret: string;
@@ -78,6 +80,8 @@ export class IdentityService {
     const url = new URL(config.publicOrigin);
     if (url.origin !== config.publicOrigin || url.protocol !== 'https:')
       throw new Error('Identity publicOrigin must be an HTTPS origin');
+    if (config.localPasswordOnly && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
+      throw new Error('Password-only development mode requires a loopback origin');
     if (config.csrfSecret.length < 64)
       throw new Error('CSRF secret must contain at least 64 characters');
     for (const [key, value] of Object.entries(config))
@@ -419,7 +423,8 @@ export class IdentityService {
     );
     const row = result.rows[0];
     if (!row) throw new IdentityError(401, 'SESSION_REQUIRED');
-    if (!row.mfa_allowed && !allowPendingMfa) throw new IdentityError(403, 'MFA_REQUIRED');
+    if (!this.config.localPasswordOnly && !row.mfa_allowed && !allowPendingMfa)
+      throw new IdentityError(403, 'MFA_REQUIRED');
     return {
       userId: row.user_id,
       organizationId: row.organization_id,
@@ -630,6 +635,20 @@ export class IdentityService {
     return new MfaCipher(this.config.mfaEncryptionKey);
   }
   async requireRecentMfa(actor: Actor, client: Pool | PoolClient = this.pool): Promise<void> {
+    if (this.config.localPasswordOnly) {
+      const session = await client.query(
+        'SELECT 1 FROM auth_sessions WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND security_version=$3 AND absolute_expires_at>$4 AND last_seen_at>$5',
+        [
+          actor.sessionId,
+          actor.userId,
+          actor.securityVersion,
+          this.now(),
+          new Date(this.now().getTime() - this.config.idleTtlMs),
+        ],
+      );
+      if (!session.rowCount) throw new IdentityError(401, 'SESSION_REQUIRED');
+      return;
+    }
     const result = await client.query(
       'SELECT 1 FROM auth_sessions WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND security_version=$3 AND mfa_verified_at>$4 AND absolute_expires_at>$5 AND last_seen_at>$6',
       [
@@ -644,6 +663,13 @@ export class IdentityService {
     if (!result.rowCount) throw new IdentityError(403, 'MFA_STEP_UP_REQUIRED');
   }
   async mfaStatus(actor: Actor) {
+    if (this.config.localPasswordOnly)
+      return {
+        required: false,
+        enabled: false,
+        verified: false,
+        administrator: actor.role === 'admin',
+      };
     const factor = (
       await this.pool.query<{ confirmed_at: Date | null }>(
         'SELECT confirmed_at FROM identity_private.mfa_factor($1)',

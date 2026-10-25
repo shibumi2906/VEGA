@@ -112,3 +112,7 @@ export * from './distribution/webhooks/service.js';
 export * from './distribution/webhooks/security.js';
 
 export * from './operations/deletion/service.js';
+export * from './ai/credentials/service.js';
+export * from './ai/creative/provider.js';
+export * from './ai/creative/service.js';
+export * from './ai/creative/sources.js';

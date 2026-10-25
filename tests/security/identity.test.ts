@@ -2295,6 +2295,24 @@ test('AI proposals browser quote compare accept reject stale', async () => {
   await verifyAiProposals(pool, identity, actor, base, admin.cookie);
 });
 import { verifyStoryPlans } from '../integration/ai/story-plan.js';
+import { verifyAiCredentialStorage } from '../integration/ai/credentials.js';
+import { verifyCreativeStudio } from '../integration/ai/creative.js';
+
+test('creative studio durable multiformat generation quota concurrency RLS and edits', async () => {
+  await verifyCreativeStudio(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  );
+});
+
+test('admin OpenAI key encrypted persistence tenant RLS version and safe audit', async () => {
+  await verifyAiCredentialStorage(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  );
+});
 
 test('AI story plan empty partial seed optional review', async () => {
   const actor = await identity.authenticate(admin.cookie.split('=')[1]!);

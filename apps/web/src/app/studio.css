@@ -1,0 +1,1397 @@
+.vega-shell {
+  --studio-ink: #202536;
+  --studio-muted: #73798b;
+  --studio-accent: #6754db;
+  --studio-line: #e7e8ef;
+  --studio-surface: #f7f8fb;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+.vega-shell *,
+.vega-shell *::before,
+.vega-shell *::after {
+  box-sizing: border-box;
+}
+.vega-shell .vega-app-header {
+  min-height: 78px;
+  padding: 0 36px;
+  gap: 36px;
+  flex-wrap: nowrap;
+  background: #fff;
+  color: var(--studio-ink);
+  border-bottom: 1px solid var(--studio-line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.vega-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 214px;
+}
+.vega-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  background: var(--studio-ink);
+  color: #fff;
+  border-radius: 11px 11px 17px 11px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -4px;
+  padding-right: 3px;
+}
+.vega-brand strong {
+  font-size: 23px;
+  letter-spacing: 3px;
+  font-weight: 750;
+}
+.vega-brand strong span {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1.55px;
+  color: var(--studio-muted);
+  margin-top: 5px;
+  font-weight: 600;
+}
+.vega-shell .vega-app-header nav {
+  display: flex;
+  padding: 0;
+  gap: 5px;
+  background: none;
+  flex: 1;
+  flex-wrap: nowrap;
+}
+.vega-shell button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid var(--studio-line);
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 16px;
+  min-height: 40px;
+  transition:
+    background 140ms,
+    border-color 140ms,
+    box-shadow 140ms;
+}
+.vega-shell button:hover {
+  background: #f4f2fc;
+  border-color: #c9c1ef;
+}
+.vega-shell button:focus-visible,
+.vega-shell summary:focus-visible {
+  outline: 3px solid #a79ae9;
+  outline-offset: 3px;
+}
+.vega-shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+.vega-shell .vega-app-header nav button {
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #73798b;
+  padding: 10px 16px;
+  font-weight: 550;
+}
+.vega-shell .vega-app-header nav button[aria-current='page'] {
+  color: var(--studio-accent);
+  background: #f0edfc;
+}
+.vega-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #5e6475;
+}
+.vega-profile-avatar {
+  border: 1px solid #e3def5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #7464b4;
+  background: #f1eef9;
+  font-weight: 650;
+}
+.vega-shell main {
+  padding: 0;
+  margin: 0 auto;
+  max-width: 1660px;
+}
+.vega-shell section {
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+.vega-shell h1 {
+  font-size: clamp(25px, 2.1vw, 33px);
+  font-weight: 650;
+  letter-spacing: -0.9px;
+  line-height: 1.25;
+  margin: 8px 0 12px;
+}
+.vega-shell h2 {
+  font-size: 21px;
+  font-weight: 620;
+  letter-spacing: -0.4px;
+  margin: 0 0 12px;
+}
+.vega-shell h3 {
+  font-size: 17px;
+  font-weight: 620;
+}
+.vega-shell p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.vega-shell label {
+  color: #51586b;
+  font-size: 12px;
+  font-weight: 550;
+}
+.vega-shell input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.vega-shell select,
+.vega-shell textarea {
+  font: inherit;
+  font-weight: 400;
+  color: var(--studio-ink);
+  background: #fff;
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  min-height: 43px;
+  padding: 10px 12px;
+  max-width: 100%;
+  outline: none;
+}
+.vega-shell input:focus,
+.vega-shell textarea:focus,
+.vega-shell select:focus {
+  border-color: #9484e1 !important;
+  box-shadow: 0 0 0 3px #6754db12;
+}
+.vega-shell textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+.vega-shell input[type='checkbox'] {
+  accent-color: var(--studio-accent);
+  width: 16px;
+  height: 16px;
+}
+.vega-shell form {
+  max-width: none;
+}
+.vega-shell form > div {
+  margin-bottom: 0;
+}
+.vega-shell fieldset {
+  gap: 14px;
+}
+.vega-shell .vega-primary,
+.vega-shell button[type='submit'] {
+  background: var(--studio-accent);
+  color: white;
+  border-color: var(--studio-accent);
+  font-weight: 550;
+}
+.vega-shell .vega-primary:hover,
+.vega-shell button[type='submit']:hover {
+  background: #5844cb;
+  box-shadow: 0 3px 10px #6754db24;
+}
+.vega-eyebrow {
+  display: block;
+  color: #8c84a4;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.7px;
+  font-weight: 650;
+}
+.vega-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #747c8f;
+}
+.vega-status-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #67a98d;
+  box-shadow: 0 0 0 3px #67a98d10;
+}
+.vega-shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.project-workspace {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: calc(100vh - 78px);
+}
+.project-sidebar {
+  background: #fff;
+  border-right: 1px solid var(--studio-line);
+  padding: 22px 16px 24px;
+  position: sticky;
+  top: 78px;
+  height: calc(100vh - 78px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.vega-shell .project-back {
+  border: 0;
+  color: #9296a4;
+  font-size: 11px;
+  text-align: left;
+  padding: 8px 12px;
+  background: none;
+  min-height: 30px;
+}
+.project-identity {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 18px 10px 25px;
+  border-bottom: 1px solid #f0f0f5;
+  margin-bottom: 20px;
+}
+.project-avatar {
+  flex-shrink: 0;
+  height: 35px;
+  width: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #edeaf9;
+  color: var(--studio-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.project-identity strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  max-width: 146px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-identity small {
+  display: block;
+  color: #969baa;
+  font-size: 10px;
+  margin-top: 5px;
+}
+.vega-shell .project-sidebar nav {
+  padding: 0;
+  background: none;
+  display: block;
+}
+.vega-nav-label {
+  display: block;
+  padding: 0 12px;
+  margin: 18px 0 10px;
+  text-transform: uppercase;
+  font-size: 9px;
+  color: #a3a7b5;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+}
+.vega-shell .project-sidebar nav button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #73798a;
+  font-size: 12px;
+  margin-bottom: 3px;
+  padding: 10px 12px;
+  font-weight: 500;
+  min-height: 37px;
+}
+.project-sidebar nav button > span {
+  color: #9298ac;
+  width: 18px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1;
+}
+.vega-shell .project-sidebar nav button[aria-current='page'] {
+  background: #eeebfb;
+  color: #6552ce;
+  font-weight: 650;
+}
+.vega-shell .project-sidebar nav button[aria-current='page'] > span {
+  color: #6552ce;
+}
+.project-more {
+  margin: 18px 0;
+  border-top: 1px solid #f0f0f5;
+  padding-top: 14px;
+}
+.project-more summary {
+  cursor: pointer;
+  color: #959aaa;
+  font-size: 10px;
+  padding: 5px 10px;
+}
+.project-sidebar-footer {
+  margin-top: auto;
+  padding: 24px 12px 0;
+}
+.project-sidebar-footer > small {
+  display: block;
+  color: #a1a5b2;
+  font-size: 9px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.project-content {
+  min-width: 0;
+  padding: 25px 36px 50px;
+}
+.project-breadcrumb {
+  font-size: 10px;
+  color: #a2a6b4;
+  margin-bottom: 30px;
+}
+.project-breadcrumb span {
+  padding: 0 8px;
+  color: #c3c5cf;
+}
+.creative-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.creative-heading p {
+  color: #8c91a0;
+  margin: 0;
+  font-size: 12px;
+}
+.creative-heading > .vega-status-dot {
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 23px;
+}
+.creative-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 246px;
+  gap: 24px;
+  align-items: start;
+}
+.creative-main {
+  min-width: 0;
+}
+.vega-shell .creative-composer {
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 26px;
+  box-shadow: 0 4px 18px #20253602;
+}
+.creative-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px !important;
+}
+.creative-step > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #e6e1f8;
+  border-radius: 7px;
+  color: #8577c7;
+  font-size: 9px;
+  font-weight: 650;
+}
+.vega-shell .creative-step h2 {
+  font-size: 14px;
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+}
+.creative-step small {
+  margin-left: auto;
+  color: #a8abba;
+  font-size: 9px;
+}
+.vega-shell textarea.creative-topic {
+  width: 100%;
+  min-height: 130px;
+  background: #fbfbfd;
+  padding: 17px;
+  font-size: 14px;
+  border-color: #e5e6ed;
+  margin-bottom: 28px;
+}
+.creative-topic::placeholder {
+  color: #a2a6b5;
+}
+.creative-format-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 28px !important;
+}
+.vega-shell .creative-format {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ececf2;
+  border-radius: 9px;
+  padding: 13px 12px 12px;
+  min-height: 108px;
+  cursor: pointer;
+  transition:
+    background 140ms,
+    border-color 140ms;
+}
+.vega-shell .creative-format:hover {
+  border-color: #bfb4e8;
+  background: #fcfbff;
+}
+.vega-shell .creative-format.is-selected {
+  background: #f8f6ff;
+  border-color: #9380df;
+  box-shadow: 0 0 0 1px #9380df10;
+}
+.creative-format input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0;
+}
+.creative-format:focus-within {
+  outline: 3px solid #d5ccf4;
+  outline-offset: 2px;
+}
+.creative-format-symbol {
+  color: #aaa1c4;
+  font-size: 20px;
+  line-height: 1;
+  height: 27px;
+}
+.creative-format.is-selected .creative-format-symbol {
+  color: var(--studio-accent);
+}
+.creative-format strong {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 620;
+  color: #52586b;
+  margin-bottom: 4px;
+}
+.creative-format small {
+  color: #7d8496;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.creative-check {
+  position: absolute;
+  right: 10px;
+  top: 11px;
+  color: #c4c5d0;
+  font-size: 13px;
+}
+.creative-format.is-selected .creative-check {
+  color: #7560cf;
+}
+.creative-preferences {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.7fr) minmax(0, 1.3fr);
+  gap: 12px;
+}
+.creative-preferences label,
+.creative-details label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.creative-preferences input,
+.creative-preferences select {
+  width: 100%;
+  font-size: 11px !important;
+}
+.creative-details {
+  margin-top: 20px;
+}
+.creative-details summary {
+  cursor: pointer;
+  color: #979aab;
+  font-size: 10px;
+  margin-bottom: 14px;
+}
+.creative-details label {
+  margin-top: 14px;
+}
+.creative-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #efeff4;
+}
+.creative-submit strong {
+  font-size: 11px;
+  color: #74798c;
+  font-weight: 550;
+}
+.creative-submit small {
+  display: block;
+  color: #b0b2bf;
+  font-size: 9px;
+  margin-top: 5px;
+}
+.vega-shell .creative-submit button {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-size: 11px;
+  min-height: 43px;
+  padding: 12px 17px;
+}
+.creative-aside {
+  display: grid;
+  gap: 20px;
+}
+.vega-shell .creative-guide {
+  border: 1px solid #e5e0f1;
+  background: linear-gradient(150deg, #efebf9, #f8f6fc 78%);
+  border-radius: 13px;
+  padding: 22px;
+  overflow: hidden;
+  position: relative;
+}
+.creative-guide-art {
+  display: block;
+  font-size: 45px;
+  color: #a493d6;
+  line-height: 1;
+  margin-bottom: 24px;
+  transform: rotate(15deg);
+  width: 50px;
+}
+.creative-guide .vega-eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.9px;
+}
+.vega-shell .creative-guide h2 {
+  font-size: 18px;
+  line-height: 1.45;
+  margin-top: 10px;
+  color: #5e527f;
+  font-weight: 550;
+}
+.vega-shell .creative-guide p {
+  color: #9b93ac;
+  font-size: 10px;
+  line-height: 1.85;
+  margin: 12px 0;
+}
+.creative-guide ol {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  counter-reset: steps;
+}
+.creative-guide li {
+  position: relative;
+  padding: 0 0 22px 28px;
+  counter-increment: steps;
+}
+.creative-guide li:not(:last-child)::after {
+  content: '';
+  width: 1px;
+  height: calc(100% - 18px);
+  background: #d9d1e9;
+  position: absolute;
+  left: 9px;
+  top: 21px;
+}
+.creative-guide li::before {
+  content: counter(steps);
+  font-size: 8px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #d8cfe8;
+  border-radius: 50%;
+  position: absolute;
+  left: 0;
+  top: -3px;
+  color: #9b8ab8;
+}
+.creative-guide li b {
+  font-size: 11px;
+  font-weight: 550;
+  color: #756887;
+}
+.creative-guide li span {
+  display: block;
+  font-size: 9px;
+  color: #aaa2b8;
+  margin-top: 5px;
+}
+.creative-guide p.creative-footnote {
+  font-size: 9px;
+  margin-bottom: 0;
+  border-top: 1px solid #e5dfee;
+  padding-top: 15px;
+}
+.creative-small-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.vega-shell .creative-small-heading h2 {
+  font-size: 12px;
+  margin: 0;
+}
+.vega-shell .creative-small-heading button {
+  border: 0;
+  min-height: 25px;
+  padding: 3px 7px;
+  background: none;
+  color: #9298ac;
+}
+.vega-shell .creative-history {
+  padding: 0 4px;
+}
+.creative-history ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.vega-shell .creative-history li button {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #e9eaf1;
+  border-radius: 0;
+  text-align: left;
+  padding: 13px 0;
+}
+.creative-history strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.55;
+  max-height: 36px;
+  overflow: hidden;
+}
+.creative-history small {
+  display: block;
+  font-size: 9px;
+  color: #a7abba;
+  margin: 5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.creative-history-state {
+  color: #9d91ba;
+  font-size: 8px;
+}
+.state-completed {
+  color: #62a58c;
+}
+.state-failed,
+.state-unknown {
+  color: #b67976;
+}
+.vega-shell .creative-empty {
+  color: #a8adba;
+  font-size: 10px;
+  border: 1px dashed #e0e3ed;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 0;
+}
+.creative-quota {
+  color: #9ea3b3;
+  font-size: 9px;
+  padding: 4px;
+}
+.creative-quota > span {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 10px;
+  color: #8d92a4;
+}
+.creative-quota > strong {
+  font-size: 17px;
+  color: #70798f;
+  font-weight: 550;
+}
+.creative-quota strong small {
+  font-size: 9px;
+  color: #a7abba;
+  font-weight: 400;
+}
+.creative-quota-track {
+  background: #e9eaf2;
+  height: 4px;
+  border-radius: 3px;
+  margin: 11px 0;
+  overflow: hidden;
+}
+.creative-quota-track span {
+  display: block;
+  height: 100%;
+  background: #b7a9df;
+}
+.vega-shell .creative-results {
+  margin-top: 26px;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid var(--studio-line);
+  border-radius: 13px;
+}
+.creative-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.creative-results-header h2 {
+  margin-top: 9px;
+}
+.creative-result-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 10px 0 18px;
+  border-bottom: 1px solid var(--studio-line);
+}
+.vega-shell .creative-result-tabs button {
+  font-size: 10px;
+  min-height: 32px;
+  padding: 7px 10px;
+}
+.vega-shell .creative-result-tabs button[aria-pressed='true'] {
+  color: var(--studio-accent);
+  background: #f0edfc;
+  border-color: #dbd4f4;
+}
+.creative-document-tools {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 0;
+}
+.creative-document-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vega-shell .creative-document-tools button {
+  padding: 6px 9px;
+  font-size: 9px;
+  min-height: 28px;
+}
+.vega-draft-badge {
+  color: #8d83a9;
+  font-size: 9px;
+}
+.creative-document {
+  padding: 20px 12px;
+}
+.creative-prose {
+  color: #4f566b;
+  overflow-wrap: anywhere;
+}
+.vega-shell .creative-prose h2 {
+  margin-top: 8px;
+  font-size: 24px;
+}
+.vega-shell .creative-prose h3 {
+  margin: 30px 0 12px;
+}
+.vega-shell .creative-prose p {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  font-size: 13px;
+  margin: 14px 0;
+}
+.vega-shell .creative-prose pre {
+  background: #f8f9fc;
+  padding: 14px;
+  font: 11px/1.8 monospace;
+  overflow: auto;
+  white-space: pre;
+}
+.vega-shell .creative-document-editor {
+  width: 100%;
+  min-height: 450px;
+  font-size: 13px;
+  padding: 18px;
+}
+.creative-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 10px;
+}
+.creative-save-row > span {
+  margin-right: auto;
+  color: #a18771;
+}
+.vega-shell .creative-footnote {
+  font-size: 10px;
+  color: #a5a8b5;
+  line-height: 1.7;
+}
+.creative-spinner {
+  width: 23px;
+  height: 23px;
+  border: 2px solid #e8e1f8;
+  border-top-color: var(--studio-accent);
+  border-radius: 50%;
+  animation: studio-spin 1s linear infinite;
+}
+.vega-shell .creative-progress {
+  font-size: 12px;
+  color: #979cae;
+}
+.vega-shell .vega-notice {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border: 1px solid #d8e9e0;
+  border-radius: 9px;
+  background: #f0f8f4;
+  color: #507b67;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.vega-shell .vega-notice-error {
+  border-color: #ebd9d7;
+  background: #fbf3f2;
+  color: #a06963;
+}
+.studio-catalog > p {
+  color: #9298a8;
+  margin: 0 0 30px;
+  font-size: 12px;
+}
+.studio-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+.vega-shell .studio-card {
+  padding: 25px;
+  min-height: 170px;
+  text-align: left;
+  position: relative;
+  border-radius: 12px;
+}
+.studio-card-number {
+  font-size: 10px;
+  color: #b4a9d1;
+  letter-spacing: 2px;
+  display: block;
+  margin-bottom: 23px;
+}
+.studio-card strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.vega-shell .studio-card p {
+  font-size: 11px;
+  color: #a3a8b6;
+  margin: 9px 0 0;
+}
+.studio-card-arrow {
+  position: absolute;
+  right: 21px;
+  top: 20px;
+  font-size: 18px;
+  color: #c4bed8;
+}
+.vega-shell .project-content > section {
+  background: #fff;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+.vega-shell .project-content > section section {
+  margin-top: 24px;
+}
+.vega-shell .project-content > section h1,
+.vega-shell .project-content > section h2 {
+  font-size: 23px;
+}
+.vega-shell .project-content > section form {
+  margin: 18px 0;
+  max-width: 760px;
+}
+.vega-shell .project-content > section label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 12px 8px 0;
+  vertical-align: top;
+}
+.vega-shell .project-content > section label:has(input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+}
+.vega-shell .project-content > section button {
+  margin: 3px;
+  font-size: 12px;
+}
+.vega-shell .project-content > section table {
+  width: 100%;
+  font-size: 11px;
+  border-collapse: collapse;
+}
+.vega-shell .project-content > section td,
+.vega-shell .project-content > section th {
+  padding: 10px;
+  border-color: #e8eaf1;
+}
+.vega-shell .vega-projects-home {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 44px 40px;
+}
+.project-list-heading {
+  margin-bottom: 24px;
+}
+.project-list-heading p {
+  color: #959aaa;
+}
+.vega-projects-home > ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+  padding: 0;
+}
+.vega-projects-home > ul li {
+  background: #fff;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  padding: 22px;
+  color: #a5a9b5;
+  font-size: 10px;
+}
+.vega-shell .vega-projects-home > ul li button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 0 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+  color: #596079;
+}
+.vega-shell .vega-projects-home > form,
+.vega-shell .vega-main-account form {
+  background: white;
+  padding: 28px;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  margin: 24px 0;
+  max-width: 600px;
+}
+.vega-shell .vega-main-account {
+  max-width: 1000px;
+  padding: 42px 40px;
+}
+.vega-main-account label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vega-shell .vega-main-account .vega-ai-settings {
+  background: #fff;
+  padding: 32px;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+}
+.vega-shell .vega-ai-settings form {
+  border: 0;
+  padding: 0;
+}
+.vega-shell .vega-main-account p {
+  color: #858c9d;
+  font-size: 13px;
+}
+.vega-shell .vega-main-account section section {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  margin: 20px 0;
+}
+@keyframes studio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (min-width: 1500px) {
+  .creative-format-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .creative-columns {
+    grid-template-columns: minmax(0, 1fr) 265px;
+  }
+  .project-content {
+    padding: 28px 48px 60px;
+  }
+}
+@media (max-width: 1150px) {
+  .creative-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .creative-aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .creative-guide {
+    display: none;
+  }
+  .project-content {
+    padding: 25px;
+  }
+  .project-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .vega-shell .vega-app-header {
+    gap: 14px;
+    padding: 0 24px;
+  }
+  .vega-brand {
+    min-width: 170px;
+  }
+  .vega-profile > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .vega-shell .vega-app-header {
+    min-height: 66px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    gap: 14px;
+    position: static;
+  }
+  .vega-brand {
+    min-width: unset;
+    flex: 1;
+  }
+  .vega-brand strong {
+    font-size: 19px;
+  }
+  .vega-shell .vega-app-header nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .vega-shell .vega-app-header nav button {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .project-workspace {
+    display: block;
+  }
+  .project-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--studio-line);
+    padding: 12px 18px;
+  }
+  .project-identity {
+    padding: 10px 0;
+    margin-bottom: 4px;
+    border-bottom: 0;
+  }
+  .project-sidebar nav {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .vega-shell .project-sidebar nav button {
+    width: auto;
+    font-size: 10px;
+    padding: 8px 9px;
+  }
+  .vega-nav-label,
+  .project-more,
+  .project-sidebar-footer {
+    display: none;
+  }
+  .project-content {
+    padding: 22px 16px 36px;
+  }
+  .project-breadcrumb {
+    margin-bottom: 20px;
+  }
+  .creative-heading {
+    margin-bottom: 23px;
+  }
+  .creative-heading > .vega-status-dot {
+    display: none;
+  }
+  .vega-shell .creative-composer {
+    padding: 20px 16px;
+  }
+  .creative-format-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .creative-step small {
+    display: none;
+  }
+  .creative-preferences {
+    grid-template-columns: 1fr;
+  }
+  .creative-submit {
+    flex-wrap: wrap;
+  }
+  .creative-submit button {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .creative-aside {
+    grid-template-columns: 1fr;
+  }
+  .studio-catalog-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vega-shell .studio-card {
+    padding: 20px 16px;
+  }
+  .vega-projects-home > ul {
+    grid-template-columns: 1fr;
+  }
+  .vega-shell .vega-projects-home,
+  .vega-shell .vega-main-account {
+    padding: 28px 18px;
+  }
+  .vega-shell .vega-main-account .vega-ai-settings {
+    padding: 22px 18px;
+  }
+  .creative-document {
+    padding: 10px 0;
+  }
+  .creative-heading h1 {
+    font-size: 26px;
+  }
+  .creative-results {
+    padding: 20px 16px !important;
+  }
+}
+.vega-shell .creative-brief-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: 30px;
+  color: #22283b;
+  background: #fff;
+  border: 1px solid #e4e2ef;
+  border-radius: 20px;
+  box-shadow: 0 24px 100px #19162b40;
+}
+.vega-shell .creative-source-upload {
+  border: 1px dashed #cbc5eb;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 22px 0;
+  background: #faf9ff;
+}
+.creative-source-upload p,
+.creative-source-upload small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vega-shell .creative-source-upload input[type='file'] {
+  max-width: 100%;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dfe2eb;
+  border-radius: 8px;
+  background: white;
+}
+.creative-source-upload input::file-selector-button {
+  font: inherit;
+  color: #5945c9;
+  background: #eeebff;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.creative-source-upload .creative-step {
+  margin-top: 0;
+}
+.creative-source-upload label {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.creative-source-preview {
+  border-top: 1px solid #e4e2ef;
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.creative-source-preview strong {
+  overflow-wrap: anywhere;
+}
+.creative-source-preview textarea {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+}
+.creative-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brief-sources pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 200px;
+  overflow-y: auto;
+  font: inherit;
+  font-size: 12px;
+  background: #f5f3fc;
+  padding: 12px;
+}
+.creative-brief-dialog::backdrop {
+  background: #171b355c;
+  backdrop-filter: blur(4px);
+}
+.vega-shell .creative-brief-dialog form {
+  margin: 0;
+  padding: 0;
+  background: none;
+  max-width: none;
+}
+.creative-brief-dialog h2 {
+  margin: 10px 0 16px;
+  font-size: 26px;
+}
+.creative-brief-dialog p {
+  line-height: 1.65;
+}
+.brief-dialog-heading,
+.brief-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brief-dialog-heading button {
+  font-size: 24px !important;
+}
+.brief-topic {
+  padding: 16px;
+  margin: 20px 0;
+  background: #f5f3fc;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.creative-brief-dialog label {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.creative-brief-dialog fieldset {
+  border: 1px solid #e4e2ef;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin: 18px 0;
+  min-width: 0;
+}
+.creative-brief-dialog legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+.creative-brief-dialog textarea {
+  width: 100%;
+  resize: vertical;
+}
+.brief-review-list {
+  padding-left: 22px;
+}
+.brief-review-list li {
+  padding: 10px 0;
+}
+.brief-review-list p {
+  margin: 8px 0;
+}
+.brief-dialog-actions {
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .vega-shell .creative-brief-dialog {
+    padding: 20px 16px;
+  }
+  .brief-dialog-actions button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vega-shell * {
+    transition: none !important;
+  }
+  .creative-spinner {
+    animation: none;
+  }
+}

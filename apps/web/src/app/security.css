@@ -30,6 +30,50 @@
 .vega-security p {
   margin: 1rem 0;
 }
+.vega-security nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.vega-ai-settings input[type='password'] {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  font: inherit;
+  background: #f4f4f4;
+  border: 0;
+  border-bottom: 1px solid #8d8d8d;
+}
+.vega-ai-settings input[type='password']:focus {
+  outline: 2px solid #0f62fe;
+  outline-offset: -2px;
+}
+.vega-ai-settings form {
+  max-width: 34rem;
+  padding: 1.5rem 0;
+}
+.vega-ai-settings button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.vega-ai-settings button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vega-ai-settings button:focus-visible {
+  outline: 2px solid #0f62fe;
+  outline-offset: 2px;
+}
+.vega-ai-settings .cds--btn--danger--tertiary {
+  border-color: #da1e28;
+}
 
 .vega-image-editor label {
   display: inline-flex;

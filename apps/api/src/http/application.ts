@@ -40,6 +40,11 @@ import { AppModule } from '../app.module.js';
 import { configureFoundation, httpErrorHandler, notFoundHandler } from './foundation.js';
 import type { IdentityService } from '@vega/application';
 import { configureIdentity } from '../modules/identity/routes.js';
+import { AiCredentials } from '@vega/application';
+import { configureAiCredentials } from '../modules/operations/ai-credentials.routes.js';
+import { CreativeStudio, type CreativeProvider } from '@vega/application';
+import { OpenAiCreativeProvider } from '../adapters/openai-creative.js';
+import { configureCreative } from '../modules/operations/creative.routes.js';
 class FoundationAdapter extends FastifyAdapter {
   override setErrorHandler(): ReturnType<FastifyAdapter['setErrorHandler']> {
     return super.setErrorHandler(httpErrorHandler);
@@ -56,6 +61,9 @@ export async function createApplication(
     webDirectory?: string;
     https?: { key: Buffer; cert: Buffer };
     importParser?: ImportParser;
+    aiCredentialEncryptionKey?: string;
+    enableCreativeGeneration?: boolean;
+    creativeProviderFactory?: (key: string) => CreativeProvider;
   } = { ready: async () => false },
 ) {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -86,6 +94,28 @@ export async function createApplication(
       });
   }
   configureFoundation(app.getHttpAdapter().getInstance(), options);
+  if (options.identity) {
+    const works = new Works(options.contentPool ?? options.identity.pool, options.identity);
+    configureCreative(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new CreativeStudio(
+        works,
+        new AiCredentials(works.projects, options.aiCredentialEncryptionKey),
+        options.creativeProviderFactory ??
+          (options.enableCreativeGeneration ? (key) => new OpenAiCreativeProvider(key) : undefined),
+      ),
+    );
+  }
+  if (options.identity)
+    configureAiCredentials(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new AiCredentials(
+        new Projects(options.contentPool ?? options.identity.pool, options.identity),
+        options.aiCredentialEncryptionKey,
+      ),
+    );
   if (options.identity && options.storage)
     configureVisual(
       app.getHttpAdapter().getInstance(),

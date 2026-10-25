@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { canonicalJson, contentHash, resolveRoute, type ModelRoute } from '@vega/domain';
+import {
+  canonicalJson,
+  contentHash,
+  resolveRoute,
+  planShortForm,
+  type ShortFormPlan,
+  type ModelRoute,
+} from '@vega/domain';
 import type { PoolClient } from '@vega/persistence';
 import { IdentityError, type Actor } from '../../identity/service.js';
 import { Seeds, type SeedInput } from '../../projects/seed/service.js';
@@ -13,6 +20,7 @@ export interface StoryPlan {
   route: ModelRoute;
   seed: { id: string; version: number; hash: string };
   strictMode: boolean;
+  shortForm?: ShortFormPlan;
   proposedFacts: { statement: string; origin: 'user'; status: 'proposed' }[];
   assumptions: { id: string; statement: string; status: 'proposed'; significant: boolean }[];
   proposedCanon: { statement: string; source: 'seed' | 'assumption'; status: 'proposed' }[];
@@ -39,7 +47,8 @@ export class StoryPlans {
     },
   ) {
     const seed = normalizeGenerationSeed(input.seed),
-      sceneCount = input.sceneCount ?? 3,
+      shortForm = seed.brief ? planShortForm(seed.synopsis, seed.brief) : undefined,
+      sceneCount = shortForm ? shortForm.beats.length : (input.sceneCount ?? 3),
       targetWords = input.targetWords ?? 40,
       strictMode = input.strictMode ?? false;
     if (
@@ -72,11 +81,19 @@ export class StoryPlans {
       const facts = (
         [seed.synopsis, seed.world, seed.characters].filter((s) => s?.trim()) as string[]
       ).map((statement) => ({ statement, origin: 'user' as const, status: 'proposed' as const }));
-      const assumptions = [
-        ...(!seed.synopsis.trim() ? ['Plot and ending are unspecified.'] : []),
-        ...(!seed.world?.trim() ? ['World and time period are unspecified.'] : []),
-        ...(!seed.characters?.trim() ? ['Characters and motives are unspecified.'] : []),
-      ].map((statement) => ({
+      const assumptions = (
+        shortForm
+          ? [
+              'Параметры подачи сохранены в плане и могут быть изменены в следующем запросе.',
+              'Хронометраж приблизительный: нужна читка на выбранном языке.',
+              'Утверждения из темы ещё не проверены. Поиск источников не выполнен.',
+            ]
+          : [
+              ...(!seed.synopsis.trim() ? ['Plot and ending are unspecified.'] : []),
+              ...(!seed.world?.trim() ? ['World and time period are unspecified.'] : []),
+              ...(!seed.characters?.trim() ? ['Characters and motives are unspecified.'] : []),
+            ]
+      ).map((statement) => ({
         id: randomUUID(),
         statement,
         status: 'proposed' as const,
@@ -94,15 +111,16 @@ export class StoryPlans {
           hash: contentHash(canonicalJson({ ...seed, origin: 'user' })),
         },
         strictMode,
+        ...(shortForm ? { shortForm } : {}),
         proposedFacts: facts,
         assumptions,
         proposedCanon: [
-          ...facts.map((f) => ({
+          ...(shortForm ? [] : facts).map((f) => ({
             statement: f.statement,
             source: 'seed' as const,
             status: 'proposed' as const,
           })),
-          ...assumptions.map((a) => ({
+          ...(shortForm ? [] : assumptions).map((a) => ({
             statement: a.statement,
             source: 'assumption' as const,
             status: 'proposed' as const,
@@ -111,8 +129,8 @@ export class StoryPlans {
         expectedSceneSet: ids,
         chunks: ids.map((sceneId, i) => ({
           sceneId,
-          heading: `INT. PROPOSED SCENE ${i + 1} - DAY`,
-          targetWords,
+          heading: shortForm?.beats[i]?.heading ?? `INT. PROPOSED SCENE ${i + 1} - DAY`,
+          targetWords: shortForm?.beats[i]?.targetWords ?? targetWords,
           dependsOn: i ? [ids[i - 1]!] : [],
           checkpoint: 'scene:' + sceneId,
         })),

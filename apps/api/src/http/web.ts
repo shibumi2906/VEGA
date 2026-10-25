@@ -16,7 +16,10 @@ export function configureWeb(server: FastifyInstance, directory: string): void {
     '/account/email_change',
   ])
     server.get(url, async (_request, reply) =>
-      reply.type('text/html; charset=utf-8').send(await readFile(resolve(root, 'index.html'))),
+      reply
+        .header('cache-control', 'no-store')
+        .type('text/html; charset=utf-8')
+        .send(await readFile(resolve(root, 'index.html'))),
     );
   server.get<{ Params: { asset: string } }>('/assets/:asset', async (request, reply) => {
     const name = request.params.asset;

@@ -39,6 +39,17 @@ export async function verifyStoryPlans(pool: Pool, identity: IdentityService, ac
   assert.equal((await plans.get(actor, project.id, strict.id)).confirmed_at, null);
   await plans.confirm(actor, project.id, strict.id);
   assert.ok((await plans.get(actor, project.id, strict.id)).confirmed_at);
+  const short = await plans.create(actor, project.id, {
+    seed: {
+      synopsis: 'Уязвимости WordPress, 43% сайтов',
+      brief: { locale: 'ar', style: 'Объясняющий' },
+    },
+  });
+  assert.equal(short.document.shortForm?.brief.locale, 'ar');
+  assert.equal(short.document.shortForm?.research.status, 'not_run');
+  assert.deepEqual(short.document.proposedCanon, []);
+  assert.deepEqual((await plans.get(actor, project.id, short.id)).document, short.document);
+  assert.equal(short.document.chunks[0]!.heading, short.document.shortForm!.beats[0]!.heading);
   await assert.rejects(
     plans.create(actor, project.id, { seed: {}, sceneCount: 0 }),
     /PLAN_INVALID/,
