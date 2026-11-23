@@ -4,6 +4,7 @@ import {
   normalizeCreativeInput,
   validateCreativeOutput,
   creativeFormats,
+  creativeFormatPreferences,
 } from '../../../packages/domain/src/ai/creative.js';
 import { OpenAiCreativeProvider } from '../../../apps/api/dist/adapters/openai-creative.js';
 
@@ -67,12 +68,23 @@ test('OpenAI adapter counts exact payload, caps output including reasoning and d
     );
   }) as typeof fetch;
   const provider = new OpenAiCreativeProvider('sk-synthetic-not-real', request);
-  const input = normalizeCreativeInput({ topic: 'Тема', formats: ['comic'] });
+  const input = normalizeCreativeInput({
+    topic: 'Тема',
+    formats: ['short_video', 'screenplay'],
+    formatPreferences: {
+      short_video: { durationSeconds: 30, audience: 'Shorts' },
+      screenplay: { durationSeconds: 600, audience: 'Сериал' },
+    },
+  });
   assert.equal(await provider.count(input), 123);
   const response = await provider.generate(input, 5000, 'request-test');
   assert.equal(response.outputTokens, 456);
   assert.equal(response.complete, true);
   assert.equal(calls[0]!.body.input, calls[1]!.body.input);
+  const sent = JSON.parse(calls[1]!.body.input as string);
+  assert.equal(sent.formatPreferences.short_video.durationSeconds, 30);
+  assert.equal(sent.formatPreferences.screenplay.durationSeconds, 600);
+  assert.match(String(calls[1]!.body.instructions), /override the shared defaults/);
   assert.deepEqual(calls[1]!.body.tools, []);
   assert.equal(calls[1]!.body.tool_choice, 'none');
   assert.equal(calls[1]!.body.max_output_tokens, 5000);
@@ -81,18 +93,22 @@ test('OpenAI adapter counts exact payload, caps output including reasoning and d
 });
 test('OpenAI adapter distinguishes known denial from unknown billing and never exposes secrets', async () => {
   const input = normalizeCreativeInput({ topic: 'Тема', formats: ['book'] });
-  for (const [status, uncertain] of [
-    [401, false],
-    [429, false],
-    [500, true],
+  for (const [status, uncertain, upstream, expected] of [
+    [401, false, null, 'OPENAI_KEY_REJECTED'],
+    [429, false, null, 'OPENAI_QUOTA_OR_RATE_LIMIT'],
+    [429, false, 'credit_balance_exhausted', 'OPENAI_CREDIT_BALANCE_EXHAUSTED'],
+    [429, false, 'project_spend_limit_exceeded', 'OPENAI_SPEND_LIMIT'],
+    [429, false, 'rate_limit_exceeded', 'OPENAI_RATE_LIMIT'],
+    [500, true, null, 'OPENAI_REQUEST_FAILED'],
   ] as const) {
-    const provider = new OpenAiCreativeProvider(
-      'secret-must-not-leak',
-      (async () => new Response('secret-must-not-leak', { status })) as typeof fetch,
+    const provider = new OpenAiCreativeProvider('secret-must-not-leak', async () =>
+      upstream
+        ? Response.json({ error: { code: upstream, message: 'secret-must-not-leak' } }, { status })
+        : new Response('secret-must-not-leak', { status }),
     );
     await assert.rejects(provider.generate(input, 1000, 'x'), (error: unknown) => {
       assert.ok(error instanceof Error);
-      assert.ok(!error.message.includes('secret-must-not-leak'));
+      assert.equal(error.message, expected);
       return (error as { uncertain?: boolean }).uncertain === uncertain;
     });
   }
@@ -113,4 +129,55 @@ test('provider timeout keeps billing uncertain and does not retry', async () => 
     },
   );
   assert.equal(calls, 1);
+});
+
+test('format preferences keep independent durations and audiences with legacy fallback', () => {
+  const input = normalizeCreativeInput({
+    topic: 'Сериал и ролик',
+    formats: ['short_video', 'screenplay'],
+    durationSeconds: 45,
+    formatPreferences: {
+      short_video: { durationSeconds: 30, audience: ' Shorts ' },
+      screenplay: { durationSeconds: 600, style: 'Драма', goal: 'Завершённая серия' },
+    },
+  });
+  assert.equal(creativeFormatPreferences(input, 'short_video').durationSeconds, 30);
+  assert.equal(creativeFormatPreferences(input, 'screenplay').durationSeconds, 600);
+  assert.equal(creativeFormatPreferences(input, 'short_video').audience, 'Shorts');
+  assert.equal(
+    creativeFormatPreferences(
+      normalizeCreativeInput({
+        topic: 'Старое задание',
+        formats: ['screenplay'],
+        durationSeconds: 600,
+      }),
+      'screenplay',
+    ).durationSeconds,
+    600,
+  );
+  for (const formatPreferences of [
+    null,
+    [],
+    { book: { style: 'X' } },
+    { screenplay: [] },
+    { screenplay: { durationSeconds: 0 } },
+    { screenplay: { durationSeconds: 30.5 } },
+    { screenplay: { durationSeconds: 3601 } },
+    { screenplay: { audience: ' ' } },
+    { screenplay: { style: 'X'.repeat(2001) } },
+    { screenplay: { unknown: true } },
+  ])
+    assert.throws(
+      () => normalizeCreativeInput({ topic: 'X', formats: ['screenplay'], formatPreferences }),
+      /INPUT_INVALID/,
+    );
+  assert.throws(
+    () =>
+      normalizeCreativeInput({
+        topic: 'X',
+        formats: ['comic'],
+        formatPreferences: { comic: { durationSeconds: 600 } },
+      }),
+    /INPUT_INVALID/,
+  );
 });

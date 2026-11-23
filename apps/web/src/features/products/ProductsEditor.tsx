@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError, stateLabel } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
@@ -491,6 +492,19 @@ export function ProductsEditor({ projectId, csrf }: { projectId: string; csrf: s
         <p>{ui('ui.d0ffd53705ca')}</p>
       </fieldset>
       <p role="status">{message}</p>
+      {row && draft && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'product', id: row.id }}
+          currentDocument={draft}
+          onSaved={async (ref) => {
+            await open(ref.id);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

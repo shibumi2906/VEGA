@@ -8,6 +8,7 @@ import {
 import { Education, EducationGeneration } from '../../packages/application/dist/index.js';
 import { Coloring, ColoringGeneration } from '../../packages/application/dist/index.js';
 import { ChromeStudioRenderer } from '../../apps/worker/src/adapters/studio-export.js';
+import { GeminiImages } from '../../apps/worker/src/adapters/gemini-image.js';
 import { ComicExports, Comics } from '../../packages/application/dist/index.js';
 import { S3Storage } from '../../packages/platform/src/index.js';
 import { localEnvironment } from '../dev/services.mjs';
@@ -33,6 +34,7 @@ import {
   Books,
   BookExports,
   VisualGeneration,
+  AiCredentials,
   VisualBibles,
   Assets,
   Rights,
@@ -224,7 +226,18 @@ try {
             localEnvironment().VEGA_OBJECT_PASSWORD!,
           ),
         );
-        await new VisualGeneration(batchAi, new VisualBibles(new Rights(uploads))).execute(actor, {
+        await new VisualGeneration(
+          batchAi,
+          new VisualBibles(new Rights(uploads)),
+          undefined,
+          undefined,
+          new AiCredentials(
+            batchAi.works.projects,
+            readFileSync('var/dev/ai-credential-key', 'utf8'),
+            'gemini',
+          ),
+          (key) => new GeminiImages(key),
+        ).execute(actor, {
           id: job.id,
           workerId: job.lease_owner!,
           token: job.fencing_token,

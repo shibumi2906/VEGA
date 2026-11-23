@@ -19,10 +19,10 @@ export interface ModelRoute {
   model: {
     id: string;
     version: string;
-    provider: 'fake';
-    region: 'local';
+    provider: 'fake' | 'gemini';
+    region: 'local' | 'google-api';
     dataClasses: readonly string[];
-    fake: true;
+    fake: boolean;
   };
   prompt: { id: string; version: number; system: string };
   price: { id: string; version: number; currency: 'USD'; microsPerUnit: number };
@@ -30,6 +30,34 @@ export interface ModelRoute {
   maxUnits: number;
   maxRetries: number;
 }
+export const geminiImageRoute: ModelRoute = {
+  id: 'image.variant-gemini-1',
+  version: 2,
+  capability: 'image.variant',
+  model: {
+    id: 'gemini-3.1-flash-image',
+    version: 'gemini-3.1-flash-image',
+    provider: 'gemini',
+    region: 'google-api',
+    dataClasses: ['internal'],
+    fake: false,
+  },
+  prompt: {
+    id: 'visual-illustration',
+    version: 1,
+    system:
+      'Create one illustration using only the requested brief and the supplied visual references.',
+  },
+  price: {
+    id: 'gemini-3.1-flash-image-standard-usd',
+    version: 2,
+    currency: 'USD',
+    microsPerUnit: 250000,
+  },
+  eval: { id: 'gemini-image-acceptance', version: 1, corpus: 'vega-illustration-pilot' },
+  maxUnits: 1,
+  maxRetries: 0,
+};
 export const modelRoutes: readonly ModelRoute[] = Object.freeze(
   aiCapabilities.flatMap((capability) =>
     [1, 2].map((version) =>
@@ -76,7 +104,10 @@ for (const route of modelRoutes)
 export function resolveRoute(id: string, capability: string): ModelRoute {
   if (!(aiCapabilities as readonly string[]).includes(capability))
     throw new Error('AI_CAPABILITY_UNKNOWN');
-  const route = modelRoutes.find((r) => r.id === id && r.capability === capability);
+  const route =
+    id === geminiImageRoute.id && capability === geminiImageRoute.capability
+      ? geminiImageRoute
+      : modelRoutes.find((r) => r.id === id && r.capability === capability);
   if (!route) throw new Error('AI_ROUTE_UNKNOWN');
   return structuredClone(route);
 }

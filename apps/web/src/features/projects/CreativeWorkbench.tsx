@@ -9,8 +9,12 @@ import { shortFormLocales } from '@vega/domain/short-form';
 import { textRequest } from '../collaboration/TextWorkspace';
 import { CreativeBriefDialog } from './CreativeBriefDialog';
 import { CreativeSourceUpload } from './CreativeSourceUpload';
+import { SerialTaskFields } from './SerialTaskFields';
+import { CreativeRevisionPanel, type EditableArtifact } from './CreativeRevisionPanel';
+import { CreativeMemoryPanel } from './CreativeMemoryPanel';
+import { ComicIllustrations } from '../comics/pages/ComicIllustrations';
 
-interface ResultArtifact {
+interface ResultArtifact extends EditableArtifact {
   workId: string;
   format: CreativeFormat;
   title: string;
@@ -26,11 +30,17 @@ interface Result {
   outputTokens: number;
   updatedAt?: string;
   artifacts: ResultArtifact[];
+  contextStale?: boolean;
+  context?: {
+    hash: string;
+    entries: { id: string; version: number; payload: { subject: string; value: string } }[];
+  };
 }
 interface Info {
   enabled: boolean;
   configured: boolean;
   model: string;
+  dailyLimitEnabled?: boolean;
   quota: { limit: number; used: number; reserved: number; remaining: number; reset: string };
   items: {
     id: string;
@@ -42,6 +52,13 @@ interface Info {
   }[];
 }
 const errors: Record<string, string> = {
+  SERIAL_PREVIOUS_EPISODE_REQUIRED: 'Сначала создайте предыдущую серию этого сезона и ветки.',
+  SERIAL_PREVIOUS_SEASON_REQUIRED: 'Сначала создайте предыдущий сезон этой ветки.',
+  SERIAL_PREVIOUS_EPISODE_MEMORY_REQUIRED:
+    'Утвердите предыдущие серии и подтвердите их память перед продолжением.',
+  SERIAL_EPISODE_EXISTS: 'Эта серия уже создана. Откройте её в истории для доработки.',
+  SERIAL_CONTEXT_REQUIRES_REVIEW:
+    'Память истории слишком велика для запроса. Пересмотрите записи перед продолжением.',
   SESSION_REQUIRED:
     'Сессия входа отсутствует. Обновите страницу и войдите снова; сохранённые работы останутся в проекте.',
   SESSION_EXPIRED:
@@ -58,6 +75,14 @@ const errors: Record<string, string> = {
   OPENAI_MODEL_UNAVAILABLE: 'Выбранная модель недоступна в API этого проекта.',
   OPENAI_QUOTA_OR_RATE_LIMIT:
     'OpenAI ограничил запрос: проверьте доступный баланс или повторите позднее.',
+  OPENAI_CREDIT_BALANCE_EXHAUSTED:
+    'Закончились кредиты OpenAI API. Пополните баланс в Billing и повторите запуск.',
+  OPENAI_BILLING_OR_USAGE_LIMIT:
+    'OpenAI не принял запрос из-за состояния оплаты или квоты API. Проверьте Billing и Limits в аккаунте, которому принадлежит ключ.',
+  OPENAI_SPEND_LIMIT:
+    'Достигнут лимит расходов OpenAI API. Проверьте Limits проекта и организации.',
+  OPENAI_RATE_LIMIT:
+    'OpenAI временно ограничил частоту запросов. Подождите немного и повторите запуск.',
   OPENAI_CONNECTION_FAILED:
     'Ответ провайдера не получен. Автоматический платный повтор не выполнялся.',
   OPENAI_REQUEST_TIMEOUT:
@@ -132,6 +157,7 @@ export function CreativeWorkbench({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const base = `/v1/projects/${projectId}/creative`;
+  const sourceFileInput = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState<CreativeInput>({
     ...creativeDefaults,
     topic: '',
@@ -145,6 +171,8 @@ export function CreativeWorkbench({
   const [artifactId, setArtifactId] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState(false);
+  const [refinementDirty, setRefinementDirty] = useState(false);
+  const [memoryDirty, setMemoryDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [clarifying, setClarifying] = useState(false);
   const [extractingSource, setExtractingSource] = useState(false);
@@ -209,7 +237,18 @@ export function CreativeWorkbench({
     !!selectedId &&
     (!result || ['queued', 'counting', 'sending', 'received'].includes(result.state));
   const artifact = result?.artifacts.find((a) => a.workId === artifactId);
-  const dirty = Object.keys(drafts).length > 0;
+  const manualDirty = Object.keys(drafts).length > 0;
+  const dirty = manualDirty || refinementDirty || memoryDirty;
+  useEffect(() => {
+    const guard = (event: BeforeUnloadEvent) => {
+      if (dirty) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+    addEventListener('beforeunload', guard);
+    return () => removeEventListener('beforeunload', guard);
+  }, [dirty]);
   useEffect(() => {
     onDirtyChange(dirty);
   }, [dirty, onDirtyChange]);
@@ -306,12 +345,22 @@ export function CreativeWorkbench({
               placeholder="О чём рассказать? Опишите тему, сюжет или результат, который хотите получить…"
             />
             <CreativeSourceUpload
+              fileInputRef={sourceFileInput}
               projectId={projectId}
               csrf={csrf}
               sourceText={input.sourceText}
               onApply={(sourceText) => setInput({ ...input, sourceText })}
               onBusyChange={setExtractingSource}
               onPreviewChange={setPendingSource}
+            />
+            <SerialTaskFields
+              onAttachSource={() => sourceFileInput.current?.click()}
+              sourceBusy={extractingSource}
+              key={projectId}
+              projectId={projectId}
+              csrf={csrf}
+              input={input}
+              onChange={setInput}
             />
             <div className="creative-step">
               <span>02</span>
@@ -401,16 +450,6 @@ export function CreativeWorkbench({
                   />
                 </label>
               </div>
-              <label>
-                Хронометраж аудио / видео, секунд
-                <input
-                  type="number"
-                  min={5}
-                  max={3600}
-                  value={input.durationSeconds}
-                  onChange={(e) => setInput({ ...input, durationSeconds: Number(e.target.value) })}
-                />
-              </label>
               <label>
                 Исходный текст или ваши заметки
                 <textarea
@@ -530,8 +569,24 @@ export function CreativeWorkbench({
                   </div>
                   {artifact && (
                     <>
+                      {artifact.format === 'comic' && <h3>1. Сценарий комикса</h3>}
+                      {result.contextStale && (
+                        <p role="alert">
+                          Память, использованная при создании, изменилась. Проверьте связанные серии
+                          и материалы перед новым утверждением и выпуском.
+                        </p>
+                      )}
                       <div className="creative-document-tools">
-                        <span className="vega-draft-badge">Черновик · {result.input.locale}</span>
+                        <span className="vega-draft-badge">
+                          {artifact.workState === 'approved'
+                            ? 'Утверждено'
+                            : artifact.workState === 'editing'
+                              ? 'На редактуре'
+                              : artifact.workState === 'released'
+                                ? 'Выпущено'
+                                : 'Черновик'}{' '}
+                          · {result.input.locale}
+                        </span>
                         <div>
                           <button onClick={() => setEditing(!editing)}>
                             {editing ? 'Просмотр' : 'Редактировать'}
@@ -614,10 +669,57 @@ export function CreativeWorkbench({
                           </button>
                         </div>
                       )}
+                      {artifact.format === 'comic' && (
+                        <ComicIllustrations
+                          key={artifact.revisionId}
+                          projectId={projectId}
+                          workId={artifact.workId}
+                          revisionId={artifact.revisionId}
+                          csrf={csrf}
+                          disabled={dirty}
+                        />
+                      )}
                       <p className="creative-footnote">
                         Автоматический поиск источников не запускался. Проверьте отмеченные
                         утверждения перед выпуском.
                       </p>
+                      <CreativeRevisionPanel
+                        key={artifact.workId}
+                        projectId={projectId}
+                        requestId={selectedId}
+                        csrf={csrf}
+                        input={result.input}
+                        artifact={artifact}
+                        disabled={manualDirty || memoryDirty || busy || generating}
+                        onDirtyChange={setRefinementDirty}
+                        onChange={async () => {
+                          setResult(await textRequest(base + '/' + selectedId, csrf));
+                        }}
+                      />
+                      {artifact.sourceNodeId && (
+                        <CreativeMemoryPanel
+                          key={artifact.workId + 'memory'}
+                          projectId={projectId}
+                          requestId={selectedId}
+                          csrf={csrf}
+                          input={result.input}
+                          artifact={artifact}
+                          disabled={manualDirty || refinementDirty || busy || generating}
+                          onDirtyChange={setMemoryDirty}
+                        />
+                      )}
+                      {!!(artifact.context ?? result.context)?.entries.length && (
+                        <details>
+                          <summary>Правила и память, использованные при создании</summary>
+                          <ul>
+                            {(artifact.context ?? result.context)!.entries.map((e) => (
+                              <li key={e.id}>
+                                {e.payload.subject}: {e.payload.value} · v{e.version}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
                     </>
                   )}
                 </>
@@ -710,7 +812,7 @@ export function CreativeWorkbench({
               </ul>
             )}
           </section>
-          {info && (
+          {info && info.dailyLimitEnabled !== false && (
             <div className="creative-quota">
               <span>GPT‑6.1 Sol</span>
               <strong>

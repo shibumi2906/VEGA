@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-25",
+  "change": "Independent clarification and preferences for each selected creative format",
+  "paid_model_calls": 0,
+  "checks": [
+    {
+      "command": "domain/application/API/web builds",
+      "result": "PASS"
+    },
+    {
+      "command": "tsx --test creative.test.ts creative-studio.test.ts creative-evolution.test.ts",
+      "result": "PASS",
+      "tests": 7
+    },
+    {
+      "command": "tsx --test --test-name-pattern 177-185|creative-studio tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 2,
+      "database": "vega_test"
+    },
+    {
+      "command": "targeted eslint/prettier + tsc tools + docs checker + git diff --check",
+      "result": "PASS"
+    }
+  ],
+  "covered": [
+    "short_video 60s and screenplay 600s in one UI request",
+    "independent audience/goal/style and scope per format",
+    "review/back preserves both durations",
+    "non-timed comic has no duration question",
+    "normalizer rejects unselected formats/invalid durations/unknown preferences",
+    "provider receives independent preferences in identical count/generate payloads",
+    "saved preferences survive database request read",
+    "single artifact refinement filters preferences to its format",
+    "legacy durationSeconds remains a fallback"
+  ]
+}

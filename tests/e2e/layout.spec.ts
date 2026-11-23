@@ -41,7 +41,7 @@ export async function verifyLayoutEditor(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=layout');
     const section = page.getByTestId('layout-editor');
     await section.getByLabel('Открыть макет', { exact: true }).selectOption(f.row.id);
     await expect(section.getByLabel('Позиция X, мм', { exact: true })).toHaveValue('10');

@@ -14,7 +14,8 @@ export async function verifyAiCredentialStorage(
   actor: Actor,
 ) {
   const { works, project } = await aiFixture(pool, identity, actor);
-  const service = new AiCredentials(works.projects, randomBytes(32).toString('hex'));
+  const encryption = randomBytes(32).toString('hex');
+  const service = new AiCredentials(works.projects, encryption);
   const initial = await service.status(actor);
   const key = 'sk-proj-' + 'synthetic-postgres-only'.repeat(3);
   const saved = await service.save(actor, key, initial.version);
@@ -27,6 +28,25 @@ export async function verifyAiCredentialStorage(
   assert.notEqual(stored.rows[0].encrypted_key, key);
   assert.ok(stored.rows[0].encrypted_key.startsWith('v1:'));
   assert.equal(await service.loadForGeneration(actor, project.id), key);
+  const gemini = new AiCredentials(works.projects, encryption, 'gemini');
+  const geminiKey = 'AQ.syntheticGeminiKeyForPostgresOnly';
+  await assert.rejects(
+    gemini.save(actor, geminiKey + ' extra text', 0, project.id),
+    /GEMINI_API_KEY_INVALID/,
+  );
+  const geminiSaved = await gemini.save(actor, ` ${geminiKey} `, 0, project.id);
+  assert.equal((await gemini.status(actor)).configured, true);
+  assert.equal(geminiSaved.projectId, project.id);
+  assert.equal(await gemini.loadForGeneration(actor, project.id), geminiKey);
+  assert.equal(await service.loadForGeneration(actor, project.id), key);
+  assert.equal(JSON.stringify(geminiSaved).includes(geminiKey), false);
+  const otherProject = (await aiFixture(pool, identity, actor)).project;
+  await assert.rejects(
+    gemini.loadForGeneration(actor, otherProject.id),
+    /GEMINI_PROJECT_NOT_APPROVED/,
+  );
+  await gemini.remove(actor, geminiSaved.version);
+  await assert.rejects(gemini.loadForGeneration(actor, project.id), /GEMINI_PROJECT_NOT_APPROVED/);
   await assert.rejects(service.save(actor, key, initial.version), /VERSION_CONFLICT/);
   const otherTenant = await works.projects.run({ ...actor, organizationId: randomUUID() }, (c) =>
     c.query('SELECT encrypted_key FROM ai_credentials'),

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import * as Y from 'yjs';
+import { canonicalJson, type SnapshotNode } from '@vega/domain';
 import { restoreText, validateTextState, type WorkScope } from '@vega/persistence';
 import { type Actor, IdentityError } from '../identity/service.js';
 import { WorkingDocuments, type WorkingDocument } from '../works/documents.js';
@@ -15,6 +16,102 @@ export interface TextRequest {
 export class Collaboration {
   readonly ownerId = randomUUID();
   constructor(readonly works: Works) {}
+  /** Server-authored text proposal, under the same document/state locks as peer updates.
+   * Keeps the current room owner, fencing token, epoch and Yjs history intact. */
+  applyNativeSnapshot(
+    actor: Actor,
+    scope: WorkScope,
+    expectedHead: string,
+    before: SnapshotNode[],
+    after: SnapshotNode[],
+  ) {
+    return this.works.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.works.projects.loadActive(c, actor, scope.projectId, 'works.write');
+        await this.works.authorize(c, actor, scope, true);
+        const work = await this.works.lockWork(c, scope);
+        if (!['working', 'editing'].includes(work.state))
+          throw new IdentityError(409, 'NEW_DRAFT_REQUIRED');
+        const d = (
+          await c.query<
+            WorkingDocument & {
+              state: Buffer;
+              state_epoch: string;
+              sequence: number;
+              fencing_token: string;
+            }
+          >(
+            'SELECT d.id,d.epoch,d.version,d.nodes,s.state,s.epoch AS state_epoch,s.sequence,s.fencing_token FROM working_documents d JOIN collaboration_state s ON s.document_id=d.id WHERE d.organization_id=$1 AND d.project_id=$2 AND d.work_id=$3 AND d.branch_id=$4 FOR UPDATE OF d,s',
+            [scope.organizationId, scope.projectId, scope.workId, scope.branchId],
+          )
+        ).rows[0];
+        if (!d || d.epoch !== d.state_epoch)
+          throw new IdentityError(409, 'NATIVE_COLLABORATIVE_EPOCH_STALE');
+        const sorted = (nodes: SnapshotNode[]) =>
+          nodes.slice().sort((a, b) => a.id.localeCompare(b.id));
+        if (canonicalJson(sorted(d.nodes)) !== canonicalJson(sorted(before)))
+          throw new IdentityError(409, 'NATIVE_SNAPSHOT_REQUIRED');
+        const structure = (nodes: SnapshotNode[]) =>
+          sorted(nodes).map((n) => ({
+            id: n.id,
+            kind: n.kind,
+            parentId: n.parentId,
+            position: n.position,
+          }));
+        if (canonicalJson(structure(before)) !== canonicalJson(structure(after)))
+          throw new IdentityError(409, 'NATIVE_COLLABORATIVE_STRUCTURE');
+        const doc = restoreText(
+          d.state,
+          d.nodes.map((n) => n.id),
+        );
+        try {
+          for (const n of d.nodes)
+            if (doc.getText(n.id).toString() !== (n.text ?? ''))
+              throw new IdentityError(409, 'NATIVE_SNAPSHOT_REQUIRED');
+          doc.transact(() => {
+            for (const n of after) {
+              const text = doc.getText(n.id),
+                value = n.text ?? '';
+              if (text.toString() !== value) {
+                text.delete(0, text.length);
+                text.insert(0, value);
+              }
+            }
+          });
+          const state = Buffer.from(Y.encodeStateAsUpdate(doc)),
+            sequence = d.sequence + 1;
+          const revision = await this.works.save(actor, scope, expectedHead, after);
+          await c.query('UPDATE working_documents SET nodes=$2,version=version+1 WHERE id=$1', [
+            d.id,
+            JSON.stringify(after),
+          ]);
+          await c.query(
+            'UPDATE collaboration_state SET state=$2,sequence=$3 WHERE document_id=$1',
+            [d.id, state, sequence],
+          );
+          await c.query(
+            'INSERT INTO collaboration_checkpoints(organization_id,project_id,work_id,document_id,epoch,sequence,revision_id,state,fencing_token,actor_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+            [
+              scope.organizationId,
+              scope.projectId,
+              scope.workId,
+              d.id,
+              d.epoch,
+              sequence,
+              revision.id,
+              state,
+              d.fencing_token,
+              actor.userId,
+            ],
+          );
+          return revision;
+        } finally {
+          doc.destroy();
+        }
+      },
+    );
+  }
   async exchange(actor: Actor, scope: WorkScope, input: TextRequest) {
     if (
       !uuid.test(input.documentId) ||

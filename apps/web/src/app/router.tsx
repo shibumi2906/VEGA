@@ -16,6 +16,9 @@ const entryToken = new URLSearchParams(location.hash.slice(1)).get('token') ?? '
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 type Device = { id: string; device_label: string; last_seen_at: string };
 export function Router() {
+  const [credentialProvider, setCredentialProvider] = useState<'openai' | 'gemini'>(
+    new URLSearchParams(location.search).get('provider') === 'gemini' ? 'gemini' : 'openai',
+  );
   const [tab, setTab] = useState<'security' | 'projects' | 'admin'>(
     new URLSearchParams(location.search).get('view') === 'admin'
       ? 'admin'
@@ -118,13 +121,13 @@ export function Router() {
             >
               {ui('ui.5029f02d0a94')}
             </Button>
-            {session.role === 'admin' && (
+            {(session.localWorkspace || session.role === 'admin') && (
               <Button
                 kind="ghost"
                 aria-current={tab === 'admin' ? 'page' : undefined}
                 onClick={() => navigate('admin')}
               >
-                Администрирование
+                {session.localWorkspace ? 'Настройки ИИ' : 'Администрирование'}
               </Button>
             )}
           </nav>
@@ -132,11 +135,13 @@ export function Router() {
         <div className="vega-profile">
           <span className="vega-profile-avatar">{session ? 'A' : 'V'}</span>
           <span>
-            {session?.role === 'admin'
-              ? 'Администратор'
-              : session
-                ? 'Участник'
-                : 'Творческая студия'}
+            {session?.localWorkspace
+              ? 'Личная студия'
+              : session?.role === 'admin'
+                ? 'Администратор'
+                : session
+                  ? 'Участник'
+                  : 'Творческая студия'}
           </span>
         </div>
       </header>
@@ -144,8 +149,31 @@ export function Router() {
         id="main"
         className={session && tab === 'projects' ? 'vega-main-workspace' : 'vega-main-account'}
       >
-        {session?.role === 'admin' && tab === 'admin' ? (
-          <OpenAiSettings key={session.userId} csrf={session.csrfToken} />
+        {session && (session.localWorkspace || session.role === 'admin') && tab === 'admin' ? (
+          <>
+            <nav aria-label="Провайдеры ИИ">
+              <Button
+                kind="ghost"
+                aria-pressed={credentialProvider === 'openai'}
+                onClick={() => setCredentialProvider('openai')}
+              >
+                OpenAI
+              </Button>
+              <Button
+                kind="ghost"
+                aria-pressed={credentialProvider === 'gemini'}
+                onClick={() => setCredentialProvider('gemini')}
+              >
+                Gemini
+              </Button>
+            </nav>
+            <OpenAiSettings
+              key={session.userId + credentialProvider}
+              csrf={session.csrfToken}
+              provider={credentialProvider}
+              localWorkspace={session.localWorkspace === true}
+            />
+          </>
         ) : session && tab === 'projects' ? (
           <ProjectsScreen session={session} />
         ) : (
@@ -391,7 +419,8 @@ export function Router() {
                         {ui('ui.33793fd8f9bf')}
                       </Button>
                     )}
-                    {session.role === 'admin' &&
+                    {!session.localWorkspace &&
+                      session.role === 'admin' &&
                       form(
                         'Пригласить участника',
                         <Input name="inviteEmail" label={ui('ui.b7e8ca09e2ec')} type="email" />,

@@ -10,6 +10,7 @@ import { configureColoring } from './coloring.routes.js';
 import type { FastifyInstance } from 'fastify';
 import {
   VisualBibles,
+  AiCredentials,
   ImageEdits,
   VisualGeneration,
   AiService,
@@ -17,13 +18,18 @@ import {
   Comics,
   ComicGeneration,
   ComicExports,
+  IdentityError,
   type IdentityService,
 } from '@vega/application';
 import { privateRoutes } from '../../http/private-routes.js';
+import { randomUUID } from 'node:crypto';
+import type { GeminiImageProvider } from '@vega/application';
 export function configureVisual(
   server: FastifyInstance,
   identity: IdentityService,
   bibles: VisualBibles,
+  encryptionKey?: string,
+  geminiFactory?: (key: string) => GeminiImageProvider,
 ) {
   configureColoring(server, identity, bibles);
   configureProducts(server, identity, bibles);
@@ -38,7 +44,22 @@ export function configureVisual(
   const generation = new VisualGeneration(
     new AiService(new Works(bibles.projects.pool, bibles.projects.identity)),
     bibles,
+    undefined,
+    process.env.VEGA_GEMINI_APPROVED_PROJECT,
+    new AiCredentials(bibles.projects, encryptionKey, 'gemini'),
+    geminiFactory,
   );
+  async function runGemini(actor: Parameters<VisualGeneration['create']>[0], id: string) {
+    const job = await generation.ai.jobs.claim(actor, randomUUID(), 60000, id);
+    if (job)
+      await generation.execute(actor, { id, workerId: job.lease_owner!, token: job.fencing_token });
+  }
+  const startGemini = (actor: Parameters<VisualGeneration['create']>[0], id: string) => {
+    if (geminiFactory)
+      void runGemini(actor, id).catch(() => {
+        server.log.error({ jobId: id }, 'Gemini job execution interrupted');
+      });
+  };
   const comics = new Comics(bibles);
   const comicGeneration = new ComicGeneration(comics, generation);
   const route = privateRoutes(server, identity),
@@ -59,6 +80,46 @@ export function configureVisual(
     },
     base = '/v1/projects/:projectId/visual';
   const project = (r: { params: unknown }) => (r.params as { projectId: string }).projectId;
+  const comicScript = '/v1/projects/:projectId/creative/comics/:id/illustrations/:revisionId';
+  const comicScriptParams = {
+    type: 'object',
+    required: ['projectId', 'id', 'revisionId'],
+    properties: { projectId: uuid, id: uuid, revisionId: uuid },
+    additionalProperties: false,
+  };
+  route('GET', comicScript, { params: comicScriptParams }, (a, _b, id, r) =>
+    comicGeneration.illustrations(
+      a,
+      project(r),
+      id,
+      (r.params as { revisionId: string }).revisionId,
+    ),
+  );
+  route(
+    'POST',
+    comicScript,
+    {
+      params: comicScriptParams,
+      body: {
+        type: 'object',
+        required: ['panelIndex'],
+        additionalProperties: false,
+        properties: { panelIndex: { type: 'integer', minimum: 0 } },
+      },
+    },
+    async (a, b, id, r) => {
+      if (!geminiFactory) throw new IdentityError(503, 'GEMINI_GENERATION_DISABLED');
+      const job = await comicGeneration.illustrate(
+        a,
+        project(r),
+        id,
+        (r.params as { revisionId: string }).revisionId,
+        b.panelIndex as number,
+      );
+      startGemini(a, job.id);
+      return job;
+    },
+  );
   const comicExports = new ComicExports(comics);
   route(
     'POST',
@@ -212,11 +273,29 @@ export function configureVisual(
           maskEditId: { anyOf: [uuid, { type: 'null' }] },
           quoteId: uuid,
           seed: { type: 'integer', minimum: 0, maximum: 2147483647 },
+          gemini: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['prompt', 'mode', 'size', 'referenceIds'],
+            properties: {
+              prompt: { type: 'string', minLength: 1, maxLength: 3000 },
+              mode: { enum: ['generate', 'edit'] },
+              size: { enum: ['1K', '2K'] },
+              referenceIds: { type: 'array', items: uuid, maxItems: 2, uniqueItems: true },
+            },
+          },
         },
       },
     },
-    (a, b, _id, r) =>
-      generation.create(a, project(r), b as unknown as Parameters<VisualGeneration['create']>[2]),
+    async (a, b, _id, r) => {
+      const result = await generation.create(
+        a,
+        project(r),
+        b as unknown as Parameters<VisualGeneration['create']>[2],
+      );
+      if (!result.fake) startGemini(a, result.id);
+      return result;
+    },
   );
   route('GET', base + '/proposals/:id', { params: idParams }, async (a, _b, id, r) => {
     const p = await generation.get(a, id);

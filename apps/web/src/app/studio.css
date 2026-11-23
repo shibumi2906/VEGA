@@ -1395,3 +1395,41 @@
     animation: none;
   }
 }
+.creative-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.creative-comparison pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 400px;
+  overflow: auto;
+}
+.creative-memory-entry {
+  border-bottom: 1px solid #dce0e5;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.native-field-list {
+  max-height: 320px;
+  overflow: auto;
+}
+.native-field-list label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  border-bottom: 1px solid #dce0e5;
+  padding: 8px;
+}
+.native-field-list label span {
+  grid-column: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.native-refinement pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+}

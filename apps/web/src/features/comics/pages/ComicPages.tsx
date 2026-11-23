@@ -1,8 +1,10 @@
+import { NativeRefinementPanel } from '../../projects/NativeRefinementPanel';
 import { operatorError, stateLabel } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { LetteringEditor, type TextLayer } from '../lettering/LetteringEditor';
 import { useEffect, useState } from 'react';
 import { textRequest } from '../../collaboration/TextWorkspace';
+import { paperSizesMm } from '@vega/domain/releases/profiles';
 type Panel = {
   id: string;
   x: number;
@@ -47,11 +49,11 @@ type Document = {
   imageLayers: Layer[];
   languageLayers?: TextLayer[];
 };
-function template(format: 'comic' | 'manhwa'): Document {
+function template(format: 'comic' | 'manhwa', paper: keyof typeof paperSizesMm): Document {
   const make = (): Container => {
     const id = crypto.randomUUID(),
-      width = format === 'comic' ? 210 : 800,
-      height = format === 'comic' ? 297 : 1600,
+      width = format === 'comic' ? paperSizesMm[paper].width : 800,
+      height = format === 'comic' ? paperSizesMm[paper].height : 1600,
       safe = format === 'comic' ? 10 : 30;
     return {
       id,
@@ -155,7 +157,14 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
     [message, setMessage] = useState(''),
     [source, setSource] = useState(''),
     [bible, setBible] = useState(''),
-    [resources, setResources] = useState<{ versionId: string; uploadId: string }[]>([]);
+    [resources, setResources] = useState<
+      { versionId: string; uploadId: string; name: string; state: string; mime: string }[]
+    >([]),
+    [approvedStyles, setApprovedStyles] = useState<
+      { id: string; title: string; version: number }[]
+    >([]),
+    [libraryVersion, setLibraryVersion] = useState(''),
+    [styleVersion, setStyleVersion] = useState('');
   const [x, setX] = useState(10),
     [y, setY] = useState(10),
     [width, setWidth] = useState(100),
@@ -163,9 +172,16 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
     [merge, setMerge] = useState(''),
     [rows, setRows] = useState(2),
     [columns, setColumns] = useState(1);
+  const [paper, setPaper] = useState<keyof typeof paperSizesMm>('A4');
   async function refresh() {
-    setItems((await textRequest(base, csrf)).items);
-    setResources((await textRequest('/v1/resources?projectId=' + projectId, csrf)).items);
+    const [comics, library, styles] = await Promise.all([
+      textRequest(base, csrf),
+      textRequest('/v1/resources?projectId=' + projectId, csrf),
+      textRequest('/v1/projects/' + projectId + '/visual/bibles', csrf),
+    ]);
+    setItems(comics.items);
+    setResources(library.items);
+    setApprovedStyles(styles.items.filter((style: { approved: boolean }) => style.approved));
   }
   useEffect(() => {
     void refresh().catch((e) => setMessage(operatorError(e)));
@@ -215,6 +231,58 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
     <section aria-label={ui('ui.d7add2775208')}>
       <h2>{ui('ui.3ad818676410')}</h2>
       <label>
+        Формат страниц комикса
+        <select
+          value={paper}
+          onChange={(e) => setPaper(e.target.value as keyof typeof paperSizesMm)}
+        >
+          <option value="A4">A4</option>
+          <option value="A5">A5</option>
+        </select>
+      </label>
+      {row?.document.format === 'comic' && (
+        <button
+          disabled={!row.canEdit}
+          onClick={() =>
+            void run(async () => {
+              const size = paperSizesMm[paper];
+              const document = structuredClone(row.document);
+              const pages = document.issues.flatMap((issue) =>
+                issue.chapters.flatMap((chapter) => chapter.pages),
+              );
+              if (
+                pages.some((page) =>
+                  page.panels.some(
+                    (p) =>
+                      p.x + p.width > size.width - page.safe ||
+                      p.y + p.height > size.height - page.safe,
+                  ),
+                )
+              ) {
+                setMessage(
+                  'Панели выходят за безопасную область нового формата. Измените их размеры и расположение.',
+                );
+                return;
+              }
+              for (const page of pages) {
+                page.width = size.width;
+                page.height = size.height;
+              }
+              const saved = await textRequest(base, csrf, {
+                comicId: row.comic_id,
+                expectedVersion: row.version,
+                document,
+              });
+              await refresh();
+              await open(saved.id);
+              setMessage('Формат страниц сохранён в новой версии.');
+            })
+          }
+        >
+          Применить формат к текущей версии комикса
+        </button>
+      )}
+      <label>
         {ui('ui.cbd877f08fd3')}
         <textarea value={sceneRefs} onChange={(e) => setSceneRefs(e.target.value)} />
       </label>
@@ -243,7 +311,7 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
           onClick={() =>
             void run(async () => {
               const r = await textRequest(base, csrf, {
-                document: template(format),
+                document: template(format, paper),
                 expectedVersion: 0,
               });
               await refresh();
@@ -460,6 +528,59 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
                 {ui('ui.287658aaf7d4')}
               </button>
               <label>
+                Изображение из библиотеки
+                <select value={libraryVersion} onChange={(e) => setLibraryVersion(e.target.value)}>
+                  <option value="">Выберите версию</option>
+                  {resources
+                    .filter((r) => r.mime === 'image/png' && r.state === 'clean')
+                    .map((r) => (
+                      <option key={r.versionId} value={r.versionId}>
+                        {r.name} · {r.versionId}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Утверждённый визуальный стиль
+                <select value={styleVersion} onChange={(e) => setStyleVersion(e.target.value)}>
+                  <option value="">Выберите версию</option>
+                  {approvedStyles.map((style) => (
+                    <option key={style.id} value={style.id}>
+                      {style.title} · v{style.version}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                disabled={!libraryVersion || !styleVersion}
+                onClick={() =>
+                  void run(async () => {
+                    const document = {
+                      ...row.document,
+                      imageLayers: [
+                        ...row.document.imageLayers,
+                        {
+                          id: crypto.randomUUID(),
+                          panelId: panel.id,
+                          assetVersionId: libraryVersion,
+                          bibleVersionId: styleVersion,
+                          opacity: 1,
+                        },
+                      ],
+                    };
+                    const result = await textRequest(base, csrf, {
+                      document,
+                      comicId: row.comic_id,
+                      expectedVersion: row.version,
+                    });
+                    await open(result.id);
+                    await refresh();
+                  })
+                }
+              >
+                Добавить изображение в панель
+              </button>
+              <label>
                 {ui('ui.813b40d7c56c')}
                 <input value={proposalJob} onChange={(e) => setProposalJob(e.target.value)} />
               </label>
@@ -600,6 +721,19 @@ export function ComicPages({ projectId, csrf }: { projectId: string; csrf: strin
         </>
       )}
       <p role="status">{message}</p>
+      {row && (
+        <NativeRefinementPanel
+          key={row.comic_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'comic', id: row.id }}
+          currentDocument={row.document}
+          onSaved={async (ref) => {
+            await open(ref.id);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

@@ -1,4 +1,7 @@
 import { shortFormLocales } from './short-form.js';
+import { validateSerial, type SerialTask } from './creative-memory.js';
+export * from './creative-memory.js';
+export * from './native.js';
 
 export const creativeFormats = [
   {
@@ -18,7 +21,7 @@ export const creativeFormats = [
   {
     id: 'comic',
     title: 'Комикс',
-    description: 'Страницы, панели, действия и реплики',
+    description: 'Сценарий по страницам и панелям, затем генерация иллюстраций',
     studio: 'comics',
   },
   {
@@ -65,6 +68,58 @@ export const creativeFormats = [
   },
 ] as const;
 export type CreativeFormat = (typeof creativeFormats)[number]['id'];
+
+export function comicScriptPanels(script: string) {
+  const panels: { page: number; panel: number; text: string }[] = [];
+  let page = 1;
+  let current: (typeof panels)[number] | undefined;
+  for (const line of script.split(/\r?\n/)) {
+    const heading = line
+      .trim()
+      .replace(/^#{1,6}\s+/, '')
+      .replace(/^\*\*/, '');
+    const pageMatch = /^(?:page|страница)\s*(\d+)/iu.exec(heading);
+    if (pageMatch) {
+      page = Number(pageMatch[1]);
+      current = undefined;
+    }
+    const panelMatch = pageMatch
+      ? /(?:panel|панель|кадр)\s*(\d+)/iu.exec(heading)
+      : /^(?:panel|панель|кадр)\s*(\d+)/iu.exec(heading);
+    if (panelMatch) {
+      current = { page, panel: Number(panelMatch[1]), text: line };
+      panels.push(current);
+    } else if (!pageMatch && /^#{1,2}\s/.test(line)) {
+      current = undefined;
+    } else if (current) {
+      current.text += '\n' + line;
+    }
+  }
+  return panels.map((panel) => ({ ...panel, text: panel.text.trim() }));
+}
+export const creativeTimedFormats: readonly CreativeFormat[] = [
+  'short_video',
+  'screenplay',
+  'director',
+  'audio_script',
+  'video_plan',
+  'storyboard',
+];
+export interface CreativeFormatPreferences {
+  audience?: string;
+  goal?: string;
+  style?: string;
+  durationSeconds?: number;
+}
+export function creativeFormatPreferences(input: CreativeInput, format: CreativeFormat) {
+  return {
+    audience: input.audience,
+    goal: input.goal,
+    style: input.style,
+    durationSeconds: input.durationSeconds,
+    ...input.formatPreferences?.[format],
+  };
+}
 export interface CreativeInput {
   topic: string;
   formats: CreativeFormat[];
@@ -75,6 +130,10 @@ export interface CreativeInput {
   durationSeconds: number;
   sourceText: string;
   formatRequirements?: Partial<Record<CreativeFormat, string>>;
+  formatPreferences?: Partial<Record<CreativeFormat, CreativeFormatPreferences>>;
+  taskKind?: 'single' | 'serial';
+  serial?: SerialTask;
+  useExperience?: boolean;
 }
 export const creativeDefaults = {
   locale: 'ru',
@@ -93,11 +152,31 @@ export function normalizeCreativeInput(value: unknown): CreativeInput {
   if (
     Object.keys(input).some(
       (key) =>
-        !['topic', 'formats', 'formatRequirements', ...Object.keys(creativeDefaults)].includes(key),
+        ![
+          'topic',
+          'formats',
+          'formatRequirements',
+          'formatPreferences',
+          'taskKind',
+          'serial',
+          'useExperience',
+          ...Object.keys(creativeDefaults),
+        ].includes(key),
     )
   )
     return fail();
   const result = { ...creativeDefaults, ...input } as CreativeInput;
+  if (result.taskKind !== undefined && !['single', 'serial'].includes(result.taskKind))
+    return fail();
+  if (result.useExperience !== undefined && typeof result.useExperience !== 'boolean')
+    return fail();
+  if (result.taskKind === 'serial') {
+    try {
+      validateSerial(result.serial);
+    } catch {
+      return fail();
+    }
+  } else if (result.serial !== undefined) return fail();
   if (
     typeof result.topic !== 'string' ||
     !result.topic.trim() ||
@@ -139,6 +218,51 @@ export function normalizeCreativeInput(value: unknown): CreativeInput {
       requirements[format as CreativeFormat] = answer.trim();
     }
     result.formatRequirements = requirements;
+  }
+  if (input.formatPreferences !== undefined) {
+    if (
+      !input.formatPreferences ||
+      typeof input.formatPreferences !== 'object' ||
+      Array.isArray(input.formatPreferences)
+    )
+      return fail();
+    const preferences: CreativeInput['formatPreferences'] = {};
+    for (const [format, value] of Object.entries(input.formatPreferences)) {
+      if (
+        !result.formats.includes(format as CreativeFormat) ||
+        !value ||
+        typeof value !== 'object' ||
+        Array.isArray(value)
+      )
+        return fail();
+      const fields = value as Record<string, unknown>;
+      if (
+        Object.keys(fields).some(
+          (key) => !['audience', 'goal', 'style', 'durationSeconds'].includes(key),
+        )
+      )
+        return fail();
+      const item: CreativeFormatPreferences = {};
+      for (const key of ['audience', 'goal', 'style'] as const) {
+        if (fields[key] !== undefined) {
+          if (typeof fields[key] !== 'string' || !fields[key].trim() || fields[key].length > 2000)
+            return fail();
+          item[key] = fields[key].trim();
+        }
+      }
+      if (fields.durationSeconds !== undefined) {
+        if (
+          !creativeTimedFormats.includes(format as CreativeFormat) ||
+          !Number.isInteger(fields.durationSeconds) ||
+          (fields.durationSeconds as number) < 5 ||
+          (fields.durationSeconds as number) > 3600
+        )
+          return fail();
+        item.durationSeconds = fields.durationSeconds as number;
+      }
+      preferences[format as CreativeFormat] = item;
+    }
+    result.formatPreferences = preferences;
   }
   result.topic = result.topic.trim();
   return result;

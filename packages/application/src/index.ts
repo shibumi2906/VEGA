@@ -59,6 +59,7 @@ export * from './books/exports/service.js';
 export * from './visual/bible.js';
 export * from './visual/edits.js';
 export * from './ai/visual/service.js';
+export * from './ai/visual/provider.js';
 export * from './comics/service.js';
 
 export * from './ai/comics/service.js';
@@ -95,6 +96,8 @@ export * from './education/validation/package.js';
 export { legacyLanguageFonts } from '@vega/platform';
 
 export * from './releases/service.js';
+export * from './releases/publication.js';
+export * from './releases/archive.js';
 export * from './releases/preflight/pipeline.js';
 export * from './releases/preflight/inspector.js';
 export * from './operations/search/service.js';
@@ -116,3 +119,5 @@ export * from './ai/credentials/service.js';
 export * from './ai/creative/provider.js';
 export * from './ai/creative/service.js';
 export * from './ai/creative/sources.js';
+export * from './ai/native/adapters.js';
+export * from './ai/native/service.js';

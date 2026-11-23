@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
@@ -304,6 +305,19 @@ export function BibleEditor({ projectId, csrf }: { projectId: string; csrf: stri
         </aside>
       )}
       <p role="status">{message}</p>
+      {id && (
+        <NativeRefinementPanel
+          key={bibleId}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'bible', id }}
+          currentDocument={doc}
+          onSaved={async (ref) => {
+            await load(ref.id);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

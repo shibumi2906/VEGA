@@ -27,6 +27,9 @@ test('admin can enter, replace and remove OpenAI key; members have no admin tab 
   let configured = false;
   let version = 0;
   let failNextSave = false;
+  const projectId = '00000000-0000-4000-8000-000000000001';
+  const geminiKey = 'AQ.syntheticGeminiKeyForBrowserOnly';
+  let geminiSaved = false;
   const sent: string[] = [];
   const status = () => ({
     configured,
@@ -52,6 +55,26 @@ test('admin can enter, replace and remove OpenAI key; members have no admin tab 
     if (path === '/v1/identity/mfa/status')
       return reply({ enabled: true, required: true, verified: true });
     if (path === '/v1/identity/sessions') return reply({ items: [] });
+    if (path === '/v1/projects')
+      return reply({ items: [{ id: projectId, name: 'Пилот', status: 'active' }] });
+    if (path === '/v1/admin/ai/gemini-key') {
+      if (request.method() === 'POST') {
+        assert.equal(request.headers()['x-csrf-token'], 'synthetic-csrf');
+        assert.equal(request.headers()['if-match'], '"v0"');
+        assert.deepEqual(request.postDataJSON(), {
+          apiKey: geminiKey,
+          projectId,
+          expectedVersion: 0,
+        });
+        geminiSaved = true;
+      }
+      return reply({
+        ...status(),
+        configured: geminiSaved,
+        projectId: geminiSaved ? projectId : null,
+        version: Number(geminiSaved),
+      });
+    }
     if (path.startsWith('/v1/admin/ai/openai-key')) {
       if (request.method() === 'GET') return reply(status());
       const body = request.postDataJSON();
@@ -111,6 +134,26 @@ test('admin can enter, replace and remove OpenAI key; members have no admin tab 
     assert.equal(configured, true);
     await page.getByRole('button', { name: 'Удалить ключ', exact: true }).click();
     await page.getByRole('button', { name: 'Подтвердить удаление', exact: true }).click();
+    await expect(page.getByText('API-ключ не задан.', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Gemini', exact: true }).click();
+    const geminiInput = page.getByLabel('Ключ Gemini API', { exact: true });
+    await expect(page.getByLabel('Проект для генерации')).toHaveValue(projectId);
+    await expect(geminiInput).toHaveAttribute('type', 'password');
+    await geminiInput.fill(geminiKey);
+    await page.getByRole('button', { name: 'Сохранить ключ Gemini', exact: true }).click();
+    await expect(geminiInput).toHaveValue('');
+    await expect(
+      page.getByText('Ключ Gemini сохранён для проекта «Пилот».', { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('API-ключ сохранён. Доступ к Gemini ещё не проверен.', { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: 'Gemini', exact: true }).click();
+    await expect(
+      page.getByText('API-ключ сохранён. Доступ к Gemini ещё не проверен.', { exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'OpenAI', exact: true }).click();
     await expect(page.getByText('API-ключ не задан.', { exact: true })).toBeVisible();
     role = 'member';
     await page.reload();

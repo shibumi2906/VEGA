@@ -145,7 +145,7 @@ export async function verifyBooks(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=books');
     const section = page.getByRole('region', { name: 'Книжная рукопись' });
     await section.getByLabel('Открыть рукопись', { exact: true }).selectOption(f.scope.branchId);
     await section.getByLabel('chapter ' + f.chapter, { exact: true }).fill('Updated chapter title');

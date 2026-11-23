@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { creativeFormats, type CreativeFormat, type CreativeInput } from '@vega/domain/creative';
+import {
+  creativeFormats,
+  creativeTimedFormats,
+  creativeFormatPreferences,
+  type CreativeFormat,
+  type CreativeInput,
+} from '@vega/domain/creative';
 
 const questions: Record<CreativeFormat, [string, string]> = {
   short_video: [
@@ -65,6 +71,22 @@ export function CreativeBriefDialog({
   const [review, setReview] = useState(false);
   const [brief, setBrief] = useState<CreativeInput>(() => ({
     ...input,
+    formatPreferences: Object.fromEntries(
+      input.formats.map((id) => {
+        const effective = creativeFormatPreferences(input, id);
+        return [
+          id,
+          {
+            audience: effective.audience,
+            goal: effective.goal,
+            style: effective.style,
+            ...(creativeTimedFormats.includes(id)
+              ? { durationSeconds: effective.durationSeconds }
+              : {}),
+          },
+        ];
+      }),
+    ),
     formatRequirements: Object.fromEntries(
       input.formats.map((id) => [id, input.formatRequirements?.[id] || questions[id][1]]),
     ),
@@ -72,11 +94,6 @@ export function CreativeBriefDialog({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  const timed = input.formats.some((id) =>
-    ['short_video', 'screenplay', 'director', 'audio_script', 'video_plan', 'storyboard'].includes(
-      id,
-    ),
-  );
   return (
     <dialog
       ref={dialog}
@@ -104,7 +121,7 @@ export function CreativeBriefDialog({
         <p>
           {review
             ? 'Проверьте объём перед запуском. На этом этапе создаются текстовые материалы; изображения, аудио и видео не генерируются.'
-            : 'Мы предложили начальные ответы. Измените их под свою задачу — они попадут в задание модели.'}
+            : 'У каждого формата свои ответы и хронометраж. Измените начальные значения под свою задачу — они попадут в задание модели.'}
         </p>
         <div className="brief-topic">{brief.topic}</div>
         {!!brief.sourceText && (
@@ -118,23 +135,25 @@ export function CreativeBriefDialog({
         {review ? (
           <>
             <p>
-              <strong>Для кого:</strong> {brief.audience}
-              <br />
-              <strong>Цель:</strong> {brief.goal}
-              <br />
-              <strong>Язык:</strong> {brief.locale} · <strong>Подача:</strong> {brief.style}
-              {timed && (
-                <>
-                  <br />
-                  <strong>Хронометраж:</strong> {brief.durationSeconds} секунд
-                </>
-              )}
+              <strong>Язык:</strong> {brief.locale}
             </p>
             <ul className="brief-review-list">
               {input.formats.map((id) => (
                 <li key={id}>
                   <strong>{creativeFormats.find((f) => f.id === id)!.title}</strong>
                   <p>{brief.formatRequirements?.[id]}</p>
+                  <p>
+                    Для кого: {creativeFormatPreferences(brief, id).audience}
+                    <br />
+                    Цель: {creativeFormatPreferences(brief, id).goal}
+                    <br />
+                    Подача: {creativeFormatPreferences(brief, id).style}
+                  </p>
+                  {creativeTimedFormats.includes(id) && (
+                    <p>
+                      Хронометраж: {creativeFormatPreferences(brief, id).durationSeconds} секунд
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -145,43 +164,63 @@ export function CreativeBriefDialog({
           </>
         ) : (
           <>
-            <label>
-              Кто будет смотреть или читать?
-              <input
-                required
-                maxLength={2000}
-                value={brief.audience}
-                onChange={(e) => setBrief({ ...brief, audience: e.target.value })}
-              />
-            </label>
-            <label>
-              Что должно измениться после просмотра или чтения?
-              <input
-                required
-                maxLength={2000}
-                value={brief.goal}
-                onChange={(e) => setBrief({ ...brief, goal: e.target.value })}
-              />
-            </label>
-            {timed && (
-              <label>
-                Хронометраж аудио / видео, секунд
-                <input
-                  required
-                  type="number"
-                  min={5}
-                  max={3600}
-                  value={brief.durationSeconds}
-                  onChange={(e) => setBrief({ ...brief, durationSeconds: Number(e.target.value) })}
-                />
-              </label>
-            )}
             {input.formats.map((id) => (
               <fieldset key={id}>
                 <legend>{creativeFormats.find((f) => f.id === id)!.title}</legend>
+                {(['audience', 'goal', 'style'] as const).map((key) => (
+                  <label key={key}>
+                    {
+                      {
+                        audience: 'Кто будет смотреть или читать?',
+                        goal: 'Что должно измениться после просмотра или чтения?',
+                        style: 'Какой стиль и подача нужны?',
+                      }[key]
+                    }
+                    <input
+                      required
+                      maxLength={2000}
+                      value={creativeFormatPreferences(brief, id)[key]}
+                      onChange={(e) =>
+                        setBrief({
+                          ...brief,
+                          formatPreferences: {
+                            ...brief.formatPreferences,
+                            [id]: { ...brief.formatPreferences?.[id], [key]: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+                {creativeTimedFormats.includes(id) && (
+                  <label>
+                    Хронометраж, секунд
+                    <input
+                      required
+                      type="number"
+                      min={5}
+                      max={3600}
+                      value={creativeFormatPreferences(brief, id).durationSeconds}
+                      onChange={(e) =>
+                        setBrief({
+                          ...brief,
+                          formatPreferences: {
+                            ...brief.formatPreferences,
+                            [id]: {
+                              ...brief.formatPreferences?.[id],
+                              durationSeconds: Number(e.target.value),
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                )}
+
                 <label>
                   {questions[id][0]}
                   <textarea
+                    aria-label={questions[id][0]}
                     required
                     rows={3}
                     maxLength={2000}

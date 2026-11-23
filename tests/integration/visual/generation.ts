@@ -68,8 +68,8 @@ export async function verifyVisualGeneration(
     workerId: claimed!.lease_owner!,
     token: claimed!.fencing_token,
   });
+  assert.ok(output.fake);
   assert.equal(output.identity, 'unchecked');
-  assert.equal(output.fake, true);
   assert.equal(output.cost.actualMicros, '0');
   assert.equal(output.seed, 42);
   assert.ok(output.contextHash);
@@ -99,7 +99,7 @@ export async function verifyVisualGeneration(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?section=visual&project=' + f.project.id);
     const section = page.getByRole('region', { name: 'Варианты изображения' }),
       accept = section.getByRole('button', { name: 'Принять проверенный вариант', exact: true });
     await section.getByLabel('ID задания предложения', { exact: true }).fill(job.id);
@@ -217,6 +217,7 @@ export async function verifyVisualGeneration(
     workerId: retryClaim!.lease_owner!,
     token: retryClaim!.fencing_token,
   });
+  assert.ok(retryResult.fake);
   await service.decide(actor, panelRetry.id, {
     decision: 'accepted',
     identity: 'confirmed',

@@ -16,6 +16,8 @@ export class IdentityError extends Error {
 export interface IdentityConfig {
   /** Development entry point only: password sessions without MFA on a loopback origin. */
   localPasswordOnly?: boolean;
+  /** Personal workspace exposed only by the local loopback server. */
+  localWorkspace?: boolean;
   mfaEncryptionKey?: string;
   publicOrigin: string;
   csrfSecret: string;
@@ -80,8 +82,11 @@ export class IdentityService {
     const url = new URL(config.publicOrigin);
     if (url.origin !== config.publicOrigin || url.protocol !== 'https:')
       throw new Error('Identity publicOrigin must be an HTTPS origin');
-    if (config.localPasswordOnly && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
-      throw new Error('Password-only development mode requires a loopback origin');
+    if (
+      (config.localPasswordOnly || config.localWorkspace) &&
+      !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+    )
+      throw new Error('Local development modes require a loopback origin');
     if (config.csrfSecret.length < 64)
       throw new Error('CSRF secret must contain at least 64 characters');
     for (const [key, value] of Object.entries(config))
@@ -847,7 +852,7 @@ export class IdentityService {
   async requireAdministrator(actor: Actor, client?: PoolClient): Promise<void> {
     const check = async (connection: PoolClient) => {
       await this.currentUser(connection, actor);
-      await this.admin(connection, actor);
+      if (!this.config.localWorkspace) await this.admin(connection, actor);
     };
     if (client) await check(client);
     else await this.transaction(check);

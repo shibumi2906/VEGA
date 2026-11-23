@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-25",
+  "protocol": "docs/acceptance/scenarios/creative-evolution.md",
+  "model": "gpt-6.1-sol",
+  "real_model_calls": 0,
+  "pairs_required": 12,
+  "status": "NOT_RUN",
+  "reason": "Прогон подготовлен; реальных пар ответов и слепых редакторских оценок нет. Ключ настроен, действующих локальных сессий на проверке нет.",
+  "metrics": {
+    "canon_violations": null,
+    "repeated_notes": null,
+    "editing_minutes": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "latency_ms": null,
+    "quality_1_to_5": null,
+    "diversity_1_to_5": null
+  },
+  "runner": "tools/operator/creative-memory-evaluation.ts",
+  "runner_mechanics": "PASS: synthetic HTTPS, 24 outputs, unknown/resume without resend, blinded review"
+}

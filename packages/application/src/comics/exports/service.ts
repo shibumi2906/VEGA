@@ -28,6 +28,7 @@ import {
 import { Comics } from '../service.js';
 import { Jobs, type Lease } from '../../operations/jobs/service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
+import type { PublicationContent } from '../../releases/publication.js';
 export interface ComicExportDocument {
   kind: 'comic';
   sourceId: string;
@@ -44,10 +45,29 @@ export interface ComicExportDocument {
     licenseVersionId: string;
   }[];
 }
+export type LayoutExportDocument = Omit<
+  ComicExportDocument,
+  'kind' | 'content' | 'languageLayerId'
+> & {
+  kind: 'layout';
+  content: LayoutPayload & { sourceRefs: VersionRef[] };
+  languageLayerId: null;
+};
+export type ColoringExportDocument = Omit<
+  ComicExportDocument,
+  'kind' | 'content' | 'languageLayerId'
+> & {
+  kind: 'coloring';
+  content: ColoringDocument;
+  languageLayerId: null;
+  review?: { actorId: string; reason: string; issues: unknown[] };
+};
 export type StudioExportDocument =
+  | LayoutExportDocument
+  | ColoringExportDocument
   | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
-      kind: 'layout';
-      content: LayoutPayload & { sourceRefs: VersionRef[] };
+      kind: 'publication';
+      content: PublicationContent;
       languageLayerId: null;
     })
   | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
@@ -81,13 +101,7 @@ export type StudioExportDocument =
       languageLayerId: null;
       artifactType: 'production';
     })
-  | ComicExportDocument
-  | (Omit<ComicExportDocument, 'kind' | 'content' | 'languageLayerId'> & {
-      kind: 'coloring';
-      content: ColoringDocument;
-      languageLayerId: null;
-      review?: { actorId: string; reason: string; issues: unknown[] };
-    });
+  | ComicExportDocument;
 export interface StudioRenderer {
   render(
     format: string,
@@ -113,67 +127,72 @@ export class ComicExports {
       { organizationId: actor.organizationId, actorId: actor.userId },
       async (c) => {
         await this.comics.projects.loadActive(c, actor, projectId, 'works.export', true);
-        const row = await this.comics.get(actor, projectId, id);
         if (!['pdf', 'png', 'web', 'editable'].includes(format))
           throw new IdentityError(422, 'COMIC_EXPORT_FORMAT_INVALID');
-        if (languageLayerId && !row.document.languageLayers?.some((l) => l.id === languageLayerId))
-          throw new IdentityError(422, 'COMIC_LANGUAGE_INVALID');
-        const content = structuredClone(row.document);
-        content.languageLayers = (content.languageLayers ?? []).filter(
-          (l) => l.id === languageLayerId,
-        );
-        if (letteringIssues(content).length || comicIssues(content).length)
-          throw new IdentityError(409, 'COMIC_PREFLIGHT_BLOCKED');
-        if (row.imageLayers.some((l) => !l.approved))
-          throw new IdentityError(409, 'COMIC_IMAGE_APPROVAL_REQUIRED');
-        const resources: StudioExportDocument['resources'] = [];
-        for (const versionId of new Set(content.imageLayers.map((l) => l.assetVersionId))) {
-          const asset = await this.comics.bibles.rights.version(c, actor, versionId);
-          const license = (
-            await c.query<{ id: string; terms: LicenseTerms }>(
-              'SELECT id,terms FROM license_versions WHERE organization_id=$1 AND project_id=$2 AND asset_version_id=$3 ORDER BY version DESC LIMIT 1',
-              [actor.organizationId, projectId, versionId],
-            )
-          ).rows[0];
-          if (
-            rightsBlockers(license?.terms ?? null, {
-              territory: '*',
-              channel: 'visual',
-              ai: false,
-              at: new Date().toISOString(),
-            }).length
-          )
-            throw new IdentityError(409, 'COMIC_EXPORT_RIGHTS_BLOCKED');
-          const upload = await this.comics.bibles.rights.uploads.downloadable(
-              actor,
-              asset.upload_id,
-            ),
-            bytes = await this.comics.bibles.rights.uploads.storage.get(upload.final_key!);
-          if (digest(bytes) !== upload.expected_hash)
-            throw new IdentityError(409, 'RESOURCE_HASH_CONFLICT');
-          resources.push({
-            versionId,
-            mime: 'image/png',
-            bytes: bytes.toString('base64'),
-            hash: upload.expected_hash,
-            rights: license!.terms,
-            licenseVersionId: license!.id,
-          });
-        }
-        const document: StudioExportDocument = {
-          kind: 'comic',
-          sourceId: id,
-          sourceHash: row.canonical_hash,
-          content,
-          languageLayerId,
-          resources,
-          artworkHash: contentHash(canonicalJson(content.imageLayers)),
-        };
+        const document = await this.prepare(c, actor, projectId, id, languageLayerId);
         if (Buffer.byteLength(JSON.stringify(document)) > 12000000)
           throw new IdentityError(422, 'STUDIO_EXPORT_SIZE_LIMIT');
-        return this.enqueue(c, actor, projectId, document, format);
+        return await this.enqueue(c, actor, projectId, document, format);
       },
     );
+  }
+  async prepare(
+    c: PoolClient,
+    actor: Actor,
+    projectId: string,
+    id: string,
+    languageLayerId: string | null,
+  ): Promise<ComicExportDocument> {
+    const row = await this.comics.get(actor, projectId, id);
+    if (languageLayerId && !row.document.languageLayers?.some((l) => l.id === languageLayerId))
+      throw new IdentityError(422, 'COMIC_LANGUAGE_INVALID');
+    const content = structuredClone(row.document);
+    content.languageLayers = (content.languageLayers ?? []).filter((l) => l.id === languageLayerId);
+    if (letteringIssues(content).length || comicIssues(content).length)
+      throw new IdentityError(409, 'COMIC_PREFLIGHT_BLOCKED');
+    if (row.imageLayers.some((l) => !l.approved))
+      throw new IdentityError(409, 'COMIC_IMAGE_APPROVAL_REQUIRED');
+    const resources: StudioExportDocument['resources'] = [];
+    for (const versionId of new Set(content.imageLayers.map((l) => l.assetVersionId))) {
+      const asset = await this.comics.bibles.rights.version(c, actor, versionId);
+      const license = (
+        await c.query<{ id: string; terms: LicenseTerms }>(
+          'SELECT id,terms FROM license_versions WHERE organization_id=$1 AND project_id=$2 AND asset_version_id=$3 ORDER BY version DESC LIMIT 1',
+          [actor.organizationId, projectId, versionId],
+        )
+      ).rows[0];
+      if (
+        rightsBlockers(license?.terms ?? null, {
+          territory: '*',
+          channel: 'visual',
+          ai: false,
+          at: new Date().toISOString(),
+        }).length
+      )
+        throw new IdentityError(409, 'COMIC_EXPORT_RIGHTS_BLOCKED');
+      const upload = await this.comics.bibles.rights.uploads.downloadable(actor, asset.upload_id),
+        bytes = await this.comics.bibles.rights.uploads.storage.get(upload.final_key!);
+      if (digest(bytes) !== upload.expected_hash)
+        throw new IdentityError(409, 'RESOURCE_HASH_CONFLICT');
+      resources.push({
+        versionId,
+        mime: 'image/png',
+        bytes: bytes.toString('base64'),
+        hash: upload.expected_hash,
+        rights: license!.terms,
+        licenseVersionId: license!.id,
+      });
+    }
+    const document: ComicExportDocument = {
+      kind: 'comic',
+      sourceId: id,
+      sourceHash: row.canonical_hash,
+      content,
+      languageLayerId,
+      resources,
+      artworkHash: contentHash(canonicalJson(content.imageLayers)),
+    };
+    return document;
   }
   async enqueue(
     c: PoolClient,
@@ -256,6 +275,15 @@ export class ComicExports {
       }
     });
   }
+  async verifySource(actor: Actor, projectId: string, document: StudioExportDocument) {
+    if (document.kind === 'publication') {
+      for (const part of document.content.parts)
+        await this.source(actor, projectId, part.sourceId, part.kind);
+    } else {
+      await this.source(actor, projectId, document.sourceId, document.kind);
+    }
+    await this.currentRights(actor, projectId, document);
+  }
   async execute(actor: Actor, lease: Lease) {
     const row = await this.comics.projects.run(actor, async (c) => {
       await this.jobs.fenced(c, actor, lease);
@@ -270,13 +298,39 @@ export class ComicExports {
     });
     if (!this.renderer) throw new Error('STUDIO_RENDERER_UNAVAILABLE');
     // Recheck current rights/approval/source access immediately before producing the artifact.
-    await this.source(actor, row.project_id, row.source_id, row.document.kind);
-    await this.currentRights(actor, row.project_id, row.document);
-    const result = await this.renderer.render(row.format, row.document);
+    await this.verifySource(actor, row.project_id, row.document);
+    let result;
+    const renewal =
+      row.document.kind === 'publication'
+        ? setInterval(() => void this.jobs.heartbeat(actor, lease).catch(() => {}), 10000)
+        : undefined;
+    try {
+      result = await this.renderer.render(row.format, row.document);
+    } catch (error) {
+      if (row.document.kind !== 'publication' || !(error instanceof Error)) throw error;
+      const code =
+        /^(?:PUBLICATION_|STUDIO_TEXT_OVERFLOW|LAYOUT_PREFLIGHT_BLOCKED)[A-Za-z0-9_:. ,-]{0,500}$/.test(
+          error.message,
+        )
+          ? error.message
+          : 'PUBLICATION_RENDER_FAILED';
+      return this.comics.projects.run(actor, async (c) => {
+        await this.jobs.fenced(c, actor, lease);
+        await c.query(
+          "UPDATE jobs SET state='failed',result=$2,error_class='schema',lease_until=NULL,version=version+1 WHERE id=$1",
+          [lease.id, JSON.stringify({ code })],
+        );
+        return { artifactHash: null };
+      });
+    } finally {
+      clearInterval(renewal);
+    }
     if (!result.bytes.length || result.bytes.length > 16777216)
       throw new Error('STUDIO_ARTIFACT_SIZE_LIMIT');
     return this.comics.projects.run(actor, async (c) => {
       await this.jobs.fenced(c, actor, lease);
+      if (row.document.kind === 'publication')
+        await this.verifySource(actor, row.project_id, row.document);
       await c.query('UPDATE studio_exports SET artifact=$2,toolchain=$3 WHERE job_id=$1', [
         lease.id,
         result.bytes,
@@ -302,14 +356,14 @@ export class ComicExports {
       if (job.kind !== 'studio.export') throw new IdentityError(404, 'STUDIO_EXPORT_NOT_FOUND');
       await this.comics.projects.load(c, actor, job.project_id, 'works.export');
       const row = (await c.query('SELECT * FROM studio_exports WHERE job_id=$1', [id])).rows[0];
-      await this.source(actor, job.project_id, row.source_id, row.document.kind);
-      await this.currentRights(actor, job.project_id, row.document);
+      await this.verifySource(actor, job.project_id, row.document);
       return {
         id,
         state: job.state,
         format: row.format,
         artifactHash: row.artifact_hash,
         toolchain: row.toolchain,
+        ...(row.document.kind === 'publication' ? { report: job.result } : {}),
         bytes: row.artifact?.toString('base64') ?? null,
       };
     });

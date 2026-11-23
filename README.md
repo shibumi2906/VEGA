@@ -1,207 +1,116 @@
 # VEGA
 
-В форме генерации можно прикрепить **DOCX, TXT, MD или PDF**, проверить извлечённый текст и добавить его к заданию. Сканированные PDF распознаются OCR. [Порядок работы, ограничения и проверки](reviews/implementation/creative-source-files.md).
+**A creative production workspace for developing stories and producing finished publications.**
 
-VEGA разрабатывается как закрытая облачная платформа для создания, редактирования, адаптации и выпуска связанных произведений из одного исходного замысла. Целевой процесс: принять тему, синопсис или материалы, создать связанные форматы, затем проверить, отредактировать и утвердить результат. Реальная текстовая генерация GPT‑6.1 Sol подключена в локальной творческой мастерской; облачное размещение и генерация готовых изображений, аудио и видео остаются отдельной работой.
+English · [Русская версия](README.ru.md)
 
-Стартовый экран проекта: тема → форматы → язык и подача → сохранённые материалы. Доступны12 текстовых форматов, до6 за запрос: от ролика и комикса до учебного материала, книжного плана и производственного задания. Результат можно править, версионировать и скачать. Сервер резервирует квоту до вызова OpenAI: **200 000 входных и выходных токенов суммарно за сутки**, сброс в00:00 UTC, для всей организации в этом пути генерации. Повторная отправка одного запроса не запускает второй платный вызов. Поиск источников выключен; бесплатность использования не подтверждена. [Запуск, проверки и ограничения](reviews/implementation/creative-workspace.md).
+VEGA brings AI-assisted creation, editing, story continuity and release preparation into one project. It is built for writers, small studios and teams developing a story across scripts, books, comics, educational materials and interactive narratives. Access is invitation-only, with project-specific permissions and an assigned approver.
 
-Ввод API-ключа предусмотрен в **Администрирование → OpenAI**: сохранение, замена и удаление с серверным шифрованием. [Инструкция и подготовка сервера](docs/runbooks/openai-credentials.md). Применены миграции0096/0097; проверены PostgreSQL, RLS и реальный вызов GPT‑6.1 Sol. Само сохранение ключа не проверяет баланс или участие API-проекта в программе бесплатных токенов. Старые специализированные Fake-адаптеры не заменены реальными медиа-провайдерами.
+Start with a pitch, a synopsis or existing documents. Specify the deliverables, develop them through reviewable revisions, and keep track of the sources and approvals behind each result. For example, one project can contain a **30-second short script and a 10-minute episode**, each with its own audience, style, scope and duration.
 
-Рабочая документация — [редакция 1.2](docs/00_Состав_комплекта.md). После [аудита](reviews/2026-10-16_Аудит_документации.md) подготовлены:
+> **Status: local development preview.** Hosted text generation and versioned editing workflows are implemented. Production deployment, qualified real image/audio/video generators and external publishing integrations remain in progress. The repository includes explicitly identified synthetic provider adapters for testing.
 
-- [Техническая спецификация](docs/19_Техническая_спецификация.md).
-- [Файловая структура](docs/20_Файловая_структура.md).
-- [Каталог этапов с устойчивыми ID реализации](docs/21_Пошаговая_реализация.md).
+## Product direction
 
-Для продолжения используйте **«Реализуй этап N»** по актуальному plan/status. Каждый этап задаёт зависимости, область файлов, конкретную работу и проверяемый результат. Исполнитель сохраняет отчёт каждого этапа; при запросе диапазона выполняет его последовательно. Прежние крупные планы 12/14 больше не задают номера таких команд.
+VEGA is moving toward a server-hosted workspace that teams can access from a browser. Alongside scripts, series and other creative workflows, teams will be able to take an approved manuscript and artwork through layout and proofing to a finished publication.
 
-Решено: одна компания с приглашёнными участниками; аккаунты только по приглашению администратора; вход по почте и паролю. По состоянию на 23 октября 2026 года технические проверки имеют этапы 1–131, 132.1, 133–144 и подэтапы136.1/136.2. Этапы132/132.2 и145–156 — blocked;157–176 — planned. Реализованы identity/MFA/grants/RLS, проекты и точное утверждение immutable revisions, assets/rights, durable jobs, канон, совместные текстовые документы и редакционные процессы. 132 разделён на универсальный132.1 и отдельную квалификацию типографии132.2; [итог132–142](reviews/implementation/132-142.md). [Итог121–131](reviews/implementation/121-131.md). Это не пользовательская приёмка и не заявление о готовности полного продукта.
+| Planned deliverable | What the user receives |
+|---|---|
+| Illustrated book | A print interior PDF in a standard trim size, a separate cover file matched to the printer’s specifications, and a proof for approval. |
+| Coloring book | A print PDF of approved line art, with a preview of page order and blank backs when single-sided printing is requested. |
+| Comic | A lettered comic with approved artwork, an ordered print PDF and a digital package of page images. |
+| Standalone images | Approved artwork files in the requested dimensions and format for digital delivery or print. |
 
-Последний [аудит согласованности этапов 1–60](reviews/implementation/consistency-1-60.md) описывает исправленные стыки и оставшиеся границы профиля. [Отчёт 51–60](reviews/implementation/51-60.md), [запуск совместного сценария](docs/runbooks/collaborative-screenplay.md). Общий WSS-документ и локальный ProseMirror черновик пока отдельны; полный rich-text/editor roundtrip между ними не реализован.
+Print releases will be checked against a named printer profile. [Production scope and acceptance criteria](docs/implementation/server-production.md).
 
-Локальный запуск на Windows:
+## The author’s workflow
 
-```powershell
-.\tools\dev\pnpm.ps1 dev
+1. **Bring the idea.** Enter a topic or attach DOCX, TXT, Markdown or PDF. Scanned PDFs go through OCR; review the extracted text before using it.
+2. **Choose the outputs.** Select up to six text formats per request and answer separate clarification questions for each.
+3. **Develop the material.** Edit manually or request AI changes, compare before/after, accept or reject, and restore an earlier version as a new revision.
+4. **Maintain continuity.** For a series, select the branch, season, episode and story time; confirm the facts and editorial lessons that should guide later work.
+5. **Approve and prepare delivery.** Use the relevant studio’s validation, approval and export workflow. Previously approved source revisions stay intact.
+
+## What is available
+
+| Area | Current capabilities |
+|---|---|
+| Creative Studio | 12 text-output formats: short video script, screenplay, director’s plan, book outline/first chapter, comic script, storyboard descriptions, educational material, interactive story, visual brief, audio script, video plan and product brief. |
+| Specialized studios | Editors for screenplay structure, director’s tables, manuscripts, comics, visual bibles, coloring and product layouts, learner/teacher materials, storyboards, timelines and branching narratives. Text-field refinement adapters cover 13 native document types. |
+| Series and editorial memory | Versioned, human-confirmed story facts and reusable editorial lessons, scoped by project, format, series branch and story time. |
+| Source documents | Text extraction and OCR with visible processing status, elapsed time, a cleanup preview and the original OCR for comparison. The creative attachment flow uses extracted text; it does not automatically add the original file to the asset library. |
+| Collaboration and review | Shared text editing with Yjs/WebSocket, comments, tasks, version history, explicit approvals and source/dependency tracking. |
+| Delivery and governance | Markdown from the Creative Studio; studio-specific exports such as JSON, CSV, DOCX, PDF and EPUB, subject to their checks. Rights metadata, protected assets, project permissions and organization isolation. |
+
+The interface is currently Russian; the content workflow supports 19 language choices. A video plan or visual brief is a text deliverable. Finished media generation requires the separate provider work listed in the implementation plan. Interactive narrative exports are intended for an external game engine.
+
+## How VEGA retains editorial experience
+
+VEGA implements **memory-augmented generation with human-in-the-loop feedback**. An accepted text revision in the Creative Studio can propose a lesson containing the editor’s feedback, a before/after example and a source reference. An editor confirms or adjusts the lesson before later requests can retrieve it as context.
+
+For instance, “express emotion through observable actions” can become a screenplay preference, while the series memory separately records approved events and character knowledge. Lessons remain editable and can be disabled. Model weights stay unchanged: adaptation happens through persistent memory and context engineering.
+
+Each request records its selected context and rule versions. Confirmed rules also guide supported native text edits; automatic lesson proposals currently originate in the Creative Studio text-revision workflow. Technical behavior is tested; the effect on artistic quality and editing time still needs the [paired model/editor evaluation](docs/runbooks/memory-evaluation.md). [Mechanism, scope and installation notes](docs/implementation/editorial-memory-overview.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Web[React / TypeScript UI] -->|HTTPS and WebSocket| API[NestJS / Fastify API]
+    API --> DB[(PostgreSQL)]
+    API --> Jobs[Durable jobs and workers]
+    API --> AI[Hosted text inference]
+    API --> OCR[Isolated conversion and OCR]
+    API --> Assets[Private object storage]
 ```
 
-Локальный UI/API — `https://127.0.0.1:3443`; `dev` собирает и запускает сервер. Docker должен работать; перед запуском нужно проверить сервисы и применённые миграции своей локальной базы. Исторический запуск не подтверждает текущее состояние среды. Установка в чистой копии, закреплённые версии и проверки описаны в [инструкции разработки](docs/runbooks/development.md). Результат этапа — [отчёт 1](reviews/implementation/1.md).
+- **TypeScript workspace:** domain rules, application services, persistence, API and UI are separate packages. [Source layout](docs/20_Файловая_структура.md).
+- **Data integrity:** immutable revisions, optimistic concurrency, exact-revision approvals, PostgreSQL transactions and RLS.
+- **AI execution:** server-encrypted credentials, saved request/context snapshots, atomic token reservations and request deduplication. The Creative Studio shares a 200,000 input/output-token daily organization limit, resetting at 00:00 UTC.
+- **Document processing:** bounded Docker converters, Tesseract/Poppler OCR and explicit review of uncertain extraction.
 
-Для проверки документации используйте уже установленное окружение: `.\tools\dev\pnpm.ps1 docs:check`; тесты валидатора — `docs:test`. Результат — [отчёт 2](reviews/implementation/2.md). Переустановка зависимостей для этих команд не требуется.
+Useful code entry points: [generation service](packages/application/src/ai/creative/service.ts), [editorial memory](packages/application/src/ai/creative/memory.ts), [native adapters](packages/application/src/ai/native/adapters.ts), [collaboration](packages/application/src/collaboration/service.ts).
 
-Файлы `00_...` — `12_...` в корне сохраняются как исходная база; пропущенные требования не считаются отменёнными. Правила приоритета и переноса указаны в документе 00. Старый ZIP версии 1.0 остаётся историческим архивом.
+## Run locally
 
-Проект сразу проектируется как полный продукт. Этапы реализации являются техническими контрольными точками, а не отдельными MVP.
+The documented development path is **Windows + PowerShell**, with **Node.js 24.18.0**, **Python 3.13.2**, Docker Desktop and Git for Windows/OpenSSL. pnpm **10.34.7** is pinned; the repository launcher avoids changing a global pnpm installation.
 
-Единая проверка: `pnpm quality` (предварительно `pnpm dev:up`). [Отчёт 11–20](reviews/implementation/11-20.md). Реальный backend аккаунтов: `pnpm dev:identity`; [инструкция](docs/runbooks/identity.md). Git commit `3ae890d` сохраняет состояние этапов 1–10 до начала диапазона 11–20.
+For a fresh checkout, from the repository root:
 
-Диапазон143–153: [отчёт](reviews/implementation/143-153.md). Центр дистрибуции и защищённые вебхуки (143–144) технически проверены локально; для145–153 по решению пользователя оставлены **явные заглушки**. [Подробные входные сведения для инфраструктуры и этапов145–176](infra/environments/README.md) дополняют общий перечень оставшихся работ в этом README. Заглушки не включают операции и не объявляются выполненными интеграциями. `production:readiness` ожидаемо возвращает NOT_READY.
+```powershell
+npm.cmd install --prefix .tools/pnpm --no-package-lock --ignore-scripts --no-audit --no-fund pnpm@10.34.7
+.\tools\dev\pnpm.ps1 install --frozen-lockfile
+.\tools\dev\pnpm.ps1 toolchain:check
+.\tools\dev\pnpm.ps1 build
+.\tools\dev\pnpm.ps1 dev:up
+.\tools\dev\pnpm.ps1 db:bootstrap
+.\tools\dev\pnpm.ps1 db:migrate
+docker build -f infra/containers/converter.Dockerfile -t vega-converter:local .
+.\tools\dev\pnpm.ps1 dev:identity
+```
 
-Продолжение145–156: [отчёт](reviews/implementation/145-156.md). Работающие инструменты подготовки: `capacity:calculate`, `production:readiness`, MP4 inspector и FFmpeg/Chrome decoder test. Предлагаемый brief155 и video154 заглушка явно отмечены; все145–156 пока blocked. [Входные сведения и действия по каждому этапу](infra/environments/README.md).
+Open **https://127.0.0.1:3443**. This uses a development TLS certificate. On later runs, reuse the installed dependencies and database; `dev:up` starts the services and `dev` builds and starts the application. Specialized rendering/export tools have additional dependencies documented in their runbooks.
 
-## Что конкретно нужно для завершения проекта
+**First access:** create the initial administrator with `.\tools\dev\pnpm.ps1 admin:bootstrap --email YOUR_EMAIL` through the repository launcher, then accept the invitation from local Mailpit at **http://127.0.0.1:18025**. Accounts are invitation-only. [Account setup](docs/runbooks/identity.md).
 
-Срез на 23 октября 2026 года после коммита `b48fd8b`. Основания: [актуальный план](docs/implementation/plan.json), [журнал статусов](docs/implementation/status.json), [техническая спецификация](docs/19_Техническая_спецификация.md), отчёты и код по ссылкам ниже. В журнале146 записей verified,14 blocked и20 planned; это180 карточек с подэтапами, а не180 независимых готовых функций. Accepted не назначен. Проверенные локальные части ещё не образуют проверенный полный продукт.
+**Text generation:** configure your API key in **Администрирование → OpenAI** (Administration → OpenAI). Provider use can incur charges. [Key configuration and encryption](docs/runbooks/openai-credentials.md).
 
-Далее **«реализация»** означает отсутствующий или ограниченный код/настройку; **«проверка»** — существующий результат, для которого ещё нет нужного доказательства. Заглушка намеренно отказывает либо использует явно обозначенный Fake (тестовый генератор); она не является реальным сервисом. NOT_RUN означает «не проверялось». Этот обзор не выполняет новые продуктовые проверки и не меняет статусы.
+**Persistence:** keep PostgreSQL data and the generated secrets under `var/dev` together with the documented recovery process. Editorial memory is stored in PostgreSQL and survives application restarts; it requires migrations 0098–0100. Starting VEGA does not require a model-training step or a local LLM installation. Retrieved memory consumes normal input tokens. [Development setup](docs/runbooks/development.md).
 
-Уже решено и не требует повторного выбора: закрытый сервис одной компании, приглашения администратором, один утверждающий на проект, русский интерфейс и служебные уведомления; контент и метаданные на19 языках, включая pt-BR и zh-Hans, обязательная RTL-проверка на арабском. Игровой движок, склад, производство и доставка не входят в VEGA. Подтверждение: [решения](docs/13_Решения_риски_и_открытые_вопросы.md), [языковой контракт](docs/compatibility/locales.md), спецификация §2. Технические библиотеки и алгоритмы выбирает разработчик; владельцу нужны продуктовые, бюджетные и правовые решения.
+## Verification and project status
 
-### Недоработки ранее проверенных частей
+```powershell
+.\tools\dev\pnpm.ps1 quality:static
+.\tools\dev\pnpm.ps1 quality:integration
+```
 
-**1. Единый сценарный редактор — незавершённая реализация.**
+Integration checks require the local services and use disposable test databases. Full security tests clear synthetic `vega_test` data; they must not be redirected to a user database. Local reports live under `artifacts/quality`; committed implementation evidence lives under `reviews/implementation`. Local test results are distinct from remote CI and user acceptance.
 
-- **Отсутствует:** полный перенос форматированных и вложенных блоков, выделений и двойного диалога между локальным редактором ProseMirror и общим совместным документом. Сейчас это отдельные режимы; технические проверки1–60 не закрывают этот стык.
-- **Владелец:** новых сведений для исправления не требуется; позднее проверить удобство общего редактора на своём сценарии.
-- **Разработчик:** сделать двустороннее преобразование без потери структуры/ID, связать правки, комментарии, сохранение версии, импорт и экспорт; проверить одновременную работу и восстановление офлайн-правок.
-- **Зависимости и завершение:** опирается на50–60 и импорт61–70; нужна отдельная ограниченная работа с явными зависимостями. Один документ проходит импорт → общую правку несколькими людьми → сохранение → повторное открытие → экспорт без потери текста, структуры, форматирования и якорей комментариев; утверждённая версия не меняется.
-- **Основания:** [аудит1–60](reviews/implementation/consistency-1-60.md), [схема редактора](packages/editor/src/index.ts), [совместный документ](packages/application/src/collaboration/service.ts), [ограничения экспорта](docs/compatibility/screenplay.md).
+The implemented profile includes text generation, document editing, memory, permissions, protected assets and format-specific export paths. Production infrastructure, real media-provider qualification and final end-to-end product acceptance remain open. Current authority: [plan](docs/implementation/plan.json) and [status ledger](docs/implementation/status.json). [Detailed historical development notes](docs/implementation/readme-status-archive-2026-10-26.md).
 
-**2. Форматы изображений, сборка выпусков и границы студий — реализация и проверка полноты.**
+## Documentation
 
-- **Отсутствует или ограничено:** визуальная правка принимает PNG; целевая спецификация перечисляет также JPEG/TIFF/WebP. В проверенных материалах нет подтверждения полного выхода этих форматов. Общий центр выпуска поддерживает цифровой PDF; печатный и медийный выпуск блокируются, хотя отдельный MP4-экспорт существует. Автоматические проверки контуров раскраски покрывают ограниченный набор полигонов, а не произвольные кривые и растровые изображения.
-- **Владелец:** дать реальные требования получателей к изображениям, печати и видео; обязательные форматы из спецификации сохраняются, пока владелец явно не изменит объём. Подтвердить права на контрольные ресурсы.
-- **Разработчик:** на161 сопоставить каждый целевой формат и действие со входом/выходом API, кодом и тестом; недостающее реализовать отдельными подэтапами. Связать подтверждённые печатные/медийные результаты с общим выпуском, проверками прав и точной версии. Для непокрытых контуров сохранять явную ручную проверку, не обещать автоматическую трассировку.
-- **Зависимости и завершение:** печать зависит от132.2, реальное видео — от154–156; итоговая сверка161. Для каждого обязательного выхода есть открываемый файл, сохранённые размеры/цвет/прозрачность по профилю, проверка прав и связь с утверждённым источником. Несоответствия оформлены как открытые задачи, а не скрыты за verified студии.
-- **Основания:** спецификация §13, [PNG-only правка](packages/application/src/visual/edits.ts), [общий выпуск](packages/application/src/releases/service.ts), [проверка профиля](packages/application/src/releases/preflight/pipeline.ts), [матрица студий](docs/compatibility/studios.md), [границы выпуска](docs/compatibility/releases-portability.md).
-
-**3. Совместимость файлов с внешними программами — преимущественно отсутствие проверки.**
-
-- **Не проверено:** FDX в настоящем Final Draft; EPUB во всём нужном наборе читалок; DOCX в целевых версиях офисных программ помимо проверенного Word2007. Локальная проверка Chrome/EPUBCheck не доказывает одинаковую разбивку страниц везде. PDF/UA-сертификация не заявлена и не должна подразумеваться.
-- **Владелец:** назвать используемые версии Final Draft, Word/других офисных программ, EPUB-устройства и программы; предоставить доступ к разрешённой тестовой среде и примеры сложных документов без чужих секретов.
-- **Разработчик:** провести открытие и обратный перенос файлов, проверить двойной диалог, скрытые элементы, нумерацию, RTL, таблицы, сноски, оглавление и шрифты; исправить подтверждённые потери. Сверить unsupported Fountain/сложное форматирование импорта с обязательствами спецификации; PDF/OCR оставить с обязательным просмотром человеком, качество произвольных сканов и рукописи пока не доказано. DOCX требует доступных у получателя шрифтов и обновления полей оглавления; PDF хранит книжные примечания в конце — это известные различия форматов.
-- **Зависимости и завершение:** после исправления общего редактора повторить затронутые переносы; включить результаты в169. Для каждой целевой программы записаны версия, исходный/конечный файл, ожидаемый/фактический результат и ограничения. Одинаковая пагинация всех движков не обещается без доказательства.
-- **Основания:** [FDX-матрица](docs/acceptance/datasets/fdx.md), [61–70](reviews/implementation/61-70.md), [книжные выходы](docs/compatibility/books.md), [ранний рендер](docs/compatibility/rendering.md).
-
-**4. Качество19 языков, художественного и учебного контента — отсутствие содержательной приёмки.**
-
-- **Не проверено:** полноценная оценка носителями всех19 языков; профессиональное качество Fake-переводов, литературная/художественная непрерывность и педагогическая корректность. Учебный Fake генерирует en/ru; наличие языковых слоёв не доказывает генерацию качественных заданий на всех языках. Проверки буквальных ответов не исключают все смысловые подсказки ученику.
-- **Владелец:** назначить языковых проверяющих и педагогического/редакционного эксперта; предоставить разрешённый контрольный текст, терминологию, возраст/цели учебных материалов и критерии качества. Языки и варианты уже выбраны.
-- **Разработчик:** после реальных сервисов151–153 проверить перевод с глоссарием/памятью перевода; исправить выявленные проблемы сегментации, RTL, переноса и утечки ответов. Сохранить отдельные решения по тексту и макету, точные версии и замечания экспертов.
-- **Зависимости и завершение:** технические слои122–127 существуют; реальная генерация зависит от151–153, полная приёмка —169–172. Для каждого языка и учебного профиля есть проверенный образец, имя/дата/решение проверяющего, отсутствие незакрытых переполнений и ошибок; Fake и наличие глифов не заменяют эту запись.
-- **Основания:** [языковой протокол](docs/acceptance/protocols/languages.md), [121–131](reviews/implementation/121-131.md), [101–110](reviews/implementation/101-110.md), [учебные ограничения](docs/compatibility/studios.md).
-
-**5. Поиск, перенос проектов и ограничения медиа — недостающая проверка покрытия.**
-
-- **Не проверено:** качество внутреннего смыслового поиска на всех19 языках и больших коллекциях, особенно разбиение китайского/японского текста. Модель LSA настоящая локальная, но проверена на небольшом английском корпусе; поиск похожих картинок dHash требует человеческой оценки. Перенос в чистую базу проверен на основном наборе книги/вёрстки/ресурсов, не на всех сочетаниях студий. Медиа проверено в ограниченном профиле: до120с/16MiB, H264 MP4/PCM WAV, мастер720p; звук видео подключается отдельным WAV, субтитры отдельными файлами. Более сложные профили не следует считать готовыми.
-- **Владелец:** предоставить разрешённые типовые проекты и примеры запросов/ожидаемых совпадений по языкам; уточнить, нужны ли выходы за медийный профиль. Нелицензируемые ресурсы при переносе потребуют разрешённой замены. Технические ограничения не отменяют обязательства спецификации автоматически.
-- **Разработчик:** собрать размеченный корпус, измерить поиск и при необходимости улучшить индекс/сегментацию; проверить перенос каждого обязательного графа студий, недоступные ресурсы и откат ошибки. Зафиксировать нужные медийные расширения как задачи после сверки161; не называть HDR или вещательную громкость проверенными.
-- **Зависимости и завершение:**136.1/136.2 и138–142 уже имеют локальные проверки; расширенная сверка161 и приёмка169–170. Есть отдельные результаты по языкам/студиям с проверкой прав, полноты ссылок и hashes; неподдерживаемое явно видно пользователю.
-- **Основания:** [поиск и перенос](docs/compatibility/releases-portability.md), [смысловой поиск](packages/application/src/operations/search/semantic.ts), [перенос](packages/application/src/portability/service.ts), [медиа](docs/compatibility/media.md).
-
-**6. Реальная печать —132/132.2, настройка и обязательная внешняя проверка.**
-
-- **Отсутствует:** профиль реальной типографии, разрешённый файл ICC (описание цвета) и квалифицированная пара разных движков: изготовитель PDF/X и независимый полный проверяющий. Универсальный132.1 есть; обычный RGB PDF и заполненный профиль не равны готовности к печати.
-- **Владелец:** назвать типографию/оборудование; получить размеры страницы и обреза, вылеты/безопасные поля, минимальные PPI/толщину линии, допустимую сумму красок, метки, требуемую версию PDF/X, ICC и право его использовать; согласовать стоимость лицензий и контрольной пробы, если нужна.
-- **Разработчик:** выбрать и квалифицировать движки, закрепить версии/лицензии/digests образов, подключить существующий контейнерный адаптер; проверить встроенные шрифты, цвета, OutputIntent, размеры, изображения и отказ повреждённых файлов. Устранить блокировку общего печатного выпуска после подтверждения.
-- **Зависимости и завершение:**132.2 зависит от verified132.1;132 завершается после обеих частей. Есть полный независимый отчёт по конкретному PDF/X и профилю, hashes файла/ICC, подтверждение требований типографии; до этого print-ready не заявляется.
-- **Основания:** [ADR печати](docs/adr/ADR-T008-print.md), [контракт движков](infra/containers/print/README.md), [адаптер](packages/application/src/releases/preflight/container-adapter.ts), [132–142](reviews/implementation/132-142.md).
-
-### Инфраструктура и реальные сервисы:145–160
-
-**7. Стоимость и политика данных —145, отсутствуют решения и расчёт.**
-
-- **Владелец:** выбрать поставщика/регион, резидентность и необходимость локальной зашифрованной копии; назвать валюту, месячный и отдельный тестовый лимиты, начальные объёмы базы/файлов, рост и исходящий трафик. Задать сроки хранения рабочих данных, выпусков и резервных копий, окно отмены удаления, ответственного за юридический запрет удаления и порядок снятия запрета. Называть правообладателя реального проекта явно; OPEN-04 о значении по умолчанию остаётся открытым, автоматического назначения нет.
-- **Разработчик:** подобрать конкретные размеры/число ресурсов по целевой нагрузке, собрать датированные тарифы, рассчитать малый/обычный/пиковый варианты, налоги и запас; связать принятую политику с удалением и резервированием. Калькулятор есть, тарифы и итоговая сумма отсутствуют.
-- **Зависимости и завершение:**144 выполнен; нужны записанные решения владельца и воспроизводимые суммы по двум бюджетам без выдуманных нулей. Цели уже заданы:500 пользователей,100 запросов/с,50 текстовых и10 тяжёлых задач; RPO≤15мин и RTO≤4ч — не вопросы для повторного произвольного выбора.
-- **Основания:** [входные поля](infra/environments/pending-decisions.json), [ёмкость](docs/compatibility/capacity.md), [калькулятор](tools/operator/calculate-capacity.mjs), [retention](docs/runbooks/retention.md), [отчёт145](reviews/implementation/145.md).
-
-**8. Полное удаление —146, отсутствует реализация.**
-
-- **Сейчас:** проект можно скрыть/вернуть в рамках жизненного цикла; удаление всех данных выключено, AC-049 не выполнен.
-- **Владелец:** решения145 о сроках, отмене, юридическом запрете и допустимом хранении резервных копий.
-- **Разработчик:** добавить запрос удаления, отмену/hold, независимый реестр удалённых проектов, остановку заданий; удалять данные из БД, объектов, поисковых проекций, кэшей, временных файлов и реплик; отдельно сохранять минимальный аудит. При восстановлении сначала применять реестр удалений, чтобы не вернуть удалённые проекты. Реализовать API/UI/worker/миграции и продолжение после сбоя.
-- **Зависимости и завершение:** после145; synthetic-проект реально удалён во всех слоях, hold/cancel предотвращают удаление, повтор безопасен, восстановление не воскрешает проект; AC-049 имеет доказательства.
-- **Основания:** [заглушка и состав работ](packages/application/src/operations/deletion/README.md), [отказной сервис](packages/application/src/operations/deletion/service.ts), [146](reviews/implementation/146.md).
-
-**9. Облачные ресурсы и развёртывание —147–148, отсутствуют конфигурация и стенд.**
-
-- **Владелец:** облачный аккаунт/подписка и оператор с ограниченными полномочиями, регион и бюджеты145, домен/управление DNS, допустимые внешние адреса и способ доступа сотрудников; разрешение на конкретный план ресурсов после расчёта. Секреты передаются через выбранное хранилище секретов, не через README.
-- **Разработчик:** создать проверяемую конфигурацию ресурсов отдельно для staging и production: закрытые сети; PostgreSQL без публичного адреса; приватное зашифрованное хранилище файлов с версиями; отдельную область неизменяемых копий; ключи шифрования и secret manager; HTTPS-вход с сертификатом; реестр контейнерных образов; процессы API/совместного редактирования и раздельные пулы текстовых/тяжёлых workers; ограничения исходящей сети; почтовую песочницу. Определить размеры, диски, число экземпляров, роли доступа и состояние конфигурации; проверить несколько экземпляров совместного редактора, а не предполагать их работоспособность по локальному процессу. Закрепить digests, список компонентов/лицензий (SBOM), результаты сканирования уязвимостей и решения по ним.
-- **Проверки:**147 даёт согласованный план без автоматического запуска;148 разворачивает изолированный staging только с synthetic-данными, записывает адреса/версии/стоимость, проверяет TLS, запрет публичных БД/файлов, доступ без сессии и к чужому проекту, запрет worker-доступа к внутренним служебным сетям, совместимый откат версии.
-- **Зависимости и завершение:**145→146→147→148. Фактические закрытые ресурсы и успешный deploy/rollback подтверждены отчётом; локальный Docker не заменяет staging. Production-пуск отдельно на176.
-- **Основания:** [cloud README](infra/cloud/README.md), [staging](docs/runbooks/staging.md), [147](reviews/implementation/147.md), [148](reviews/implementation/148.md), [локальный Compose](infra/compose).
-
-**10. Рабочая почта, расписание workers и наблюдение — отсутствует промышленная настройка.**
-
-- **Сейчас:** почта отправляется в локальный перехватчик, не сотрудникам; метрики ограничены локальными счётчиками/последними spans; `worker:once` — один явный запуск. Внешние получатели вебхуков, их промышленное расписание и оповещения не проверены.
-- **Владелец:** выбрать почтовый сервис, домен/адрес отправителя и оператора DNS, разрешённых получателей теста; выбрать место хранения журналов/метрик, сроки хранения, ответственных и канал оповещений; предоставить реальные HTTPS-адреса разрешённых webhook receivers и владельцев их ключей.
-- **Разработчик:** реализовать production MailPort с TLS/авторизацией сервиса и ключами в secret manager, настроить подтверждение домена и SPF/DKIM/DMARC по требованиям сервиса; проверить русские приглашения/reset/уведомления. Настроить непрерывный запуск/restart workers, повтор почтовых уведомлений и доставку вебхуков, сбор метрик/журналов без контента и секретов, пороги и доставку alerts для отказов, очередей, DLQ, расходов и возраста backup. Проверить ротацию ключей, сетевые ограничения и реальные ответы получателей.
-- **Зависимости и завершение:** основа147–148, резервные alerts149 и нагрузочные проверки164–167. Реальное разрешённое письмо и подписанный webhook получены; после рестарта очередь продолжается без дублей, тестовая неисправность вызывает оповещение ответственного. Наличие143–144 verified означает локальную проверку, не это подтверждение.
-- **Основания:** [LocalSmtpMail](packages/application/src/identity/mail.ts), [локальная телеметрия](infra/monitoring/README.md), [webhooks](docs/compatibility/webhooks.md), [143–153](reviews/implementation/143-153.md).
-
-**11. Резервные копии и восстановление —149–150, настройка отсутствует, полный прогон не выполнен.**
-
-- **Владелец:** срок неизменяемого хранения, регион/отдельный аккаунт копий, ответственный за резервное хранение ключей и отдельные операторы восстановления, политика локальной зашифрованной копии, бюджет хранения/теста.
-- **Разработчик:** после staging настроить непрерывное сохранение журнала PostgreSQL для восстановления на момент времени (PITR/WAL), согласованный перечень версий файлов с hashes/checkpoint, отдельное зашифрованное неизменяемое хранилище. Права приложения не должны позволять удалять копии/снимать retention. Отдельно реплицировать реестр удалений; настроить alarms и восстановление ключей другой ролью. Затем восстановить БД и файлы в чистой изолированной области, применить удаления до открытия доступа, проверить связи/права/выпуски, перестроить поиск и не повторить неизвестные платные задания.
-- **Зависимости и завершение:**148→149→150.149: существует реальная synthetic-копия, удаление правами приложения запрещено, ключ восстановлен.150: восстановленный проект доступен только разрешённым пользователям, hashes совпадают, удалённые данные не появились; фактически измерены RPO≤15мин и RTO≤4ч. Инструкция/backup-конфигурация этого не доказывают.
-- **Основания:** [backup](infra/backup/README.md), [restore runbook](docs/runbooks/restore.md), [протокол](docs/acceptance/protocols/restore.md), [149](reviews/implementation/149.md), [150](reviews/implementation/150.md).
-
-**12. Реальный ИИ: текст151, изображения152, перевод153, видео154 — отсутствуют адаптеры и реальные проверки.**
-
-- **Сейчас:** текст/планы/книга/рисунки/учебные задания/ветки и переводы используют явно обозначенные тестовые генераторы; методы реальных поставщиков намеренно отказывают. Это не художественная генерация, перевод или оплаченный результат.
-- **Владелец для каждого сервиса:** название поставщика и точная модель/версия, адрес API и регион обработки, аккаунт с доступной нужной функцией, способ передачи ключа через secret manager, валюта/тариф/дата и конечный предел расходов/попыток. Указать разрешённые категории отправляемого контента, хранение/обучение на данных и допустимую резидентность; предоставить только материалы с подтверждёнными правами. Для изображений — разрешённые референсы/маски; для перевода — глоссарий/языковые пары; для видео — длина, лимит секунд/попыток, права на исходники и принятый профиль.
-- **Разработчик:** написать4 конкретных адаптера и контрактные примеры, связать их с существующими маршрутами моделей, контекстом, правами, worker и бюджетным журналом. Для текста — ограниченные chunks/ответы; для изображений — загрузка/проверка bytes и масок; для MT — сегменты, глоссарий/память перевода и requested/resolved locale; для видео — асинхронный статус, polling/cancel и приём конечного файла. Для всех — таймауты, request ID, usage/стоимость, согласование неизвестного исхода без слепого повторного списания, отмена и запрет применения позднего результата.
-- **Зависимости и завершение:**150→151→152→153→154. Для каждого есть разрешённый ограниченный реальный вызов, request ID, проверенный файл/текст, фактические единицы/валюта и сверка с бюджетом; отрицательные проверки прав/лимитов и повтора после timeout проходят. Fake не становится real от смены подписи.
-- **Основания:** [заглушки кода](apps/worker/src/adapters/pending-providers.ts), [контракт подключения](docs/compatibility/providers.md), [протокол](docs/acceptance/protocols/providers.md), [151](reviews/implementation/151.md), [152](reviews/implementation/152.md), [153](reviews/implementation/153.md), [154](reviews/implementation/154.md).
-
-**13. Контрольный видеообразец —155–156, решение не принято и образец не изготовлен.**
-
-- **Владелец:** принять или изменить предложенные12с/720p/24fps/3 шота с красным кругом, движением и собственным stereo-тоном48kHz; записать кто/когда/на каком основании принял, предел стоимости/попыток и права. Это предложение, не уже выбранный художественный результат.
-- **Разработчик:** по принятой версии получить реальные клипы через154, смонтировать в существующем timeline, проверить каждый шот, стык, звук/синхронизацию, длительность/codec, сохранить hashes, request IDs и фактическую стоимость. Инспектор/FFmpeg уже есть; имеющийся двухсекундный mono fixture проверяет декодер и не заменяет образец.
-- **Зависимости и завершение:**154→155→156.155 завершён после конкретного принятого brief;156 — после воспроизведения целого ролика, технического протокола, проверки непрерывности/звука и реальной пользовательской оценки.
-- **Основания:** [сценарий](docs/acceptance/scenarios/media.md), [proposed brief](tests/fixtures/studios/media/control-brief.proposed.json), [протокол](docs/acceptance/protocols/media.md), [145–156](reviews/implementation/145-156.md).
-
-**14. Платформа Эдуарда и внешние функции —157–160, нет реального контракта/адаптера.**
-
-- **Владелец:** официальная документация API с версией, sandbox URL, тестовый аккаунт/права, контакт интеграции, разрешённый материал/видимость публикации, расходы и тестовый объект для отзыва. Подтвердить доступность публикации, статуса, отзыва, статистики, feeds/рекламы/монетизации. По R-24 решить, нужен ли постоянный внешний поиск нарушений; при включении определить источники, доступ, стоимость и разрешённые действия. Внутренняя проверка прав уже есть и не заменяет мониторинг.
-- **Разработчик:**157 — собрать подтверждённые примеры auth/форматов/лимитов/idempotency/status и capability matrix;158 — реальный publish/status со сверкой неизвестного исхода;159 — recall и только доступные метрики с единицами, валютой и датой;160 — протокол supported/unsupported/blocked и принятое владельцем решение по объёму. Внешний мониторинг при включении оформить отдельными N.x с доказательствами, не выдумывать недокументированные функции.
-- **Зависимости и завершение:**156→157→158→159→160. Контракт подтверждён внешними основаниями, тест получил внешний ID/статус, timeout не создал дубль, реальный отзыв подтверждён, отсутствие статистики не заменено нулём. Объём160 принят владельцем.
-- **Основания:** [подробный запрос контракта](docs/contracts/adapters/eduard/README.md), [единственный локальный simulator](apps/worker/src/adapters/channel-simulator.ts), [контракт Channel](docs/contracts/adapters/channel/README.md), [план157–160](docs/implementation/plan.json), [OPEN-01/12](docs/13_Решения_риски_и_открытые_вопросы.md).
-
-### Итоговые проверки, приёмка и поставка:161–176
-
-Эти работы ещё planned. Они не означают, что всё ранее написанное отсутствует: не выполнена итоговая проверка полного состава. Указанные в плане будущие файлы протоколов могут ещё не существовать; это ожидаемые результаты, а не доказательства. Основание для каждой строки — соответствующая карточка [plan.json](docs/implementation/plan.json) и [status.json](docs/implementation/status.json).
-
-| Работа и текущее отсутствие | Что нужно от владельца | Что делает разработчик | Зависимость и проверяемое завершение |
-| --- | --- | --- | --- |
-|161: нет окончательной сверки требований, команд, API, схем, таблиц и отрицательных тестов|Закрепить проверяемую версию/объём; новые ответы нужны только по обнаруженным продуктовым противоречиям|Сопоставить каждое требование/UI-действие с реальной операцией, хранением и meaningful test; проверить OpenAPI/events/JSON schemas; пробелы исправлять отдельными подэтапами|После160. Нет обязательной отсутствующей функции и фиктивных ссылок; у каждого требования доказательство или открытый blocker. Материалы: [каталог операций](docs/contracts/operation-catalog.csv), [карта сущностей](docs/database/entity-map.csv), [traceability](docs/traceability/README.md)|
-|162: нет финального security-прогона всех границ|Разрешённый тестовый scope/accounts и оператор стенда|Проверить аккаунты/сессии/ACL/RLS, файлы/quarantine/download, SSRF/AI/webhooks/service keys, зависимости/секреты; исправить находки и проверить runbook revoke/isolate/recover|После161. Реальные отрицательные тесты проходят, критических находок нет; внутренний тест не называется независимой сертификацией. Основа: [security tests](tests/security), [мониторинг](infra/monitoring/README.md)|
-|163: нет полной ручной проверки доступности и всех сложных экранов|Целевые браузеры/ОС/устройства, доступ к screen reader и участник ручной проверки|Клавиатура, фокус, screen reader,200%, reduced motion, текстовые альтернативы canvas/graph/timeline; empty/error/offline/partial/stale/denied; исправления|После162. Checklist WCAG2.2 AA содержит фактические результаты и screenshots; axe в одиночку недостаточен. Основа: спецификация §14, [прототипы UI](prototype/screens/README.md)|
-|164: нет откалиброванного общего нагрузочного профиля|Оператор/окно стенда, типовые размеры synthetic-проекта, стоимость и stop conditions|Создать generator/mix/измерение, разделить simulator и реальные calls, проверить малым dry-run|После163. Dry-run проверяет метрики и права; профиль охватывает500 users/100rps/20 editors/50 text/10 heavy. Основа: [локальные performance tests](tests/performance), [capacity](docs/compatibility/capacity.md)|
-|165: основной нагрузочный прогон не выполнен|Разрешение на конкретный стенд/лимит расходов и окно нагрузки|10мин разогрев+30мин steady, latency/error/queue/DB/cost, поиск bottlenecks и исправления|После164. AC-048 с метриками: lists/tree/search p95≤2с; scene/page≤1с; text-save ACK≤500мс; enqueue≤1с; errors≤0,1%. Сервер/сеть/клиент/AI измерены раздельно. Основа: спецификация §17 и [ёмкость](docs/compatibility/capacity.md)|
-|166: длительный тест со сбоями ещё не запущен|Стенд/runner на24ч, ответственный, окно restart/fault tests, бюджет и условия остановки|Durable run ID, heartbeat/метрики, проверенная остановка; запустить worker/API restart, timeout/duplicate/lease takeover|После165. Доказан запуск и наблюдение, а не успех24ч. Основа: [существующие recovery tests](tests/recovery), карточка166|
-|167: нет результата фактических24ч|Наблюдение/доступность стенда весь срок; решение при досрочной остановке|Проверить длительность, память/ошибки, сохранность ACKed edits, отсутствие двойных эффектов, расходы и сбои|После166. Полные24ч имеют PASS/FAIL с данными; незавершённое не засчитывается, дефекты получают подэтапы. Основа: карточка167 и журнал запусков, который ещё нужно получить|
-|168: не пройдены в полном составе исходные AC-001–020|Разрешённый корпус и участники ручных шагов|Изоляция/права/канон/импорт/редактор/версии/merge; переиспользовать реальные тесты, собрать20 отдельных строк|После167. У всех20 expected/actual/evidence и PASS; blockers исправлены. Основа: [требования](docs/02_Требования_и_приемка.md), [восстановленные требования](docs/18_Восстановление_исходных_требований.md)|
-|169: не пройдены в полном составе AC-021–045|Языковые/редакционные эксперты, реальные профили/программы/ресурсы из пунктов выше|Проверить адаптации/AI/панели/раскраску/EPUB/языки/печать/выпуск,25 отдельных критериев; Arabic для обязательной RTL-проверки|После168, фактически также нужны132.2 и исправления студий. Все25 имеют доказательства; общий demo их не заменяет. Основа: те же требования и [совместимость студий](docs/compatibility/studios.md)|
-|170: нет общего подтверждения AC-046–050 и новых сценариев|Доступ к фактическим backup/restore/load/delete/provider evidence и ручным сценариям|Сопоставить recovery/restore/load/delete/portable, проверить auth/invite/MFA/director/game/education/media и текущие AC; не повторять дорогой успешный тест без причины|После169. Каждый критерий связан с подходящим доказательством; перенос без AI и неизменяемость выпусков подтверждены. Основа: [требования](docs/02_Требования_и_приемка.md), [restore](docs/acceptance/protocols/restore.md), [перенос](docs/compatibility/releases-portability.md)|
-|171: нет готовой сквозной демонстрации всего продукта|Принимающий, способ доступа к стенду/файлам, согласованное время|Сценарий от замысла до всех студий/языков/выпуска/переноса и контрольного видео, исходный §18.11, checklist и dry-run|После170. Принимающему доступен конкретный работающий результат; это ещё не acceptance. Основа: спецификация §18 и карточка171|
-|172: нет пользовательской приёмки полного продукта|Явное решение по критериям или конкретные замечания|Связать замечания с версиями/файлами, исправить дефекты отдельными подэтапами и повторить нужные проверки|После171. Есть реальное решение владельца; молчание не согласие. Основа: карточка172 и будущий протокол, собственная подпись разработчика не подходит|
-|173: нет окончательного проверенного комплекта поставки|Среда установки, получатель, способ передачи, ответственные за эксплуатацию|Актуализировать user/admin/install/deploy/rollback/restore/incidents, SBOM/licenses/models/limitations; проверить инструкции в чистой среде; собрать manifest/hashes и архив, сохранить исторический ZIP|После172. Версионированный комплект содержит актуальные файлы, проверенные инструкции и честные ограничения. Основа: [состав](docs/00_Состав_комплекта.md), [runbooks](docs/runbooks), карточка173|
-|174: нет подготовленной независимой проверки|Проверяющий, согласованный scope/даты/бюджет либо бесплатный формат, разрешённые test accounts/data|Подготовить доступный стенд и audit package с внутренними отчётами и порядком проверки|После173. Пакет reviewable, проверяющий/бюджет согласованы; это не пройденный внешний аудит. Основа: карточка174|
-|175: нет независимого отчёта и закрытия его находок|Получить настоящий отчёт; обеспечить нужный повторный аудит|Зарегистрировать каждую находку, исправить отдельными задачами, получить re-test|После174. Независимый отчёт существует, critical/blocking findings закрыты с доказательствами. Основа: [реестр аудита](docs/traceability/audit.csv), карточка175|
-|176: нет production-пуска и итоговой приёмки|Владелец пуска, конкретный аккаунт/домен/регион, бюджет, окно/условия отмены, оператор поддержки и явное разрешение deploy|Сверить весь release candidate, ресурсы/backup/rollback/support/доказательства, подготовить конкретный deploy plan и выполнить только согласованный пуск|После175 и без открытых блокирующих требований, включая132.2. Проверки свежие, есть разрешённый пуск и явная итоговая приёмка. Основа: карточка176, [реестр решений](infra/environments/README.md)|
-
-### Вопросы владельцу
-
-Ответы удобно записывать со ссылкой на основание, ответственным и датой; неизвестное оставлять «не определено». Ключи и пароли сюда не включать.
-
-1. Каковы облачный поставщик, регион/резидентность, аккаунт/оператор, домен, валюта, месячный и тестовый лимиты? Каковы объёмы БД/файлов, рост/трафик и необходимость локальной зашифрованной копии?
-2. Сколько хранить рабочие данные/выпуски/backup, каково окно отмены удаления, кто вводит/снимает legal hold, кто хранит резервные ключи и восстанавливает систему? Как поступать с правообладателем по умолчанию (сейчас требуется явный выбор)?
-3. Какие конкретные text/image/MT/video сервисы и модели разрешены, в каких регионах, с какими правилами хранения/обучения, категориями данных и пределами расходов/попыток? Где оператор получит доступ через secret manager?
-4. Принимается ли предложенный12-секундный контрольный ролик? Если нет, какие шоты, длительность, стиль, движение, звук и критерии качества нужны? Какие ресурсы разрешены по правам?
-5. Каковы типография/оборудование, профиль PDF/X/ICC и требования к цвету/размерам? Какие версии Final Draft/Word, EPUB-устройства, браузеры/ОС и средства доступности должны войти в проверку?
-6. Где документация и sandbox Эдуарда, кто владелец тестового аккаунта и какие публикация/отзыв/метрики реально доступны? Нужны ли feeds/реклама/монетизация и постоянный внешний мониторинг нарушений; каковы разрешённые источники, действия и бюджет?
-7. Какой сервис отправляет рабочую почту, кто управляет доменом; какие webhook receivers разрешены? Кто получает эксплуатационные alerts, где хранить метрики/журналы и сколько времени?
-8. Кто проверит19 языков и учебное/редакционное качество, какие типовые проекты/поисковые запросы/контрольные материалы разрешены? Кто принимает весь продукт и когда доступен?
-9. Кто предоставляет стенд и наблюдение для нагрузки/24ч, каковы окно/лимит расходов/условия остановки? Кто независимый проверяющий безопасности, каковы scope, сроки и бюджет?
-10. Кто получатель поставки и оператор production/support, какова целевая среда установки и кто разрешает конкретный пуск/откат?
-
-### Порядок оставшихся работ
-
-1. **Сейчас, без платных операций:** собрать ответы и доказательства прав; выделить ограниченные подэтапы для общего редактора, сверки форматов/выпуска, тестовых корпусов и локальных проверок. Для независимой подготовки указывать обоснованные зависимости; исходные карточки не завершать авансом. Пустой `available` в `python -X utf8 tools/docs/next_work.py` не запрещает такую подготовку.
-2. **Отдельная ветка печати:**132.2 после132.1, затем завершение132. Она не переписывает цепочку145–160, но необходима для полной приёмки печати.
-3. **Основная цепочка без обхода зависимостей:** решения/расчёт145 → реальное удаление146 → конфигурация147 → staging148 с почтой/workers/наблюдением → backup149 → изолированный restore150 → реальные text151/image152/MT153/video154 → принятый brief155 и контрольный ролик156 → контракт/публикация/отзыв/объём Эдуарда157–160.
-4. **После интеграций:** сверка полноты161 и исправление найденных пробелов → безопасность162 → доступность163 → профиль164 → нагрузка165 → запуск166 и результат167 полных24ч → поштучная приёмка168–170. Проверки внешних программ, языков и экспертов можно готовить раньше; окончательные результаты должны соответствовать проверяемой версии.
-5. **Завершение:** демонстрация171 → решение пользователя172 → комплект173 → подготовка независимого аудита174 → отчёт/исправления/re-test175 → согласованный production-пуск и итоговая приёмка176. NOT_RUN/FAIL/blocked сохраняются до реального подтверждения; подготовленные инструкции и successful enqueue не считаются выполненной интеграцией или готовым результатом.
+- [Product and boundaries](docs/01_Продукт_и_границы.md) · [User workflows](docs/03_Пользовательские_процессы.md)
+- [Creative Studio, series and source files](docs/runbooks/creative-evolution.md) · [Native document refinement](docs/runbooks/native-refinement.md)
+- [Technical specification](docs/19_Техническая_спецификация.md) · [Architecture](docs/04_Архитектура.md)
+- [Security and rights](docs/09_Безопасность_и_права.md) · [Infrastructure prerequisites](infra/environments/README.md)

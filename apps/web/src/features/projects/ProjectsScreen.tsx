@@ -3,6 +3,7 @@ import { DistributionCenter } from '../distribution/DistributionCenter';
 import { PortabilityPanel } from './portability/PortabilityPanel';
 import { SearchPanel } from '../search/SearchPanel';
 import { ReleasesPanel } from '../releases/ReleasesPanel';
+import { PublicationsPanel } from '../releases/PublicationsPanel';
 import { ui } from '@vega/i18n';
 import { EducationEditor } from '../education/EducationEditor';
 import { StoryboardEditor } from '../storyboard/StoryboardEditor';
@@ -87,9 +88,8 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
   );
   function navigate(next: string) {
     if (
-      next === 'create' &&
       creativeDirty &&
-      !confirm('Начать новую задачу? Несохранённые правки текущего текста будут потеряны.')
+      !confirm('Покинуть текущую задачу? Несохранённые правки и замечания будут потеряны.')
     )
       return;
     setSection(next);
@@ -139,7 +139,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
     };
   }, [selected]);
   useEffect(() => {
-    if (session.role === 'admin') {
+    if (session.role === 'admin' && !session.localWorkspace) {
       void api
         .listMembers()
         .then((data) => setMembers((data as { items: Member[] }).items))
@@ -280,19 +280,21 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
             ))}
           </ul>
           {items.length === 0 && !error && <p>{ui('ui.9de2d5125665')}</p>}
-          {session.role === 'admin' &&
+          {(session.localWorkspace || session.role === 'admin') &&
             form(
               'Создать проект',
               <>
                 <Input name="projectName" label={ui('ui.720a7014d17b')} />
                 {rights()}
-                {personSelect('approver', 'Утверждающий проекта')}
+                {!session.localWorkspace && personSelect('approver', 'Утверждающий проекта')}
               </>,
               async (data) => {
                 const created = (await api.createProject(
                   {
                     name: value(data, 'projectName'),
-                    approverUserId: value(data, 'approver'),
+                    approverUserId: session.localWorkspace
+                      ? session.userId
+                      : value(data, 'approver'),
                     rightsHolder: {
                       kind: value(data, 'holderKind') as 'person' | 'organization',
                       name: value(data, 'holderName'),
@@ -324,6 +326,7 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                 ['create', '✦', 'Создать материал'],
                 ['text', '≡', 'Тексты и версии'],
                 ['studios', '▦', 'Творческие студии'],
+                ['deliverables', '◇', 'Готовая продукция'],
                 ['assets', '▤', 'Библиотека файлов'],
                 ['translations', '◎', 'Языки и адаптация'],
                 ['release', '↗', 'Подготовка выпуска'],
@@ -447,6 +450,28 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                       <span className="studio-card-arrow" aria-hidden="true">
                         ↗
                       </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {section === 'deliverables' && (
+              <div className="studio-catalog">
+                <h1>Что вы хотите получить?</h1>
+                <p>
+                  Выберите продукт. Каждый редактируется отдельно и может использовать файлы
+                  проекта.
+                </p>
+                <div className="studio-catalog-grid">
+                  {[
+                    ['books', 'Иллюстрированная книга', 'Рукопись, главы и иллюстрации'],
+                    ['coloring', 'Раскраска', 'Страницы с контурными рисунками'],
+                    ['comics', 'Комикс', 'Страницы, панели и реплики'],
+                    ['image', 'Отдельное изображение', 'Кадрирование, масштаб и маски'],
+                  ].map(([id, title, description]) => (
+                    <button key={id} className="studio-card" onClick={() => navigate(id!)}>
+                      <strong>{title}</strong>
+                      <p>{description}</p>
                     </button>
                   ))}
                 </div>
@@ -627,6 +652,9 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
               />
             )}
             {project && section === 'release' && (
+              <PublicationsPanel key={project.id} projectId={project.id} csrf={session.csrfToken} />
+            )}
+            {project && section === 'release' && (
               <DistributionCenter
                 key={'distribution-' + project.id}
                 projectId={project.id}
@@ -690,41 +718,45 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                   {project.rights_holder_kind === 'person' ? 'физическое лицо' : 'юридическое лицо'}{' '}
                   — {project.rights_holder_name}.
                 </p>
-                <p>
-                  {ui('ui.66979023bfea')}{' '}
-                  {project.approvalsPaused
-                    ? 'приостановлены'
-                    : 'доступны назначенному утверждающему'}
-                  .
-                </p>
-                <h3>{ui('ui.8e2fbc67addc')}</h3>
-                <ul>
-                  {project.members.map((member) => (
-                    <li key={member.id}>
-                      {member.email} —{' '}
-                      {member.state === 'active' ? 'участвует' : 'участие отозвано'}
-                      {member.id === project.approver_membership_id ? ' — утверждающий' : ''}
-                      {project.canManage &&
-                        member.state === 'active' &&
-                        member.id !== project.approver_membership_id && (
-                          <Button
-                            kind="ghost"
-                            onClick={() =>
-                              void run(async () => {
-                                await api.revokeProjectMember(
-                                  project.id,
-                                  { userId: member.user_id!, expectedVersion: project.version },
-                                  session.csrfToken,
-                                );
-                              })
-                            }
-                          >
-                            {ui('ui.dbcedc304489')}
-                          </Button>
-                        )}
-                    </li>
-                  ))}
-                </ul>
+                {!session.localWorkspace && (
+                  <>
+                    <p>
+                      {ui('ui.66979023bfea')}{' '}
+                      {project.approvalsPaused
+                        ? 'приостановлены'
+                        : 'доступны назначенному утверждающему'}
+                      .
+                    </p>
+                    <h3>{ui('ui.8e2fbc67addc')}</h3>
+                    <ul>
+                      {project.members.map((member) => (
+                        <li key={member.id}>
+                          {member.email} —{' '}
+                          {member.state === 'active' ? 'участвует' : 'участие отозвано'}
+                          {member.id === project.approver_membership_id ? ' — утверждающий' : ''}
+                          {project.canManage &&
+                            member.state === 'active' &&
+                            member.id !== project.approver_membership_id && (
+                              <Button
+                                kind="ghost"
+                                onClick={() =>
+                                  void run(async () => {
+                                    await api.revokeProjectMember(
+                                      project.id,
+                                      { userId: member.user_id!, expectedVersion: project.version },
+                                      session.csrfToken,
+                                    );
+                                  })
+                                }
+                              >
+                                {ui('ui.dbcedc304489')}
+                              </Button>
+                            )}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
                 {project.canManage && (
                   <>
                     <h3>{ui('ui.c563a8034d2e')}</h3>
@@ -770,7 +802,8 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                         'Копировать структуру проекта',
                         <>
                           <Input name="copyName" label={ui('ui.8415b6c4cfe4')} />
-                          {personSelect('copyApprover', 'Утверждающий копии')}
+                          {!session.localWorkspace &&
+                            personSelect('copyApprover', 'Утверждающий копии')}
                           <p>{ui('ui.1422d573d5f3')}</p>
                         </>,
                         async (data) => {
@@ -778,7 +811,9 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                             project.id,
                             {
                               name: value(data, 'copyName'),
-                              approverUserId: value(data, 'copyApprover'),
+                              approverUserId: session.localWorkspace
+                                ? session.userId
+                                : value(data, 'copyApprover'),
                             },
                             session.csrfToken,
                           )) as { id: string };
@@ -816,38 +851,40 @@ export function ProjectsScreen({ session }: { session: SessionInfo }) {
                         setMessage(ui('ui.db022e4a824b'));
                       },
                     )}
-                    {form(
-                      'Заменить утверждающего',
-                      <>
-                        {personSelect('nextApprover', 'Новый утверждающий')}
-                        <Input name="reason" label={ui('ui.b236130720a7')} />
-                      </>,
-                      async (data) => {
-                        await api.replaceApprover(
-                          project.id,
-                          {
-                            userId: value(data, 'nextApprover'),
-                            expectedVersion: project.version,
-                            reason: value(data, 'reason'),
-                          },
-                          session.csrfToken,
-                        );
-                        setMessage(ui('ui.a2608b5c8fff'));
-                      },
-                    )}
-                    {form(
-                      'Добавить участника в проект',
-                      personSelect('newMember', 'Добавляемый участник'),
-                      async (data) => {
-                        await api.addProjectMember(
-                          project.id,
-                          { userId: value(data, 'newMember'), expectedVersion: project.version },
-                          session.csrfToken,
-                        );
-                        setMessage(ui('ui.42968b8d3803'));
-                      },
-                    )}
-                    {session.role === 'admin' && (
+                    {!session.localWorkspace &&
+                      form(
+                        'Заменить утверждающего',
+                        <>
+                          {personSelect('nextApprover', 'Новый утверждающий')}
+                          <Input name="reason" label={ui('ui.b236130720a7')} />
+                        </>,
+                        async (data) => {
+                          await api.replaceApprover(
+                            project.id,
+                            {
+                              userId: value(data, 'nextApprover'),
+                              expectedVersion: project.version,
+                              reason: value(data, 'reason'),
+                            },
+                            session.csrfToken,
+                          );
+                          setMessage(ui('ui.a2608b5c8fff'));
+                        },
+                      )}
+                    {!session.localWorkspace &&
+                      form(
+                        'Добавить участника в проект',
+                        personSelect('newMember', 'Добавляемый участник'),
+                        async (data) => {
+                          await api.addProjectMember(
+                            project.id,
+                            { userId: value(data, 'newMember'), expectedVersion: project.version },
+                            session.csrfToken,
+                          );
+                          setMessage(ui('ui.42968b8d3803'));
+                        },
+                      )}
+                    {!session.localWorkspace && session.role === 'admin' && (
                       <>
                         {form(
                           'Выдать правило доступа',

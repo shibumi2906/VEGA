@@ -93,6 +93,11 @@ export class ProductionProfiles {
           id: row.id,
           version: row.version,
           label: row.document.label,
+          purpose: row.document.testPrint
+            ? 'test-print'
+            : row.document.digitalImage
+              ? 'digital-image'
+              : row.document.kind,
           ...productionProfileIssues(row.document),
         })),
       };

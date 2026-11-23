@@ -126,7 +126,7 @@ export async function verifyStructure(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.scope.projectId);
+    await page.goto(base + '/?project=' + f.scope.projectId + '&section=text');
     await page
       .getByRole('region', { name: 'Совместный сценарий' })
       .getByRole('button', { name: 'Collaboration', exact: true })

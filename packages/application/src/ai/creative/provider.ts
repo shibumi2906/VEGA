@@ -1,4 +1,4 @@
-import type { CreativeInput } from '@vega/domain';
+import type { CreativeGenerationInput } from '@vega/domain';
 export interface CreativeResponse {
   responseId: string;
   model: string;
@@ -16,9 +16,9 @@ export class CreativeProviderError extends Error {
   }
 }
 export interface CreativeProvider {
-  count(input: CreativeInput): Promise<number>;
+  count(input: CreativeGenerationInput): Promise<number>;
   generate(
-    input: CreativeInput,
+    input: CreativeGenerationInput,
     maxOutputTokens: number,
     requestId: string,
   ): Promise<CreativeResponse>;

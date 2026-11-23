@@ -132,7 +132,7 @@ export async function verifyAnimatic(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=media');
     const section = page.getByRole('region', { name: 'Медиатаймлайн', exact: true });
     await section.getByLabel('Версия монтажной шкалы', { exact: true }).selectOption(second.id);
     await section.getByRole('button', { name: 'Получить блокировку', exact: true }).click();

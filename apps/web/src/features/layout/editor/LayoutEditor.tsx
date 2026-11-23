@@ -1,7 +1,9 @@
+import { NativeRefinementPanel } from '../../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { layoutTemplate, type LayoutDocument, type LayoutFrame } from '@vega/domain/layout';
+import { paperSizesMm } from '@vega/domain/releases/profiles';
 import { snapMillimeters } from '@vega/ui';
 import { textRequest } from '../../collaboration/TextWorkspace';
 import { StudioExports } from '../../jobs/StudioExports';
@@ -335,6 +337,33 @@ export function LayoutEditor({ projectId, csrf }: { projectId: string; csrf: str
       </fieldset>
       <fieldset disabled={!editable}>
         <legend>{ui('ui.1d4e2d8a96ab')}</legend>
+        <label>
+          Формат книжного макета
+          <select
+            value=""
+            disabled={d.spreads.some((s) => s.locked)}
+            onChange={(e) => {
+              const [format, target] = e.target.value.split('-');
+              const size = paperSizesMm[format as keyof typeof paperSizesMm];
+              if (!size) return;
+              change((n) => {
+                n.size.width = target === 'cover' ? 2 * size.width + 4 : size.width;
+                n.size.height = size.height;
+              });
+              setMessage(
+                target === 'cover'
+                  ? 'Для обложки подставлен контрольный корешок 4 мм. При необходимости измените ширину и проверьте кадры.'
+                  : 'Размер страницы изменён. Проверьте расположение кадров и совпадение с профилем выпуска.',
+              );
+            }}
+          >
+            <option value="">Выберите A4 или A5</option>
+            <option value="A4-block">A4 · внутренний блок</option>
+            <option value="A5-block">A5 · внутренний блок</option>
+            <option value="A4-cover">A4 · обложка с корешком</option>
+            <option value="A5-cover">A5 · обложка с корешком</option>
+          </select>
+        </label>
         <label>
           {ui('ui.e14cd51f263f')}
           <input
@@ -1043,6 +1072,20 @@ export function LayoutEditor({ projectId, csrf }: { projectId: string; csrf: str
           </fieldset>
         ))}
       </fieldset>
+      {row && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'layout', id: row.id }}
+          currentDocument={d}
+          lockToken={lease || undefined}
+          onSaved={async (ref) => {
+            await open(ref.id, true);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

@@ -8,7 +8,9 @@ export function configureAiCredentials(
   credentials: AiCredentials,
 ) {
   const route = privateRoutes(server, identity);
-  const path = '/v1/admin/ai/openai-key';
+  const path = '/v1/admin/ai/' + credentials.provider + '-key';
+  const gemini = credentials.provider === 'gemini';
+  const needsProject = gemini && !identity.config.localWorkspace;
   const version = { type: 'integer', minimum: 0 };
   route('GET', path, {}, (actor) => credentials.status(actor));
   route(
@@ -17,15 +19,22 @@ export function configureAiCredentials(
     {
       body: {
         type: 'object',
-        required: ['apiKey', 'expectedVersion'],
+        required: ['apiKey', 'expectedVersion', ...(needsProject ? ['projectId'] : [])],
         additionalProperties: false,
         properties: {
           apiKey: { type: 'string', minLength: 1, maxLength: 1024 },
           expectedVersion: version,
+          ...(gemini ? { projectId: { type: 'string', format: 'uuid' } } : {}),
         },
       },
     },
-    (actor, body) => credentials.save(actor, body.apiKey, body.expectedVersion as number),
+    (actor, body) =>
+      credentials.save(
+        actor,
+        body.apiKey,
+        body.expectedVersion as number,
+        body.projectId as string | undefined,
+      ),
     2048,
   );
   route(

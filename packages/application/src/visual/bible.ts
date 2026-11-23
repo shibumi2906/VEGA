@@ -124,7 +124,11 @@ export class VisualBibles {
       return {
         items: (
           await c.query(
-            "SELECT id,bible_id,version,document->>'title' title FROM visual_bibles WHERE organization_id=$1 AND project_id=$2 ORDER BY created_at DESC LIMIT 100",
+            `SELECT b.id,b.bible_id,b.version,b.document->>'title' title,
+              EXISTS(SELECT 1 FROM visual_bible_approvals a WHERE a.bible_version_id=b.id
+                AND a.organization_id=b.organization_id AND a.project_id=b.project_id) approved
+              FROM visual_bibles b WHERE b.organization_id=$1 AND b.project_id=$2
+              ORDER BY b.created_at DESC LIMIT 100`,
             [actor.organizationId, projectId],
           )
         ).rows,

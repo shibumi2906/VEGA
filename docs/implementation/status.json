@@ -1609,6 +1609,227 @@
       "evidence": [
         "reviews/implementation/132.2.md"
       ]
+    },
+    {
+      "id": 177,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/177.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 178,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/178.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 179,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/179.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 180,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/180.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 181,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/181.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 182,
+      "status": "blocked",
+      "blockers": [
+        "Подготовлен и проверен runner 12 пар и слепой лист оценки. Реальный прогон не выполнен: нет действующей локальной сессии; нет реальных ответов и оценок редактора."
+      ],
+      "evidence": [
+        "reviews/implementation/182.md",
+        "reviews/implementation/creative-evolution.checks.json",
+        "docs/runbooks/memory-evaluation.md"
+      ]
+    },
+    {
+      "id": 183,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/183.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": 184,
+      "status": "blocked",
+      "blockers": [
+        "184.1 и 184.2 выполнены и проверены; остаётся доработка реальных медиа 184.3, зависящая от квалификации провайдеров 154/156."
+      ],
+      "evidence": [
+        "reviews/implementation/184.md",
+        "reviews/implementation/creative-evolution.checks.json",
+        "reviews/implementation/184.2.md"
+      ]
+    },
+    {
+      "id": 185,
+      "status": "blocked",
+      "blockers": [
+        "185.1 и 185.2 проверены, включая 13 настоящих редакторов; реальная медиа-приёмка 185.3 ждёт 184.3 и провайдеров 154/156."
+      ],
+      "evidence": [
+        "reviews/implementation/185.md",
+        "reviews/implementation/creative-evolution.checks.json",
+        "reviews/implementation/185.2.md"
+      ]
+    },
+    {
+      "id": "184.1",
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/184.1.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": "185.1",
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/185.1.md",
+        "reviews/implementation/creative-evolution.checks.json"
+      ]
+    },
+    {
+      "id": "184.2",
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/184.2.md",
+        "reviews/implementation/native-refinement.checks.json",
+        "reviews/implementation/native-refinement-ui.json"
+      ]
+    },
+    {
+      "id": "184.3",
+      "status": "planned",
+      "blockers": [],
+      "evidence": []
+    },
+    {
+      "id": "185.2",
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/185.2.md",
+        "reviews/implementation/native-refinement.checks.json",
+        "reviews/implementation/native-refinement-ui.json"
+      ]
+    },
+    {
+      "id": "185.3",
+      "status": "planned",
+      "blockers": [],
+      "evidence": []
+    },
+    {
+      "id": 186,
+      "status": "verified",
+      "blockers": [],
+      "evidence": [
+        "reviews/implementation/186.md",
+        "docs/acceptance/scenarios/server-production.md"
+      ]
+    },
+    {
+      "id": 187,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/187.md"]
+    },
+    {
+      "id": 188,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/188.md"]
+    },
+    {
+      "id": 189,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/189.md"]
+    },
+    {
+      "id": 190,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/190.md"]
+    },
+    {
+      "id": 191,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/191.md"]
+    },
+    {
+      "id": 192,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/192.md"]
+    },
+    {
+      "id": 193,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/193.md"]
+    },
+    {
+      "id": 194,
+      "status": "verified",
+      "blockers": [],
+      "evidence": ["reviews/implementation/194.md"]
+    },
+    {
+      "id": 195,
+      "status": "blocked",
+      "blockers": ["Не настроены ключ Gemini и допущенный проект, требуется подтверждение бюджета и референсов для внешней отправки."],
+      "evidence": ["reviews/implementation/195.md"]
+    },
+    {
+      "id": 196,
+      "status": "planned",
+      "blockers": [],
+      "evidence": []
+    },
+    {
+      "id": 197,
+      "status": "planned",
+      "blockers": [],
+      "evidence": []
+    },
+    {
+      "id": 198,
+      "status": "planned",
+      "blockers": [],
+      "evidence": []
     }
   ]
 }

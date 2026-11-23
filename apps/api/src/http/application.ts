@@ -41,6 +41,7 @@ import { configureFoundation, httpErrorHandler, notFoundHandler } from './founda
 import type { IdentityService } from '@vega/application';
 import { configureIdentity } from '../modules/identity/routes.js';
 import { AiCredentials } from '@vega/application';
+import type { GeminiImageProvider } from '@vega/application';
 import { configureAiCredentials } from '../modules/operations/ai-credentials.routes.js';
 import { CreativeStudio, type CreativeProvider } from '@vega/application';
 import { OpenAiCreativeProvider } from '../adapters/openai-creative.js';
@@ -62,6 +63,7 @@ export async function createApplication(
     https?: { key: Buffer; cert: Buffer };
     importParser?: ImportParser;
     aiCredentialEncryptionKey?: string;
+    geminiProviderFactory?: (key: string) => GeminiImageProvider;
     enableCreativeGeneration?: boolean;
     creativeProviderFactory?: (key: string) => CreativeProvider;
   } = { ready: async () => false },
@@ -96,6 +98,11 @@ export async function createApplication(
   configureFoundation(app.getHttpAdapter().getInstance(), options);
   if (options.identity) {
     const works = new Works(options.contentPool ?? options.identity.pool, options.identity);
+    configureAiCredentials(
+      app.getHttpAdapter().getInstance(),
+      options.identity,
+      new AiCredentials(works.projects, options.aiCredentialEncryptionKey, 'gemini'),
+    );
     configureCreative(
       app.getHttpAdapter().getInstance(),
       options.identity,
@@ -104,6 +111,7 @@ export async function createApplication(
         new AiCredentials(works.projects, options.aiCredentialEncryptionKey),
         options.creativeProviderFactory ??
           (options.enableCreativeGeneration ? (key) => new OpenAiCreativeProvider(key) : undefined),
+        options.storage ? new Rights(new Assets(works.projects, options.storage)) : undefined,
       ),
     );
   }
@@ -128,6 +136,8 @@ export async function createApplication(
           ),
         ),
       ),
+      options.aiCredentialEncryptionKey,
+      options.geminiProviderFactory,
     );
   if (options.identity)
     configureAdaptations(

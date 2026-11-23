@@ -24,6 +24,8 @@ export interface ProductionProfile {
     specificationVersion: string | null;
     evidenceAssetVersionId: string | null;
   };
+  testPrint?: { coverSpineMm: number; blankBacks: boolean };
+  digitalImage?: { format: 'png' | 'jpeg' | 'webp'; widthPx: number; heightPx: number };
   media: {
     enabled: boolean;
     maxDurationSeconds: number | null;
@@ -33,6 +35,30 @@ export interface ProductionProfile {
     fpsDen: number | null;
     videoCodec: string | null;
     audioSampleRate: number | null;
+  };
+}
+export const paperSizesMm = {
+  A4: { width: 210, height: 297 },
+  A5: { width: 148, height: 210 },
+} as const;
+
+export function testPrintProfile(format: keyof typeof paperSizesMm = 'A5'): ProductionProfile {
+  const profile = profileTemplate();
+  const { width, height } = paperSizesMm[format];
+  return {
+    ...profile,
+    label: 'Тестовый профиль VEGA · ' + format,
+    kind: 'print',
+    size: {
+      widthMm: width + 6,
+      heightMm: height + 6,
+      trimWidthMm: width,
+      trimHeightMm: height,
+      bleedMm: 3,
+      safeMm: 10,
+    },
+    ppi: 300,
+    testPrint: { coverSpineMm: 4, blankBacks: false },
   };
 }
 export function profileTemplate(): ProductionProfile {
@@ -113,7 +139,42 @@ export function productionProfileIssues(p: ProductionProfile) {
     if (typeof p.marks !== 'boolean') issues.push('marks');
     if (!['sRGB', 'CMYK'].includes(p.colorSpace ?? '')) issues.push('colorSpace');
   }
-  if (p.kind === 'print') {
+  if (p.testPrint !== undefined) {
+    if (p.kind !== 'print' || !p.testPrint || typeof p.testPrint !== 'object') {
+      issues.push('TEST_PRINT_PROFILE_INVALID');
+    } else {
+      num('testPrint.coverSpineMm', p.testPrint.coverSpineMm, 0, 100);
+      if (typeof p.testPrint.blankBacks !== 'boolean') issues.push('testPrint.blankBacks');
+      if (!p.label.startsWith('Тестовый профиль VEGA')) issues.push('TEST_PRINT_LABEL_REQUIRED');
+      if (
+        p.pdfX !== null ||
+        p.colorSpace !== 'sRGB' ||
+        p.icc.name !== null ||
+        p.icc.sha256 !== null ||
+        p.outputIntent !== null ||
+        p.maxInkPercent !== null ||
+        Object.values(p.printer).some((value) => value !== null)
+      )
+        issues.push('TEST_PRINT_REQUIREMENT_UNSUPPORTED');
+      if (
+        p.size.widthMm !== Number(p.size.trimWidthMm) + 2 * Number(p.size.bleedMm) ||
+        p.size.heightMm !== Number(p.size.trimHeightMm) + 2 * Number(p.size.bleedMm)
+      )
+        issues.push('TEST_PRINT_BLEED_GEOMETRY');
+    }
+  }
+  if (p.digitalImage !== undefined) {
+    const image = p.digitalImage;
+    if (p.kind !== 'digital' || !image || !['png', 'jpeg', 'webp'].includes(image.format)) {
+      issues.push('DIGITAL_IMAGE_PROFILE_INVALID');
+    } else {
+      for (const key of ['widthPx', 'heightPx'] as const) {
+        num('digitalImage.' + key, image[key], 1, 16000);
+        if (!Number.isInteger(image[key])) issues.push('digitalImage.' + key);
+      }
+    }
+  }
+  if (p.kind === 'print' && p.testPrint === undefined) {
     if (!['PDF/X-1a:2001', 'PDF/X-4:2010'].includes(p.pdfX ?? '')) issues.push('pdfX');
     str('icc.name', p.icc.name);
     if (!/^[0-9a-f]{64}$/.test(p.icc.sha256 ?? '')) issues.push('icc.sha256');
@@ -125,8 +186,8 @@ export function productionProfileIssues(p: ProductionProfile) {
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(p.printer.evidenceAssetVersionId ?? '')
     )
       issues.push('printer.evidenceAssetVersionId');
-    if (p.ppi !== null && p.ppi < 300) issues.push('PRINT_PPI_BELOW_300');
   }
+  if (p.kind === 'print' && p.ppi !== null && p.ppi < 300) issues.push('PRINT_PPI_BELOW_300');
   if (typeof p.media.enabled !== 'boolean') issues.push('media.enabled');
   if (p.kind === 'media' && !p.media.enabled) issues.push('MEDIA_CONSTRAINTS_REQUIRED');
   if (p.media.enabled) {

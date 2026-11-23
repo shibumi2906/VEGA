@@ -60,10 +60,15 @@ export async function verifyCreativeStudio(pool: Pool, identity: IdentityService
     },
   };
   const studio = new CreativeStudio(works, credentials, () => provider);
+  const initialQuota = (await studio.info(actor, project.id)).quota;
   const input = {
     topic: 'WordPress: безопасность сайтов',
     formats: ['short_video', 'comic'],
     formatRequirements: { comic: '4 страницы по 4 панели' },
+    formatPreferences: {
+      short_video: { durationSeconds: 60, audience: 'Зрители Shorts' },
+      comic: { audience: 'Читатели комикса', style: 'Графическая история' },
+    },
   } as Partial<CreativeInput>;
   const key = randomUUID();
   const [a, b] = await Promise.all([
@@ -82,6 +87,8 @@ export async function verifyCreativeStudio(pool: Pool, identity: IdentityService
   assert.equal(calls, 1);
   const completed = await studio.get(actor, project.id, a.id);
   assert.equal(completed.state, 'completed');
+  assert.equal(completed.input.formatPreferences?.short_video?.durationSeconds, 60);
+  assert.equal(completed.input.formatPreferences?.comic?.audience, 'Читатели комикса');
   assert.equal(completed.input.formatRequirements?.comic, '4 страницы по 4 панели');
   assert.equal(completed.artifacts.length, 2);
   assert.equal(completed.inputTokens + completed.outputTokens, 400);
@@ -157,7 +164,7 @@ export async function verifyCreativeStudio(pool: Pool, identity: IdentityService
   assert.equal((await studio.get(actor, project.id, interruptedSend.id)).state, 'unknown');
   assert.equal(calls, callsBeforeResume);
   const before = await studio.info(actor, project.id);
-  assert.equal(before.quota.used, 1600);
+  assert.equal(before.quota.used, initialQuota.used + 1600);
   assert.ok(before.quota.reserved > 0);
   // An old day's known usage does not consume today's allowance; unknown reservations remain held.
   await works.projects.run(actor, (c) =>

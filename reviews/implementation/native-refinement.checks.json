@@ -1,0 +1,79 @@
+{
+  "date": "2026-10-25",
+  "baseline_commit": "801f318",
+  "paid_model_calls": 0,
+  "checks": [
+    {
+      "command": "pnpm quality:static",
+      "result": "PASS",
+      "checks": 27
+    },
+    {
+      "command": "tsx --test --test-name-pattern native/studio regression tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 28,
+      "database": "vega_test",
+      "provider": "synthetic"
+    },
+    {
+      "command": "tsx --test --test-name-pattern 184.2 tests/security/identity.test.ts",
+      "result": "PASS",
+      "native_adapters": 13,
+      "real_chrome_editors": 13,
+      "database": "vega_test",
+      "provider": "synthetic",
+      "includes": [
+        "accept/reject/restore/CAS",
+        "unchanged protected fields",
+        "approved book/new draft",
+        "teacher ACL/tenant RLS",
+        "Yjs native patch/restore/concurrent edit",
+        "browser proposal/compare/accept/restore"
+      ]
+    },
+    {
+      "command": "tsx --test tests/integration/ai/memory-evaluation.test.ts",
+      "result": "PASS",
+      "paid_calls": 0,
+      "scope": "synthetic HTTPS: 24 paired outputs, resume after unknown, no resend, blinded sheet"
+    },
+    {
+      "command": "tsx tools/database/migrate.ts --database vega_dev",
+      "result": "PASS",
+      "applied": [
+        "0100_native_refinement.sql"
+      ],
+      "previouslyApplied": 99,
+      "user_data_cleared": false
+    },
+    {
+      "command": "HTTPS GET /ready (local updated VEGA)",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "command": "tsx --test --test-name-pattern 51/53/56/60/85/native/memory/core tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 12,
+      "database": "vega_test",
+      "provider": "synthetic"
+    },
+    {
+      "command": "post-quality provider boundary: application/API build, eslint, tsc tools, three PostgreSQL scenarios including 13 Chrome editors",
+      "result": "PASS",
+      "tests": 3,
+      "full_native_document_reaches_provider": false
+    }
+  ],
+  "not_run": [
+    "real model paired evaluation",
+    "blind human editorial ratings",
+    "real media refinement 184.3/185.3"
+  ],
+  "limitations": [
+    "model edits existing text fields only",
+    "collaborative structural restores use existing editor history",
+    "native acceptance does not auto-publish shared lessons"
+  ],
+  "quality_report": "reviews/implementation/native-refinement-quality.json"
+}

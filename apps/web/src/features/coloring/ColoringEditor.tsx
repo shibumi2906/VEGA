@@ -1,7 +1,9 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError, stateLabel } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
 import type { ColoringDocument, VectorObject } from '@vega/domain';
+import { paperSizesMm } from '@vega/domain/releases/profiles';
 import { textRequest } from '../collaboration/TextWorkspace';
 export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: string }) {
   const base = `/v1/projects/${projectId}/coloring`,
@@ -87,6 +89,29 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
         <>
           <fieldset disabled={!row.canEdit}>
             <legend>{ui('ui.48b70559f40d')}</legend>
+            <label>
+              Формат страницы раскраски
+              <select
+                value={
+                  Object.entries(paperSizesMm).find(
+                    ([, size]) => size.width === draft.widthMm && size.height === draft.heightMm,
+                  )?.[0] ?? ''
+                }
+                onChange={(e) => {
+                  const size = paperSizesMm[e.target.value as keyof typeof paperSizesMm];
+                  if (!size) return;
+                  change((d) => {
+                    d.widthMm = size.width;
+                    d.heightMm = size.height;
+                  });
+                  setMessage('Проверьте поля и положение контуров после смены формата.');
+                }}
+              >
+                <option value="">Другой формат</option>
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+              </select>
+            </label>
             <label>
               {ui('ui.805192bf6bf4')}
               <input
@@ -483,6 +508,19 @@ export function ColoringEditor({ projectId, csrf }: { projectId: string; csrf: s
         </>
       )}
       <p role="status">{message}</p>
+      {row && draft && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'coloring', id: row.id }}
+          currentDocument={draft}
+          onSaved={async (ref) => {
+            await open(ref.id);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

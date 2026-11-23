@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
@@ -22,12 +23,14 @@ export function VersionsPanel({
   sequence,
   documentId,
   epoch,
+  currentDocument,
 }: {
   scope: TextScope;
   csrf: string;
   sequence: () => number;
   documentId: string;
   epoch: string;
+  currentDocument?: unknown;
 }) {
   const [items, setItems] = useState<Revision[]>([]),
     [selected, setSelected] = useState(''),
@@ -212,6 +215,27 @@ export function VersionsPanel({
       {message && <p role="status">{message}</p>}
       {documentId && <MergePanel scope={scope} csrf={csrf} />}
       {error && <p role="alert">{error}</p>}
+      {(selected || items[0]?.id) && (
+        <NativeRefinementPanel
+          key={scope.branchId}
+          currentDocument={currentDocument}
+          projectId={scope.projectId}
+          csrf={csrf}
+          sourceRef={{
+            kind: 'screenplay',
+            id: selected || items[0]!.id,
+            workId: scope.workId,
+            branchId: scope.branchId,
+          }}
+          onSaved={async (ref) => {
+            setSelected(ref.id);
+            setRevision(null);
+            setPreview(null);
+            setConfirmed(false);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

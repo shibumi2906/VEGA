@@ -11,7 +11,7 @@ export interface Job {
   project_id: string;
   operation_id: string;
   state: string;
-  input: { items: string[] };
+  input: { items: string[]; mode?: 'release-pack'; requestId?: string };
   input_hash: string;
   version: number;
   lease_owner: string | null;
@@ -60,6 +60,16 @@ export class Jobs {
         'education.learner.generate',
         'education.key.generate',
       ].includes(job.kind)
+    )
+      return;
+    if (
+      job.kind === 'visual.generate' &&
+      (
+        await c.query(
+          'SELECT 1 FROM provider_requests WHERE organization_id=$1 AND job_id=$2 AND simulator=false',
+          [actor.organizationId, job.id],
+        )
+      ).rowCount
     )
       return;
     const row = (
@@ -142,6 +152,24 @@ export class Jobs {
     job: Pick<Job, 'id' | 'kind' | 'project_id'>,
     write: boolean,
   ) {
+    if (job.kind === 'visual.generate') {
+      const { rows } = await c.query(
+        "SELECT input->'comic' AS comic FROM jobs WHERE organization_id=$1 AND id=$2",
+        [actor.organizationId, job.id],
+      );
+      const comic = rows[0]?.comic;
+      if (comic) {
+        const scope = {
+          organizationId: actor.organizationId,
+          projectId: job.project_id,
+          workId: comic.workId,
+          branchId: comic.branchId,
+        };
+        const principal = this.projects.principal(actor);
+        await this.projects.access.require(c, principal, 'works.read', scope);
+        if (write) await this.projects.access.require(c, principal, 'works.write', scope);
+      }
+    }
     if (job.kind === 'localization.translate') {
       const row = (
         await c.query(
@@ -167,31 +195,41 @@ export class Jobs {
       await this.projects.load(c, actor, job.project_id, 'works.export');
       const query =
         job.kind === 'release.build'
-          ? 'SELECT l.document FROM release_builds b JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id WHERE b.organization_id=$1 AND b.job_id=$2'
+          ? `SELECT l.document FROM release_builds b JOIN jobs j ON j.id=b.job_id
+               JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id
+               WHERE b.organization_id=$1 AND b.job_id=$2
+                 AND j.input->>'mode' IS DISTINCT FROM 'release-pack'
+             UNION ALL
+             SELECT l.document FROM jobs j JOIN releases r ON r.organization_id=j.organization_id
+               AND r.project_id=j.project_id AND (j.input->'items') ? r.id::text
+               JOIN release_builds b ON b.job_id=r.candidate_id
+               JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id
+               WHERE j.organization_id=$1 AND j.id=$2 AND j.input->>'mode'='release-pack'`
           : 'SELECT l.document FROM distribution_operations d JOIN releases r ON r.id=d.release_id JOIN release_builds b ON b.job_id=r.candidate_id JOIN release_preflights p ON p.id=b.preflight_id JOIN layout_versions l ON l.id=p.layout_id WHERE d.organization_id=$1 AND d.job_id=$2';
-      const row = (await c.query(query, [actor.organizationId, job.id])).rows[0];
-      if (!row) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
-      for (const story of row.document.stories)
-        for (const block of story.blocks) {
-          const scope = {
-            organizationId: actor.organizationId,
-            projectId: job.project_id,
-            workId: block.source.workId,
-            branchId: block.source.branchId,
-          };
-          await this.projects.access.require(
-            c,
-            this.projects.principal(actor),
-            'works.read',
-            scope,
-          );
-          await this.projects.access.require(
-            c,
-            this.projects.principal(actor),
-            'works.export',
-            scope,
-          );
-        }
+      const { rows } = await c.query(query, [actor.organizationId, job.id]);
+      if (!rows.length) throw new IdentityError(404, 'JOB_CONTENT_NOT_FOUND');
+      for (const row of rows)
+        for (const story of row.document.stories)
+          for (const block of story.blocks) {
+            const scope = {
+              organizationId: actor.organizationId,
+              projectId: job.project_id,
+              workId: block.source.workId,
+              branchId: block.source.branchId,
+            };
+            await this.projects.access.require(
+              c,
+              this.projects.principal(actor),
+              'works.read',
+              scope,
+            );
+            await this.projects.access.require(
+              c,
+              this.projects.principal(actor),
+              'works.export',
+              scope,
+            );
+          }
       return;
     }
     if (job.kind === 'studio.export') {
@@ -206,12 +244,26 @@ export class Jobs {
       if (row.document.kind === 'education-teacher')
         await this.projects.load(c, actor, job.project_id, 'works.approve');
       for (const ref of row.document.content.sourceRefs ?? [])
-        if (ref.kind === 'director' || ref.kind === 'revision')
-          await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
+        if (ref.kind === 'director' || ref.kind === 'revision') {
+          const scope = {
             organizationId: actor.organizationId,
             projectId: job.project_id,
             workId: ref.workId,
-          });
+          };
+          await this.projects.access.require(
+            c,
+            this.projects.principal(actor),
+            'works.read',
+            scope,
+          );
+          if (row.document.kind === 'publication')
+            await this.projects.access.require(
+              c,
+              this.projects.principal(actor),
+              'works.export',
+              scope,
+            );
+        }
       for (const panel of row.document.kind === 'storyboard' ? row.document.content.panels : []) {
         const ref = panel.source;
         await this.projects.access.require(c, this.projects.principal(actor), 'works.read', {
@@ -403,14 +455,14 @@ export class Jobs {
       };
     });
   }
-  async claim(actor: Actor, workerId: string, leaseMs = 30000) {
+  async claim(actor: Actor, workerId: string, leaseMs = 30000, jobId?: string) {
     if (!Number.isInteger(leaseMs) || leaseMs < 10 || leaseMs > 60000)
       throw new IdentityError(422, 'LEASE_INVALID');
     return this.projects.run(actor, async (c) => {
       const candidates = (
         await c.query<Job>(
-          "SELECT * FROM jobs WHERE organization_id=$1 AND state IN ('queued','retry_wait','running') AND next_attempt_at<=clock_timestamp() AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 100",
-          [actor.organizationId],
+          "SELECT * FROM jobs WHERE organization_id=$1 AND ($2::uuid IS NULL OR id=$2) AND state IN ('queued','retry_wait','running') AND next_attempt_at<=clock_timestamp() AND (lease_until IS NULL OR lease_until<clock_timestamp()) ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 100",
+          [actor.organizationId, jobId ?? null],
         )
       ).rows;
       for (const j of candidates) {

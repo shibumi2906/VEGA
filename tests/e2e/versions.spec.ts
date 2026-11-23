@@ -85,7 +85,7 @@ export async function verifyVersions(
         console.log('HISTORY_HTTP', r.status(), await r.text());
     });
     page.on('pageerror', (e) => console.log('PAGE_ERROR', String(e)));
-    await page.goto(base + '/?project=' + f.scope.projectId);
+    await page.goto(base + '/?project=' + f.scope.projectId + '&section=text');
     await page
       .getByRole('region', { name: 'Совместный сценарий' })
       .getByRole('button', { name: 'Collaboration', exact: true })

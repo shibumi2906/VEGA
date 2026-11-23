@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
@@ -736,6 +737,19 @@ export function NarrativeEditor({ projectId, csrf }: { projectId: string; csrf: 
       <p role="status" aria-label={ui('ui.89fb4d8bcdce')}>
         {message}
       </p>
+      {row && draft && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'narrative', id: row.id }}
+          currentDocument={draft}
+          onSaved={async (ref) => {
+            await open(ref.id);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

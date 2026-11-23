@@ -61,7 +61,14 @@ export class CreativeSources {
       throw new IdentityError(422, 'SOURCE_SIZE_LIMIT');
     if (!['utf-8', 'utf-16le', 'windows-1251'].includes(encoding))
       throw new IdentityError(422, 'SOURCE_ENCODING_INVALID');
-    let result: { text?: unknown; ocr?: unknown; warnings?: unknown; code?: unknown };
+    let result: {
+      text?: unknown;
+      ocr?: unknown;
+      warnings?: unknown;
+      code?: unknown;
+      rawText?: unknown;
+      normalization?: unknown;
+    };
     if (format === 'txt' || format === 'md') {
       let text: string;
       try {
@@ -100,10 +107,33 @@ export class CreativeSources {
     }
     if (!result.text.trim()) throw new IdentityError(422, 'SOURCE_TEXT_EMPTY');
     if (result.text.length > 200000) throw new IdentityError(422, 'SOURCE_TEXT_LIMIT');
+    const normalization = result.normalization as Record<string, unknown> | undefined;
+    const normalized =
+      typeof result.rawText === 'string' &&
+      result.rawText.length <= 200000 &&
+      normalization?.version === 1 &&
+      ['removedLines', 'joinedLines', 'uncertainLines'].every(
+        (key) =>
+          Number.isSafeInteger(normalization[key]) &&
+          (normalization[key] as number) >= 0 &&
+          (normalization[key] as number) <= 10000,
+      ) &&
+      typeof normalization.rawFallback === 'boolean';
     return {
       filename,
       text: result.text,
       ocr: result.ocr === true,
+      ...(normalized
+        ? {
+            rawText: result.rawText as string,
+            normalization: {
+              removedLines: normalization!.removedLines as number,
+              joinedLines: normalization!.joinedLines as number,
+              uncertainLines: normalization!.uncertainLines as number,
+              rawFallback: normalization!.rawFallback as boolean,
+            },
+          }
+        : {}),
       warnings: Array.isArray(result.warnings)
         ? result.warnings
             .filter((w): w is string => typeof w === 'string')

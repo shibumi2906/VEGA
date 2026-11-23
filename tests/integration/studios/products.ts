@@ -81,7 +81,7 @@ export async function verifyProducts(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=products');
     const region = page.getByRole('region', { name: 'Производственные макеты', exact: true });
     await region.getByLabel('Версия макета', { exact: true }).selectOption(changed.id);
     await expect(region.getByLabel('Проверка print area')).toContainText('OUTSIDE_PRINT_AREA');

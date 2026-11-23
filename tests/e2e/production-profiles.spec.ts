@@ -8,6 +8,7 @@ import {
 } from '../../packages/application/dist/index.js';
 import {
   profileTemplate,
+  testPrintProfile,
   productionProfileIssues,
   canonicalJson,
 } from '../../packages/domain/dist/index.js';
@@ -51,6 +52,38 @@ export async function verifyProductionProfiles(
     assert.ok(checks.issues.includes(key), key);
   assert.equal(checks.configurationReady, false);
   assert.equal(checks.printReady, false);
+  const synthetic = testPrintProfile();
+  assert.equal(productionProfileIssues(synthetic).configurationReady, true);
+  assert.equal(productionProfileIssues(synthetic).printReady, false);
+  const testSaved = await service.save(actor, f.project.id, {
+    document: synthetic,
+    expectedVersion: 0,
+  });
+  const changed = structuredClone(synthetic);
+  changed.size.bleedMm = 2;
+  changed.ppi = 299;
+  changed.colorSpace = 'CMYK';
+  changed.pdfX = 'PDF/X-4:2010';
+  const testEdited = await service.save(actor, f.project.id, {
+    document: changed,
+    profileId: testSaved.profileId,
+    expectedVersion: 1,
+  });
+  assert.equal(testEdited.version, 2);
+  for (const code of [
+    'TEST_PRINT_BLEED_GEOMETRY',
+    'PRINT_PPI_BELOW_300',
+    'TEST_PRINT_REQUIREMENT_UNSUPPORTED',
+  ])
+    assert.ok(testEdited.issues.includes(code), code);
+  assert.deepEqual((await service.get(actor, f.project.id, testSaved.id)).document, synthetic);
+  const digital = {
+    ...profileTemplate(),
+    digitalImage: { format: 'png' as const, widthPx: 1600, heightPx: 2000 },
+  };
+  assert.equal(productionProfileIssues(digital).configurationReady, true);
+  digital.digitalImage.heightPx = 1.5;
+  assert.ok(productionProfileIssues(digital).issues.includes('digitalImage.heightPx'));
   const media = profileTemplate();
   media.kind = 'media';
   media.media.enabled = true;
@@ -69,7 +102,7 @@ export async function verifyProductionProfiles(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?section=release&project=' + f.project.id);
     const section = page.getByTestId('production-profiles');
     await section.getByLabel('Открыть профиль выпуска', { exact: true }).selectOption(first.id);
     await section.getByLabel('Назначение профиля', { exact: true }).selectOption('print');

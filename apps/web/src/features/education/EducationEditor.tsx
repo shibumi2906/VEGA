@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError, stateLabel } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
@@ -611,6 +612,41 @@ export function EducationEditor({ projectId, csrf }: { projectId: string; csrf: 
         </>
       )}
       <p role="status">{message}</p>
+      {row && draft && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'education', id: row.id }}
+          currentDocument={draft}
+          onSaved={async (ref) => {
+            await open(ref.id);
+            await refresh();
+          }}
+        />
+      )}
+      {row?.canTeacher && keyId && (
+        <NativeRefinementPanel
+          key={row.document_id + 'teacher'}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'teacher', id: keyId }}
+          currentDocument={parsedKey(keyText)}
+          onSaved={async (ref) => {
+            const k = await textRequest(base + '/keys/' + ref.id, csrf);
+            setKeyId(k.id);
+            setKeyText(JSON.stringify(k.document, null, 2));
+          }}
+        />
+      )}
     </section>
   );
+}
+
+function parsedKey(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }

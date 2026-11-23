@@ -62,6 +62,7 @@ export async function verifyReleases(
     workerId: job.lease_owner!,
     token: job.fencing_token,
   });
+  assert.ok(proof.artifactHash);
   const candidate = await s.candidate(actor, f.project.id, build.id);
   assert.equal(candidate.artifactHash, proof.artifactHash);
   assert.equal(candidate.previewSourceHash, proof.artifactHash);
@@ -82,11 +83,62 @@ export async function verifyReleases(
     proof.artifactHash,
   );
   assert.notEqual(first.id, second.id);
+  const packRequest = randomUUID();
+  const members = [first.id, second.id];
+  const [pack, packRetry] = await Promise.all([
+    s.buildPack(actor, f.project.id, members, packRequest),
+    s.buildPack(actor, f.project.id, members, packRequest),
+  ]);
+  assert.equal(pack.id, packRetry.id);
+  await assert.rejects(
+    s.buildPack(actor, f.project.id, [second.id], packRequest),
+    /OPERATION_CONFLICT/,
+  );
+  await assert.rejects(s.packStatus(actor, f.project.id, pack.id, true), /NOT_READY/);
+  const expired = (await s.jobs.claim(actor, randomUUID(), 10))!;
+  assert.equal(expired.id, pack.id);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  const reclaimed = (await s.jobs.claim(actor, randomUUID(), 60000))!;
+  assert.equal(reclaimed.id, pack.id);
+  await assert.rejects(
+    s.execute(actor, {
+      id: expired.id,
+      workerId: expired.lease_owner!,
+      token: expired.fencing_token,
+    }),
+    /STALE_JOB_LEASE/,
+  );
+  await s.execute(actor, {
+    id: reclaimed.id,
+    workerId: reclaimed.lease_owner!,
+    token: reclaimed.fencing_token,
+  });
+  const packed = await s.packStatus(actor, f.project.id, pack.id, true);
+  assert.ok('bytes' in packed);
+  const zip = Buffer.from(packed.bytes!, 'base64');
+  assert.equal(zip.readUInt32LE(0), 0x04034b50);
+  assert.equal(zip.readUInt16LE(zip.length - 12), 3);
+  assert.ok(zip.includes(Buffer.from(proof.artifactHash)));
+  assert.equal((await s.packStatus(actor, f.project.id, pack.id)).state, 'completed');
   await assert.rejects(
     s.approve(actor, f.project.id, build.id, 'BR', operation, proof.artifactHash),
     /OPERATION_CONFLICT/,
   );
+  const blocked = await s.buildPack(actor, f.project.id, members, randomUUID());
   await s.revoke(actor, f.project.id, first.id, 'Проверка отзыва');
+  const blockedJob = (await s.jobs.claim(actor, randomUUID(), 60000))!;
+  assert.equal(blockedJob.id, blocked.id);
+  await s.execute(actor, {
+    id: blockedJob.id,
+    workerId: blockedJob.lease_owner!,
+    token: blockedJob.fencing_token,
+  });
+  const blockedStatus = await s.packStatus(actor, f.project.id, blocked.id);
+  assert.equal(blockedStatus.state, 'failed');
+  assert.ok('report' in blockedStatus);
+  assert.deepEqual(blockedStatus.report, { code: 'RELEASE_PACK_INPUT_UNAVAILABLE' });
+  await assert.rejects(s.packStatus(actor, f.project.id, blocked.id, true), /NOT_READY/);
+  await assert.rejects(s.packStatus(actor, f.project.id, pack.id, true), /INPUT_UNAVAILABLE/);
   const list = await s.list(actor, f.project.id);
   assert.equal(list.items.length, 2);
   assert.ok(list.items.find((r) => r.id === first.id)?.revoke_reason);
@@ -101,6 +153,7 @@ export async function verifyReleases(
   });
   await assert.rejects(s.candidate(actor, f.project.id, build.id), /ACCESS_DENIED/);
   await assert.rejects(s.jobs.get(actor, build.id), /ACCESS_DENIED/);
+  await assert.rejects(s.packStatus(actor, f.project.id, pack.id, true), /ACCESS_DENIED/);
   await assert.rejects(
     s.approve(actor, f.project.id, build.id, '*', randomUUID(), proof.artifactHash),
     /ACCESS_DENIED/,

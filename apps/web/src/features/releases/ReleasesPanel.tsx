@@ -40,6 +40,13 @@ export function ReleasesPanel({ projectId, csrf }: { projectId: string; csrf: st
       { id: string; market: string; revoke_reason: string | null }[]
     >([]),
     [busy, setBusy] = useState(false),
+    [packSelection, setPackSelection] = useState<string[]>([]),
+    [pack, setPack] = useState<{
+      id: string;
+      state: string;
+      report?: unknown;
+      error?: string;
+    } | null>(null),
     [delivery, setDelivery] = useState(''),
     [deliveryState, setDeliveryState] = useState<unknown>(null);
   const run = async (work: () => Promise<void>) => {
@@ -227,6 +234,91 @@ export function ReleasesPanel({ projectId, csrf }: { projectId: string; csrf: st
       <button disabled={busy} onClick={() => void run(load)}>
         Обновить список
       </button>
+      <fieldset disabled={busy}>
+        <legend>Комплект утверждённых выпусков</legend>
+        <p>Выберите до восьми выпусков. Комплект содержит PDF и отчёт о версиях и проверках.</p>
+        {releases
+          .filter((r) => !r.revoke_reason)
+          .map((r) => (
+            <label key={r.id}>
+              <input
+                type="checkbox"
+                checked={packSelection.includes(r.id)}
+                disabled={packSelection.length >= 8 && !packSelection.includes(r.id)}
+                onChange={(e) => {
+                  setPackSelection((ids) =>
+                    e.target.checked ? [...ids, r.id] : ids.filter((id) => id !== r.id),
+                  );
+                }}
+              />
+              {r.market} · {r.id}
+            </label>
+          ))}
+        <button
+          disabled={!packSelection.length}
+          onClick={() =>
+            void run(async () => {
+              const next = await post<NonNullable<typeof pack>>('/packs', {
+                releaseIds: packSelection,
+                requestId: operation('pack:' + packSelection.join(',')),
+              });
+              setPack(next);
+            })
+          }
+        >
+          Собрать комплект
+        </button>
+        {pack && (
+          <>
+            <p role="status">
+              Состояние комплекта:{' '}
+              {(
+                {
+                  queued: 'в очереди',
+                  running: 'собирается',
+                  completed: 'готов',
+                  failed: 'ошибка сборки',
+                  cancelled: 'отменён',
+                  retry_wait: 'ожидает повтора',
+                } as Record<string, string>
+              )[pack.state] ?? pack.state}
+            </p>
+            {pack.error && <p>Ошибка задания: {pack.error}</p>}
+            <button
+              onClick={() =>
+                void run(async () => {
+                  setPack(await request<NonNullable<typeof pack>>(base + '/packs/' + pack.id));
+                })
+              }
+            >
+              Проверить состояние комплекта
+            </button>
+            <button
+              disabled={pack.state !== 'completed'}
+              onClick={() =>
+                void run(async () => {
+                  const file = await request<{ name: string; bytes: string }>(
+                    base + '/packs/' + pack.id + '/download',
+                  );
+                  const blobUrl = URL.createObjectURL(
+                    new Blob([Uint8Array.from(atob(file.bytes), (char) => char.charCodeAt(0))], {
+                      type: 'application/zip',
+                    }),
+                  );
+                  const link = document.createElement('a');
+                  link.href = blobUrl;
+                  link.download = file.name;
+                  link.click();
+                  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+                })
+              }
+            >
+              Скачать комплект ZIP
+            </button>
+            <RecordDetails label="Отчёт комплекта" records={pack.report ? [pack.report] : []} />
+          </>
+        )}
+      </fieldset>
       {releases.map((r) => (
         <div key={r.id}>
           <span>

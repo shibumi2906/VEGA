@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { UnitOfWork, type Pool, type PoolClient } from '@vega/persistence';
-import { allowed, type Action, type Principal } from '@vega/domain';
+import type { Action, Principal } from '@vega/domain';
 import { IdentityError, type Actor, type IdentityService } from '../identity/service.js';
 import { AccessService } from '../access/service.js';
 
@@ -187,13 +187,10 @@ export class Projects {
       ).rows[0];
       return {
         ...project,
-        canManage: allowed(
-          this.principal(actor),
-          'projects.manage',
-          { organizationId: actor.organizationId, projectId: id },
-          await this.access.grants(client, this.principal(actor)),
-          new Date(),
-        ),
+        canManage: await this.access.permits(client, this.principal(actor), 'projects.manage', {
+          organizationId: actor.organizationId,
+          projectId: id,
+        }),
         members,
         approvalsPaused: !approver || approver.state !== 'active' || project.status !== 'active',
       };

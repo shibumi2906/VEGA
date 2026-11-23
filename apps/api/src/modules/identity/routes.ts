@@ -89,6 +89,7 @@ export function configureIdentity(server: FastifyInstance, identity: IdentitySer
   });
   route('GET', '/session', null, true, async ({ request, actor }) => ({
     ...actor,
+    ...(identity.config.localWorkspace ? { localWorkspace: true } : {}),
     csrfToken: identity.csrf(guard.token(request)),
   }));
   route('GET', '/sessions', null, true, async ({ actor }) => ({

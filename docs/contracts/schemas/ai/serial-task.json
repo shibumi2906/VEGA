@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VEGA serial task v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seriesId", "branch", "season", "episode", "storyTime"],
+  "properties": {
+    "seriesId": { "type": "string", "format": "uuid" },
+    "branch": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "season": { "type": "integer", "minimum": 1, "maximum": 999 },
+    "episode": { "type": "integer", "minimum": 1, "maximum": 9999 },
+    "storyTime": { "type": "integer" }
+  }
+}

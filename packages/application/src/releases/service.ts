@@ -1,5 +1,6 @@
 import { digest } from '../assets/service.js';
 import { randomUUID } from 'node:crypto';
+import { releaseArchive } from './archive.js';
 import {
   canonicalJson,
   contentHash,
@@ -71,6 +72,16 @@ export class Releases {
           'Подтверждение типографии 132.2 и полный PDF/X validator',
           profile.document.kind,
           'Для цифрового выпуска выбрать digital; для печати подтвердить профиль',
+        ),
+      );
+    if (profile.document.digitalImage)
+      issues.push(
+        releaseIssue(
+          'DIGITAL_IMAGE_PROFILE_REQUIRES_IMAGE',
+          'profile.digitalImage',
+          'Профиль цифрового PDF',
+          'Профиль отдельного изображения',
+          'Выбрать профиль цифрового PDF',
         ),
       );
     if (!editionLocales.includes(layout.document.locale as (typeof editionLocales)[number]))
@@ -254,7 +265,157 @@ export class Releases {
       },
     );
   }
+  private async packFiles(c: PoolClient, actor: Actor, projectId: string, ids: string[]) {
+    const files: {
+      name: string;
+      bytes: Buffer;
+      sha256: string;
+      releaseId: string;
+      manifest: unknown;
+    }[] = [];
+    let size = 0;
+    for (const [index, id] of ids.entries()) {
+      const release = (
+        await c.query<{ candidate_id: string; manifest: unknown }>(
+          `SELECT r.candidate_id,r.manifest FROM releases r
+           WHERE r.organization_id=$1 AND r.project_id=$2 AND r.id=$3
+             AND NOT EXISTS (SELECT 1 FROM release_revocations v WHERE v.release_id=r.id)`,
+          [actor.organizationId, projectId, id],
+        )
+      ).rows[0];
+      if (!release) throw new IdentityError(409, 'RELEASE_PACK_INPUT_UNAVAILABLE');
+      const { row } = await this.artifact(c, actor, projectId, release.candidate_id);
+      size += row.bytes.length;
+      if (size > 16 * 1024 * 1024) throw new IdentityError(422, 'RELEASE_PACK_SIZE_LIMIT');
+      files.push({
+        name: `document-${index + 1}.pdf`,
+        bytes: row.bytes,
+        sha256: row.artifact_hash,
+        releaseId: id,
+        manifest: release.manifest,
+      });
+    }
+    return files;
+  }
+  buildPack(actor: Actor, projectId: string, ids: string[], requestId: string) {
+    if (!ids.length || ids.length > 8 || new Set(ids).size !== ids.length)
+      throw new IdentityError(422, 'RELEASE_PACK_INPUT_INVALID');
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.projects.loadActive(c, actor, projectId, 'works.export', true);
+        const input = { items: ids, mode: 'release-pack' as const, requestId };
+        const hash = contentHash(canonicalJson(input));
+        const prior = (
+          await c.query<{ id: string; state: string; input_hash: string }>(
+            `SELECT id,state,input_hash FROM jobs WHERE organization_id=$1 AND project_id=$2
+             AND kind='release.build' AND input->>'mode'='release-pack' AND input->>'requestId'=$3`,
+            [actor.organizationId, projectId, requestId],
+          )
+        ).rows[0];
+        if (prior && prior.input_hash !== hash)
+          throw new IdentityError(409, 'RELEASE_PACK_OPERATION_CONFLICT');
+        await this.packFiles(c, actor, projectId, ids);
+        if (prior) return { id: prior.id, state: prior.state };
+        const id = randomUUID();
+        await c.query(
+          `INSERT INTO jobs(id,organization_id,project_id,created_by,kind,input,input_hash)
+           VALUES($1,$2,$3,$4,'release.build',$5,$6)`,
+          [id, actor.organizationId, projectId, actor.userId, JSON.stringify(input), hash],
+        );
+        await c.query(
+          `INSERT INTO release_builds(job_id,organization_id,project_id,preflight_id)
+           SELECT $1,r.organization_id,r.project_id,b.preflight_id
+           FROM releases r JOIN release_builds b ON b.job_id=r.candidate_id
+           WHERE r.organization_id=$2 AND r.project_id=$3 AND r.id=$4`,
+          [id, actor.organizationId, projectId, ids[0]],
+        );
+        return { id, state: 'queued' };
+      },
+    );
+  }
+  packStatus(actor: Actor, projectId: string, id: string, download = false) {
+    return this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        const job = await this.jobs.load(c, actor, id);
+        if (
+          job.project_id !== projectId ||
+          job.kind !== 'release.build' ||
+          job.input.mode !== 'release-pack'
+        )
+          throw new IdentityError(404, 'RELEASE_PACK_NOT_FOUND');
+        if (!download) return { id, state: job.state, report: job.result, error: job.error_class };
+        if (job.state !== 'completed') throw new IdentityError(409, 'RELEASE_PACK_NOT_READY');
+        await this.packFiles(c, actor, projectId, job.input.items);
+        const archive = (
+          await c.query<{ bytes: Buffer; artifact_hash: string }>(
+            'SELECT bytes,artifact_hash FROM release_artifacts WHERE organization_id=$1 AND project_id=$2 AND job_id=$3',
+            [actor.organizationId, projectId, id],
+          )
+        ).rows[0];
+        if (!archive || digest(archive.bytes) !== archive.artifact_hash)
+          throw new IdentityError(409, 'RELEASE_PACK_HASH');
+        return { name: 'vega-release.zip', bytes: archive.bytes.toString('base64') };
+      },
+    );
+  }
   async execute(actor: Actor, lease: Lease) {
+    const pack = await this.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        const job = await this.jobs.fenced(c, actor, lease);
+        if (job.input.mode !== 'release-pack') return null;
+        await this.projects.loadActive(c, actor, job.project_id, 'works.export', true);
+        let files;
+        let bytes;
+        let result;
+        try {
+          files = await this.packFiles(c, actor, job.project_id, job.input.items);
+          result = {
+            files: files.map(({ name, sha256, releaseId, manifest }) => ({
+              name,
+              sha256,
+              releaseId,
+              manifest,
+            })),
+          };
+          bytes = releaseArchive([
+            ...files,
+            { name: 'report.json', bytes: Buffer.from(JSON.stringify(result, null, 2)) },
+          ]);
+          if (bytes.length > 16 * 1024 * 1024)
+            throw new IdentityError(422, 'RELEASE_PACK_SIZE_LIMIT');
+        } catch (error) {
+          if (!(error instanceof IdentityError) || ![409, 422].includes(error.status)) throw error;
+          const failure = { code: error.code };
+          await c.query(
+            "UPDATE jobs SET state='failed',result=$2,error_class='schema',lease_until=NULL,version=version+1 WHERE id=$1",
+            [lease.id, JSON.stringify(failure)],
+          );
+          return { ...failure, artifactHash: null };
+        }
+        const artifactHash = digest(bytes);
+        await c.query(
+          'INSERT INTO release_artifacts(job_id,organization_id,project_id,bytes,artifact_hash,proof) VALUES($1,$2,$3,$4,$5,$6)',
+          [
+            lease.id,
+            actor.organizationId,
+            job.project_id,
+            bytes,
+            artifactHash,
+            JSON.stringify(result),
+          ],
+        );
+        await c.query("UPDATE jobs SET state='validating' WHERE id=$1", [lease.id]);
+        await c.query(
+          "UPDATE jobs SET state='completed',result=$2,lease_until=NULL,version=version+1 WHERE id=$1",
+          [lease.id, JSON.stringify(result)],
+        );
+        return { ...result, artifactHash };
+      },
+    );
+    if (pack) return pack;
     const initial = await this.projects.uow.atomic(
       { organizationId: actor.organizationId, actorId: actor.userId },
       async (c) => {
@@ -318,7 +479,10 @@ export class Releases {
   async artifact(c: PoolClient, actor: Actor, projectId: string, id: string) {
     const row = (
       await c.query(
-        'SELECT a.*,b.preflight_id FROM release_artifacts a JOIN release_builds b ON b.job_id=a.job_id WHERE a.organization_id=$1 AND a.project_id=$2 AND a.job_id=$3',
+        `SELECT a.*,b.preflight_id FROM release_artifacts a
+          JOIN release_builds b ON b.job_id=a.job_id JOIN jobs j ON j.id=a.job_id
+          WHERE a.organization_id=$1 AND a.project_id=$2 AND a.job_id=$3
+            AND j.input->>'mode' IS DISTINCT FROM 'release-pack'`,
         [actor.organizationId, projectId, id],
       )
     ).rows[0];

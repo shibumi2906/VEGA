@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-26",
+  "paid_model_calls": 0,
+  "checks": [
+    {
+      "name": "Python OCR, fallback, text/paragraph/name/number normalization",
+      "result": "PASS",
+      "tests": 7
+    },
+    {
+      "name": "Browser preview/raw comparison + source API guards + previous workspace",
+      "result": "PASS",
+      "tests": 5
+    },
+    {
+      "name": "Existing scanned-PDF import with real Tesseract and timeout guard (69)",
+      "result": "PASS",
+      "tests": 1
+    },
+    {
+      "name": "Application/API/web builds, eslint, tools types",
+      "result": "PASS"
+    },
+    {
+      "name": "Real user PDF through isolated API with real converter",
+      "result": "PASS",
+      "pages": 25,
+      "status": 200,
+      "normalization": {
+        "removedLines": 80,
+        "joinedLines": 234,
+        "uncertainLines": 69
+      },
+      "characters": 11186,
+      "elapsedSeconds": 229,
+      "verified_terms": [
+        "своему концу",
+        "ГВЕДРИК",
+        "Паттерны"
+      ]
+    }
+  ],
+  "limitations": [
+    "OCR can still misread names and words",
+    "heuristic exclusions require review; raw OCR retained in preview",
+    "no model-based rewriting or invented content"
+  ]
+}

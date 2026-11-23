@@ -316,6 +316,7 @@ export function TextRoom({
       <ToolsPanel scope={scope} document={document} csrf={session.csrfToken} />
       <VersionsPanel
         scope={scope}
+        currentDocument={nodes}
         csrf={session.csrfToken}
         sequence={() => client.current?.sequence ?? 0}
         documentId={document.id}

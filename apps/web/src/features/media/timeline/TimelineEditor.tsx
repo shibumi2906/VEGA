@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
@@ -464,6 +465,22 @@ export function TimelineEditor({ projectId, csrf }: { projectId: string; csrf: s
         {ui('ui.8f621b440ebe')}
       </button>
       <p role="status">{message}</p>
+      {row && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'timeline', id: row.id }}
+          currentDocument={draft}
+          lockToken={token || undefined}
+          onSaved={async (ref) => {
+            const r = await textRequest(base + '/timelines/' + ref.id, csrf);
+            setRow(r);
+            setDraft(r.document);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

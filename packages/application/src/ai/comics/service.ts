@@ -3,6 +3,8 @@ import {
   contentHash,
   canonicalJson,
   comicContainers,
+  comicScriptPanels,
+  geminiImageRoute,
   type ComicDocument,
   type VersionRef,
 } from '@vega/domain';
@@ -10,6 +12,7 @@ import { Comics } from '../../comics/service.js';
 import { Adaptations } from '../../adaptations/service.js';
 import { VisualGeneration } from '../visual/service.js';
 import { IdentityError, type Actor } from '../../identity/service.js';
+import type { PoolClient, WorkScope } from '@vega/persistence';
 
 export class ComicGeneration {
   constructor(
@@ -18,6 +21,126 @@ export class ComicGeneration {
   ) {}
   get works() {
     return this.visual.ai.works;
+  }
+  private async script(
+    c: PoolClient,
+    actor: Actor,
+    projectId: string,
+    workId: string,
+    revisionId: string,
+  ) {
+    const { rows } = await c.query<{ branch_id: string; title: string; style: string | null }>(
+      `SELECT b.id AS branch_id, artifact->>'title' AS title,
+              coalesce(r.input->'formatPreferences'->'comic'->>'style', r.input->>'style') AS style
+         FROM creative_requests r CROSS JOIN LATERAL jsonb_array_elements(r.artifact_refs) artifact
+         JOIN work_branches b ON b.id=(artifact->>'branchId')::uuid AND b.work_id=$3
+        WHERE r.organization_id=$1 AND r.project_id=$2 AND r.state='completed'
+          AND artifact->>'format'='comic' AND artifact->>'workId'=$3::uuid::text
+          AND b.head_revision_id=$4
+        LIMIT 1`,
+      [actor.organizationId, projectId, workId, revisionId],
+    );
+    const row = rows[0];
+    if (!row) throw new IdentityError(409, 'COMIC_SCRIPT_REVISION_CHANGED');
+    const scope: WorkScope = {
+      organizationId: actor.organizationId,
+      projectId,
+      workId,
+      branchId: row.branch_id,
+    };
+    await this.works.authorize(c, actor, scope);
+    const revision = await this.works.read(c, scope, revisionId);
+    const script = revision.nodes
+      .filter((node) => node.kind !== 'root')
+      .sort((a, b) => a.position - b.position)
+      .map((node) => node.text ?? '')
+      .join('\n\n');
+    return { scope, panels: comicScriptPanels(script), title: row.title, style: row.style, script };
+  }
+  private async panelJobs(c: PoolClient, scope: WorkScope, revisionId: string) {
+    const { rows } = await c.query<{
+      id: string;
+      panelIndex: number;
+      state: string;
+      uploadId: string | null;
+      code: string | null;
+    }>(
+      `SELECT DISTINCT ON (j.input->'comic'->>'panelIndex')
+              j.id,(j.input->'comic'->>'panelIndex')::int AS "panelIndex",
+              CASE
+                WHEN j.state='waiting_external' AND j.lease_until<clock_timestamp()
+                  THEN 'reconciliation_required'
+                WHEN j.state='running' AND j.lease_until<clock_timestamp()
+                  THEN 'retry_wait'
+                ELSE j.state
+              END AS state,
+              j.result->>'uploadId' AS "uploadId", coalesce(j.result->>'code',j.error_class) AS code
+         FROM jobs j
+        WHERE j.organization_id=$1 AND j.project_id=$2 AND j.kind='visual.generate'
+          AND j.input->'comic'->>'workId'=$3 AND j.input->'comic'->>'revisionId'=$4
+        ORDER BY j.input->'comic'->>'panelIndex',j.created_at DESC,j.id DESC`,
+      [scope.organizationId, scope.projectId, scope.workId, revisionId],
+    );
+    return rows;
+  }
+  illustrations(actor: Actor, projectId: string, workId: string, revisionId: string) {
+    return this.works.projects.run(actor, async (c) => {
+      const script = await this.script(c, actor, projectId, workId, revisionId);
+      return {
+        panels: script.panels,
+        jobs: await this.panelJobs(c, script.scope, revisionId),
+        maxMicrosPerPanel: geminiImageRoute.price.microsPerUnit,
+      };
+    });
+  }
+  illustrate(
+    actor: Actor,
+    projectId: string,
+    workId: string,
+    revisionId: string,
+    panelIndex: number,
+  ) {
+    return this.works.projects.uow.atomic(
+      { organizationId: actor.organizationId, actorId: actor.userId },
+      async (c) => {
+        await this.works.projects.loadActive(c, actor, projectId, 'works.write', true);
+        const script = await this.script(c, actor, projectId, workId, revisionId);
+        await this.works.authorize(c, actor, script.scope, true);
+        const panel = script.panels[panelIndex];
+        if (!panel) throw new IdentityError(404, 'COMIC_PANEL_NOT_FOUND');
+        const prior = (await this.panelJobs(c, script.scope, revisionId)).find(
+          (job) => job.panelIndex === panelIndex,
+        );
+        if (prior && !['failed', 'cancelled'].includes(prior.state)) return { id: prior.id };
+        const route = geminiImageRoute;
+        const quote = await this.visual.ai.budget.quote(
+          actor,
+          projectId,
+          route.id,
+          route.capability,
+          1,
+        );
+        const prompt = [
+          'Draw exactly one finished comic panel. Use the visual description and action below.',
+          'Keep the recurring characters and palette consistent. Leave captions and speech bubbles out; their wording stays in the script.',
+          'Comic: ' + script.title,
+          'Style: ' + (script.style ?? 'cohesive sequential comic illustration').slice(0, 300),
+          'Story opening and character context: ' +
+            script.script.split(/\n(?=## )/)[0]!.slice(0, 440),
+          'Target panel: ' + panel.text.slice(0, 1700),
+        ].join('\n');
+        return this.visual.create(actor, projectId, {
+          key: randomUUID(),
+          sourceVersionId: null,
+          bibleVersionId: null,
+          maskEditId: null,
+          quoteId: quote.id,
+          seed: 0,
+          comic: { ...script.scope, revisionId, panelIndex },
+          gemini: { prompt, mode: 'generate', size: '1K', referenceIds: [] },
+        });
+      },
+    );
   }
   plan(actor: Actor, projectId: string, sources: VersionRef[], format: 'comic' | 'manhwa') {
     return this.works.projects.uow.atomic(
@@ -127,10 +250,12 @@ export class ComicGeneration {
         await this.works.projects.loadActive(c, actor, projectId, 'works.write', true);
         const row = await this.comics.get(actor, projectId, id),
           proposal = await this.visual.get(actor, input.jobId);
+        const bibleVersionId = proposal.request.input.bibleVersionId;
         if (
           proposal.project_id !== projectId ||
           proposal.decision !== 'accepted' ||
-          !proposal.result_version_id
+          !proposal.result_version_id ||
+          !bibleVersionId
         )
           throw new IdentityError(409, 'COMIC_REVIEWED_IMAGE_REQUIRED');
         if (
@@ -146,7 +271,7 @@ export class ComicGeneration {
           id: existing?.id ?? randomUUID(),
           panelId: input.panelId,
           assetVersionId: proposal.result_version_id,
-          bibleVersionId: proposal.request.input.bibleVersionId,
+          bibleVersionId,
           opacity: existing?.opacity ?? 1,
         };
         if (existing) Object.assign(existing, next);

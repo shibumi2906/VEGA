@@ -8,6 +8,7 @@ interface CredentialStatus {
   updatedAt: string | null;
   storageAvailable: boolean;
   verification: 'not_checked';
+  projectId?: string | null;
 }
 function credentialError(error: unknown): string {
   const code = String(error);
@@ -22,8 +23,21 @@ function credentialError(error: unknown): string {
     return 'Защищённое хранилище ключей на сервере не настроено.';
   return 'Не удалось обновить настройки OpenAI. Проверьте соединение и обновите статус.';
 }
-export function OpenAiSettings({ csrf }: { csrf: string }) {
-  const path = '/v1/admin/ai/openai-key';
+export function OpenAiSettings({
+  csrf,
+  provider = 'openai',
+  localWorkspace = false,
+}: {
+  csrf: string;
+  provider?: 'openai' | 'gemini';
+  localWorkspace?: boolean;
+}) {
+  const gemini = provider === 'gemini';
+  const needsProject = gemini && !localWorkspace;
+  const name = gemini ? 'Gemini' : 'OpenAI';
+  const path = '/v1/admin/ai/' + provider + '-key';
+  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
+  const [projectId, setProject] = useState('');
   const [status, setStatus] = useState<CredentialStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,32 +51,51 @@ export function OpenAiSettings({ csrf }: { csrf: string }) {
     try {
       await work();
     } catch (e) {
-      setError(credentialError(e));
+      setError(
+        String(e).includes('GEMINI_API_KEY_INVALID')
+          ? 'Проверьте ключ Gemini и вставьте его целиком.'
+          : gemini && !/MFA_|ADMIN_REQUIRED|AI_CREDENTIAL_/.test(String(e))
+            ? 'Не удалось обновить настройки Gemini. Проверьте доступ к проекту и обновите статус.'
+            : credentialError(e),
+      );
     } finally {
       setBusy(false);
     }
   }
   async function refresh() {
-    setStatus(await textRequest(path, csrf));
+    const next = (await textRequest(path, csrf)) as CredentialStatus;
+    setStatus(next);
+    if (needsProject) {
+      const { items } = (await textRequest('/v1/projects', csrf)) as {
+        items: { id: string; name: string; status: string }[];
+      };
+      const active = items.filter((project) => project.status === 'active');
+      setProjects(active);
+      const selected = next.projectId ?? new URLSearchParams(location.search).get('project');
+      setProject(
+        active.find((project) => project.id === selected)?.id ??
+          (active.length === 1 ? active[0]!.id : ''),
+      );
+    }
     setRemoving(false);
   }
   useEffect(() => {
     void run(refresh);
   }, []);
   return (
-    <section className="vega-ai-settings" aria-label="Настройки OpenAI">
-      <h1>Администрирование</h1>
-      <h2>OpenAI</h2>
+    <section className="vega-ai-settings" aria-label={`Настройки ${name}`}>
+      <h1>{localWorkspace ? 'Настройки ИИ' : 'Администрирование'}</h1>
+      <h2>{gemini ? 'Gemini · Nano Banana 2' : name}</h2>
       <p>
         Ключ используется сервером для доступа к API вашей организации. Сохранённый ключ не
         отображается.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {!gemini && error && <p role="alert">{error}</p>}
+      {!gemini && message && <p role="status">{message}</p>}
       <p role="status">
         {status
           ? status.configured
-            ? 'API-ключ сохранён. Доступ к OpenAI ещё не проверен.'
+            ? `API-ключ сохранён. Доступ к ${name} ещё не проверен.`
             : 'API-ключ не задан.'
           : 'Статус ключа не загружен.'}
       </p>
@@ -78,46 +111,90 @@ export function OpenAiSettings({ csrf }: { csrf: string }) {
         Обновить статус
       </Button>
       <form
-        aria-label="API-ключ OpenAI"
+        aria-label={`API-ключ ${name}`}
         autoComplete="off"
         onSubmit={(event) => {
           event.preventDefault();
           const key = input.current?.value.trim() ?? '';
-          if (input.current) input.current.value = '';
+          if (!gemini && input.current) input.current.value = '';
           if (!status || busy) return;
           void run(async () => {
             setStatus(
-              await textRequest(path, csrf, { apiKey: key, expectedVersion: status.version }),
+              await textRequest(path, csrf, {
+                apiKey: key,
+                expectedVersion: status.version,
+                ...(needsProject ? { projectId } : {}),
+              }),
             );
+            if (input.current) input.current.value = '';
             setRemoving(false);
             setMessage(
-              'Ключ сохранён. Доступ к модели и участие в бесплатной программе ещё не проверены.',
+              needsProject
+                ? `Ключ Gemini сохранён для проекта «${projects.find((project) => project.id === projectId)?.name ?? projectId}». Проверить доступ можно при первой генерации в визуальной студии.`
+                : gemini
+                  ? 'Ключ Gemini сохранён для всех проектов личной студии.'
+                  : 'Ключ сохранён. Доступ к модели и участие в бесплатной программе ещё не проверены.',
             );
           });
         }}
       >
         <fieldset disabled={busy || !status?.storageAvailable}>
           <legend>{status?.configured ? 'Заменить API-ключ' : 'Добавить API-ключ'}</legend>
-          <label htmlFor="openai-api-key">OPENAI_API_KEY</label>
+          {needsProject && (
+            <label>
+              Проект для генерации
+              <select
+                value={projectId}
+                onChange={(event) => setProject(event.target.value)}
+                required
+              >
+                <option value="">Выберите активный проект</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {needsProject && (
+            <p>
+              Для проекта без бюджета VEGA установит лимит $1.25. При сохранении администратор
+              получит право запускать ИИ в выбранном проекте.
+            </p>
+          )}
+          <label htmlFor={provider + '-api-key'}>
+            {gemini ? 'Ключ Gemini API' : 'OPENAI_API_KEY'}
+          </label>
           <input
             ref={input}
-            id="openai-api-key"
+            id={provider + '-api-key'}
             type="password"
             autoComplete="new-password"
             spellCheck={false}
             autoCapitalize="none"
             required
             maxLength={1024}
-            placeholder="sk-…"
-            aria-describedby="openai-key-help"
+            placeholder={gemini ? undefined : 'sk-…'}
+            aria-describedby={provider + '-key-help'}
           />
-          <p id="openai-key-help">
-            Вставьте новый ключ. После отправки поле очищается; для замены вставьте другой ключ.
+          <p id={provider + '-key-help'}>
+            {gemini
+              ? 'Поле очистится после успешного сохранения.'
+              : 'Поле очищается после отправки. Для замены вставьте другой ключ.'}
           </p>
-          <Button type="submit">
-            {status?.configured ? 'Сохранить новый ключ' : 'Сохранить ключ'}
+          <Button type="submit" disabled={needsProject && !projectId}>
+            {gemini
+              ? status?.configured
+                ? 'Заменить ключ Gemini'
+                : 'Сохранить ключ Gemini'
+              : status?.configured
+                ? 'Сохранить новый ключ'
+                : 'Сохранить ключ'}
           </Button>
         </fieldset>
+        {gemini && error && <p role="alert">{error}</p>}
+        {gemini && message && <p role="status">{message}</p>}
       </form>
       {status?.configured && (
         <>
@@ -132,7 +209,7 @@ export function OpenAiSettings({ csrf }: { csrf: string }) {
             </Button>
           ) : (
             <div role="group" aria-label="Подтверждение удаления ключа">
-              <p>Удалить сохранённый ключ из VEGA? Отозвать сам ключ можно в кабинете OpenAI.</p>
+              <p>Удалить сохранённый ключ из VEGA? Отозвать сам ключ можно в кабинете {name}.</p>
               <Button
                 kind="danger"
                 type="button"

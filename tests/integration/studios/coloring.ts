@@ -96,7 +96,7 @@ export async function verifyColoring(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=coloring');
     const section = page.getByRole('region', { name: 'Редактор раскраски' });
     await section.getByLabel('Версия раскраски', { exact: true }).selectOption(second.id);
     await section

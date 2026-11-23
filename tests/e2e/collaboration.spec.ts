@@ -29,7 +29,7 @@ export async function verifyOffline(
     ]);
     let page = await context.newPage();
     const open = async () => {
-      await page.goto(base + '/?project=' + f.scope.projectId);
+      await page.goto(base + '/?project=' + f.scope.projectId + '&section=text');
       await page
         .getByRole('region', { name: 'Совместный сценарий' })
         .getByRole('button', { name: 'Collaboration', exact: true })

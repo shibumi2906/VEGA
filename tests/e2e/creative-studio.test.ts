@@ -29,6 +29,30 @@ test('creative workspace: formats, real request shape, saved editing, studios an
   let revision = '00000000-0000-4000-8000-000000000010';
   let input: Record<string, unknown> = {};
   let created = false;
+  const workId = '00000000-0000-4000-8000-000000000101';
+  const branchId = '00000000-0000-4000-8000-000000000102';
+  const assetVersion = '00000000-0000-4000-8000-000000000103';
+  const styleVersion = '00000000-0000-4000-8000-000000000104';
+  const comicId = '00000000-0000-4000-8000-000000000105';
+  let bookNodes = [
+    { id: 'root', parentId: null, kind: 'root', position: 0, data: { type: 'book' } },
+    { id: 'part', parentId: 'root', kind: 'beat', position: 0, data: { type: 'part' } },
+    {
+      id: 'chapter',
+      parentId: 'part',
+      kind: 'scene',
+      position: 0,
+      data: { type: 'chapter', title: 'Глава' },
+    },
+  ];
+  let comicDocument:
+    | {
+        title: string;
+        issues: { chapters: { pages: { panels: { id: string }[] }[] }[] }[];
+        imageLayers: { assetVersionId: string }[];
+      }
+    | undefined;
+  let comicVersion = 0;
   let statusReads = 0;
   const artifacts = () => [
     {
@@ -63,6 +87,56 @@ test('creative workspace: formats, real request shape, saved editing, studios an
       });
     if (path === '/v1/identity/mfa/status')
       return reply({ enabled: false, required: false, verified: false });
+    if (path === '/v1/resources')
+      return reply({
+        items: [
+          {
+            versionId: assetVersion,
+            uploadId: assetVersion,
+            name: 'Общая иллюстрация',
+            state: 'clean',
+            mime: 'image/png',
+          },
+        ],
+      });
+    if (path.endsWith('/text-documents'))
+      return reply({ items: [{ workId, branchId, title: 'Книга' }] });
+    if (path.endsWith('/books')) return reply({ workId, branchId });
+    if (path.endsWith('/book')) {
+      if (req.method() === 'POST') bookNodes = req.postDataJSON().nodes;
+      return reply({
+        id: 'book-revision',
+        nodes: bookNodes,
+        canEdit: true,
+        chapters: [],
+        approvals: [],
+      });
+    }
+    if (path.endsWith('/visual/bibles'))
+      return reply({ items: [{ id: styleVersion, title: 'Стиль', approved: true, version: 1 }] });
+    if (path.endsWith('/visual/comics')) {
+      if (req.method() === 'POST') {
+        assert.equal(req.postDataJSON().expectedVersion, comicVersion);
+        comicDocument = req.postDataJSON().document;
+        comicVersion++;
+        return reply({ id: comicId, version: comicVersion });
+      }
+      return reply({
+        items: comicVersion
+          ? [{ id: comicId, title: comicDocument?.title, version: comicVersion }]
+          : [],
+      });
+    }
+    if (path.endsWith('/visual/comics/' + comicId))
+      return reply({
+        id: comicId,
+        comic_id: comicId,
+        version: comicVersion,
+        document: comicDocument,
+        canEdit: true,
+        imageLayers: [],
+        issues: [],
+      });
     if (
       path === '/v1/identity/sessions' ||
       path === '/v1/identity/members' ||
@@ -158,7 +232,7 @@ test('creative workspace: formats, real request shape, saved editing, studios an
     await expect(page.getByRole('heading', { name: 'Библиотека файлов', exact: true })).toHaveCount(
       0,
     );
-    await expect(page.getByRole('checkbox')).toHaveCount(12);
+    await expect(page.locator('.creative-format-grid').getByRole('checkbox')).toHaveCount(12);
     await mkdir('artifacts/creative-studio', { recursive: true });
     await page.screenshot({
       path: 'artifacts/creative-studio/workspace-desktop.png',
@@ -168,6 +242,7 @@ test('creative workspace: formats, real request shape, saved editing, studios an
       .getByLabel('Тема или задача', { exact: true })
       .fill('История о дружбе двух городских фонарей');
     await page.getByRole('checkbox', { name: /Комикс/ }).check();
+    await page.getByRole('checkbox', { name: /^Сценарий/ }).check();
     await page.getByLabel('Файл с материалами').setInputFiles({
       name: 'heroes.md',
       mimeType: 'text/markdown',
@@ -193,12 +268,38 @@ test('creative workspace: formats, real request shape, saved editing, studios an
     await briefDialog
       .getByLabel('Сколько страниц и панелей нужно?')
       .fill('4 страницы по 4 панели, полный текст реплик и описание каждой панели.');
-    await briefDialog.getByLabel('Хронометраж аудио / видео, секунд').fill('60');
+    const short = briefDialog.getByRole('group', { name: 'Короткий ролик', exact: true });
+    const episode = briefDialog.getByRole('group', { name: 'Сценарий', exact: true });
+    await short.getByLabel('Хронометраж, секунд', { exact: true }).fill('60');
+    await episode.getByLabel('Хронометраж, секунд', { exact: true }).fill('600');
+    await short
+      .getByLabel('Кто будет смотреть или читать?', { exact: true })
+      .fill('Зрители Shorts');
+    await episode
+      .getByLabel('Кто будет смотреть или читать?', { exact: true })
+      .fill('Зрители сериала');
+    await episode
+      .getByLabel('Какой объём и жанр сценария?', { exact: true })
+      .fill('Полная серия на 10 минут, 6 сцен, семейная комедия.');
+    await expect(
+      briefDialog
+        .getByRole('group', { name: 'Комикс', exact: true })
+        .getByLabel('Хронометраж, секунд', { exact: true }),
+    ).toHaveCount(0);
     await page.screenshot({ path: 'artifacts/creative-studio/clarifications-desktop.png' });
     await briefDialog.getByRole('button', { name: 'Посмотреть задание' }).click();
     await expect(page.getByRole('dialog', { name: 'Что будет создано' })).toContainText(
       '4 страницы по 4 панели',
     );
+    const review = page.getByRole('dialog', { name: 'Что будет создано' });
+    await expect(review.locator('li').filter({ hasText: 'Короткий ролик' })).toContainText(
+      '60 секунд',
+    );
+    await expect(review.locator('li').filter({ hasText: 'Сценарий' })).toContainText('600 секунд');
+    await review.getByRole('button', { name: 'Назад к ответам' }).click();
+    await expect(episode.getByLabel('Хронометраж, секунд', { exact: true })).toHaveValue('600');
+    await expect(short.getByLabel('Хронометраж, секунд', { exact: true })).toHaveValue('60');
+    await briefDialog.getByRole('button', { name: 'Посмотреть задание' }).click();
     assert.equal(created, false, 'Reviewing the brief must not start generation');
     await page.getByRole('button', { name: 'Подтвердить и создать тексты' }).click();
     await expect(page.getByRole('heading', { name: 'Сохраняем ваши материалы' })).toBeVisible();
@@ -206,8 +307,16 @@ test('creative workspace: formats, real request shape, saved editing, studios an
     assert.ok(statusReads >= 3, 'Polling must continue through received until completed');
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Готово к работе' })).toBeVisible();
-    assert.deepEqual(input.formats, ['short_video', 'comic']);
-    assert.equal(input.durationSeconds, 60);
+    assert.deepEqual(input.formats, ['short_video', 'comic', 'screenplay']);
+    const preferences = input.formatPreferences as Record<
+      string,
+      { durationSeconds?: number; audience: string }
+    >;
+    assert.equal(preferences.short_video!.durationSeconds, 60);
+    assert.equal(preferences.screenplay!.durationSeconds, 600);
+    assert.equal(preferences.short_video!.audience, 'Зрители Shorts');
+    assert.equal(preferences.screenplay!.audience, 'Зрители сериала');
+    assert.equal(preferences.comic!.durationSeconds, undefined);
     assert.match(input.sourceText as string, /Источник: heroes.md/);
     assert.match(input.sourceText as string, /Лирия — тигрица/);
     assert.match(
@@ -245,6 +354,43 @@ test('creative workspace: formats, real request shape, saved editing, studios an
       path: 'artifacts/creative-studio/studios-desktop.png',
       fullPage: true,
     });
+    assert.ok(
+      !requests.some((path) => path.includes('/ai/plans') || path.includes('/assets')),
+      'Hidden old panels must not fetch or mount by default',
+    );
+    for (const [name, section] of [
+      ['Иллюстрированная книга', 'books'],
+      ['Раскраска', 'coloring'],
+      ['Комикс', 'comics'],
+      ['Отдельное изображение', 'image'],
+    ]) {
+      await page.getByRole('button', { name: 'Готовая продукция', exact: false }).click();
+      await expect(page.getByRole('heading', { name: 'Что вы хотите получить?' })).toBeVisible();
+      await page.locator('.studio-card').filter({ hasText: name! }).click();
+      assert.equal(new URL(page.url()).searchParams.get('section'), section);
+      assert.equal(new URL(page.url()).searchParams.get('project'), projectId);
+      if (section === 'books') {
+        await page.getByRole('button', { name: 'Создать книгу', exact: true }).click();
+        await page.getByLabel('Открыть рукопись', { exact: true }).selectOption(branchId);
+        await page.getByRole('button', { name: 'Добавить иллюстрацию' }).click();
+        await page.getByLabel('Версия иллюстрации').selectOption(assetVersion);
+        await page.getByLabel('Описание иллюстрации').fill('Иллюстрация к книге');
+        await page.getByRole('button', { name: 'Сохранить рукопись' }).click();
+        await expect
+          .poll(() => bookNodes.find((node) => node.data.type === 'illustration')?.data)
+          .toMatchObject({ assetVersionId: assetVersion, alt: 'Иллюстрация к книге' });
+      }
+      if (section === 'comics') {
+        await page.getByRole('button', { name: 'Создать comic', exact: true }).click();
+        await expect.poll(() => comicVersion).toBe(1);
+        const panel = comicDocument!.issues[0]!.chapters[0]!.pages[0]!.panels[0]!.id;
+        await page.getByRole('button', { name: 'Панель ' + panel, exact: true }).click();
+        await page.getByLabel('Изображение из библиотеки').selectOption(assetVersion);
+        await page.getByLabel('Утверждённый визуальный стиль').selectOption(styleVersion);
+        await page.getByRole('button', { name: 'Добавить изображение в панель' }).click();
+        await expect.poll(() => comicDocument?.imageLayers[0]?.assetVersionId).toBe(assetVersion);
+      }
+    }
     await page.getByRole('button', { name: 'Создать материал', exact: false }).click();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole('heading', { name: 'Что создадим сегодня?' })).toBeVisible();
@@ -263,10 +409,6 @@ test('creative workspace: formats, real request shape, saved editing, studios an
       fullPage: true,
     });
     assert.deepEqual(errors, []);
-    assert.ok(
-      !requests.some((path) => path.includes('/ai/plans') || path.includes('/assets')),
-      'Hidden old panels must not fetch or mount by default',
-    );
   } finally {
     await browser.close();
     await app.close();

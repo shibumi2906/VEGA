@@ -46,6 +46,7 @@
     "test:admin-openai": "tsx --test tests/e2e/admin-openai.test.ts",
     "test:local-login": "tsx --test tests/security/local-password-only.test.ts",
     "test:creative-ui": "tsx --test tests/e2e/creative-studio.test.ts",
+    "test:creative-evolution": "tsx --test tests/integration/ai/creative-memory.test.ts tests/integration/ai/native.test.ts tests/integration/ai/memory-evaluation.test.ts tests/e2e/creative-evolution.test.ts tests/e2e/native-refinement.test.ts",
     "test:creative": "tsx --test tests/integration/ai/creative.test.ts tests/integration/ai/creative-sources.test.ts",
     "test:narrative": "tsx --test tests/integration/narrative/conditions.test.ts tests/integration/narrative/graph.test.ts tests/contract/narrative/package.test.ts",
     "test:i18n": "tsx --test tests/contract/localization/locales.test.ts",

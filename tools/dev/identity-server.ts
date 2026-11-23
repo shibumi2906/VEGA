@@ -11,6 +11,7 @@ import {
 } from '../../packages/application/dist/index.js';
 import { configuration } from '../database/config.js';
 import { localCertificate } from '../testing/tls.mjs';
+import { GeminiImages } from '../../apps/worker/src/adapters/gemini-image.js';
 mkdirSync('var/dev', { recursive: true });
 try {
   writeFileSync('var/dev/csrf-secret', randomBytes(32).toString('hex'), { flag: 'wx' });
@@ -35,6 +36,7 @@ const contentPool = new Pool(configuration('vega_dev', 'app'));
 const identity = new IdentityService(pool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
   ...identityDefaults,
   localPasswordOnly: true,
+  localWorkspace: true,
   mfaEncryptionKey: readFileSync('var/dev/mfa-key', 'utf8'),
   publicOrigin: 'https://127.0.0.1:3443',
   csrfSecret: readFileSync('var/dev/csrf-secret', 'utf8'),
@@ -48,6 +50,7 @@ const storage = new S3Storage(
 await storage.initialize();
 const app = await createApplication({
   enableCreativeGeneration: true,
+  geminiProviderFactory: (key) => new GeminiImages(key),
   aiCredentialEncryptionKey: readFileSync('var/dev/ai-credential-key', 'utf8'),
   storage,
   identity,

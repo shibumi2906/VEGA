@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError, stateLabel } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { SoundEditor, GagsEditor } from './CuesEditor';
@@ -264,7 +265,12 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
                         { decision: 'accepted' },
                       );
                       setComparison(null);
-                      await load(branchId);
+                      const r = await textRequest(base, csrf);
+                      setDocument(r.document);
+                      setVersion(r.version);
+                      setExportId('');
+                      setProposals([]);
+                      setComparison(null);
                     })
                   }
                 >
@@ -570,6 +576,23 @@ export function DirectorTable({ projectId, csrf }: { projectId: string; csrf: st
             </button>
           </fieldset>
         </>
+      )}
+      {work && document && version > 0 && (
+        <NativeRefinementPanel
+          key={branchId}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'director', id: document.revisionId, workId: work.workId, branchId }}
+          currentDocument={document}
+          onSaved={async () => {
+            const r = await textRequest(base, csrf);
+            setDocument(r.document);
+            setVersion(r.version);
+            setExportId('');
+            setProposals([]);
+            setComparison(null);
+          }}
+        />
       )}
     </section>
   );

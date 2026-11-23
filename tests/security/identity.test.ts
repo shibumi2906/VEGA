@@ -25,6 +25,14 @@ import { verifyBookExports } from '../visual/books/exports.js';
 import { verifyVisualBible } from '../integration/visual/bible.js';
 import { verifyImageEdits } from '../e2e/image-edit.spec.js';
 import { verifyVisualGeneration } from '../integration/visual/generation.js';
+import { verifyGeminiQueue } from '../integration/providers/gemini-queue.js';
+test('194: Gemini queue checks scope, costs and ambiguous paid dispatch', async () =>
+  verifyGeminiQueue(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+  ));
 import { verifyComics } from '../integration/comics/layout.js';
 import { verifyStageConsistency } from '../integration/works/stage-consistency.js';
 import { verifyMerge } from '../integration/works/merge.js';
@@ -334,6 +342,8 @@ let identity: IdentityService,
 type Session = { cookie: string; csrf: string; userId: string };
 let admin: Session;
 let adminRecoveryCodes: string[];
+let adminTotpSecret: string;
+let adminTotpCounter: number;
 const adminEmail = `admin-${randomUUID()}@vega.test`;
 type Response = {
   status: number;
@@ -446,6 +456,8 @@ before(async () => {
   admin = await login(adminEmail);
   const enrollment = await http('POST', '/mfa/enroll', { password }, admin);
   assert.equal(enrollment.status, 200);
+  adminTotpSecret = String(enrollment.json.secret);
+  adminTotpCounter = Math.floor(Date.now() / 30000);
   const confirmation = await http(
     'POST',
     '/mfa/confirm',
@@ -458,6 +470,23 @@ before(async () => {
 // Long rendering suites must renew the real MFA step-up, just as an operator does.
 let nextAdminRecoveryCode = 1; // Code 0 is exercised by the existing browser login test.
 beforeEach(async (context) => {
+  if (
+    /^(184\.2|177-185):/.test(context.name) &&
+    Math.floor(Date.now() / 30000) !== adminTotpCounter
+  ) {
+    adminTotpCounter = Math.floor(Date.now() / 30000);
+    assert.equal(
+      (
+        await http(
+          'POST',
+          '/mfa/challenge',
+          { code: totp(adminTotpSecret, Math.floor(Date.now() / 30000)) },
+          admin,
+        )
+      ).status,
+      204,
+    );
+  }
   if (/^(123|127|129|133-135|136|138-140|141-142|143-144):/.test(context.name)) {
     const code = adminRecoveryCodes[nextAdminRecoveryCode++];
     assert.ok(code);
@@ -2296,7 +2325,25 @@ test('AI proposals browser quote compare accept reject stale', async () => {
 });
 import { verifyStoryPlans } from '../integration/ai/story-plan.js';
 import { verifyAiCredentialStorage } from '../integration/ai/credentials.js';
+import { aiFixture } from '../integration/ai/fixture.js';
 import { verifyCreativeStudio } from '../integration/ai/creative.js';
+import { verifyNativeRefinement } from '../integration/ai/native-refinement.js';
+test('184.2: native structured refinement accept reject restore and isolation', async () =>
+  verifyNativeRefinement(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
+import { verifyCreativeEvolution } from '../integration/ai/creative-evolution.js';
+test('177-185: creative refinement serial memory and editorial experience', async () =>
+  verifyCreativeEvolution(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+  ));
 
 test('creative studio durable multiformat generation quota concurrency RLS and edits', async () => {
   await verifyCreativeStudio(
@@ -2312,6 +2359,90 @@ test('admin OpenAI key encrypted persistence tenant RLS version and safe audit',
     identity,
     await identity.authenticate(admin.cookie.split('=')[1]!),
   );
+});
+
+test('personal workspace member creates projects and uses an existing Gemini key across projects', async () => {
+  const account = await member();
+  const localIdentity = new IdentityService(authPool, hasher, mail, {
+    ...config,
+    localPasswordOnly: true,
+    localWorkspace: true,
+  });
+  const actor = await localIdentity.authenticate(account.session.cookie.split('=')[1]!);
+  assert.equal(actor.role, 'member');
+  const { AiBudget, AiCredentials } = await import('../../packages/application/dist/index.js');
+  const teamAdmin = await identity.authenticate(admin.cookie.split('=')[1]!);
+  const { works, project } = await aiFixture(pool, identity, teamAdmin);
+  const encryptionKey = randomBytes(32).toString('hex');
+  const gemini = new AiCredentials(works.projects, encryptionKey, 'gemini');
+  const key = 'AQ.syntheticLocalWorkspaceGeminiKey';
+  await gemini.save(teamAdmin, key, (await gemini.status(teamAdmin)).version, project.id);
+  const projects = new Projects(pool, localIdentity);
+  const newProject = await projects.create(actor, {
+    name: 'Personal comic',
+    approverUserId: actor.userId,
+    rightsHolder: { kind: 'person', name: 'Synthetic' },
+  });
+  const localGemini = new AiCredentials(projects, encryptionKey, 'gemini');
+  assert.equal(await localGemini.loadForGeneration(actor, newProject.id), key);
+  const budget = new AiBudget(projects);
+  const quote = await budget.quote(
+    actor,
+    newProject.id,
+    'image.variant-gemini-1',
+    'image.variant',
+    1,
+  );
+  assert.ok((await budget.reserve(actor, newProject.id, quote.id)).id);
+  const saved = await localGemini.save(actor, key, (await localGemini.status(actor)).version);
+  assert.equal(saved.projectId, undefined);
+  assert.equal(await localGemini.loadForGeneration(actor, project.id), key);
+
+  const { CreativeStudio, Works } = await import('../../packages/application/dist/index.js');
+  const localWorks = new Works(pool, localIdentity);
+  const openai = new AiCredentials(localWorks.projects, encryptionKey);
+  await openai.save(
+    actor,
+    'sk-synthetic-personal-workspace-token',
+    (await openai.status(actor)).version,
+  );
+  const studio = new CreativeStudio(localWorks, openai, () => ({
+    async count() {
+      throw new Error('Personal mode must not request a quota token count');
+    },
+    async generate() {
+      return {
+        responseId: 'personal-comic',
+        model: 'gpt-6.1-sol',
+        inputTokens: 200000,
+        outputTokens: 100,
+        complete: true,
+        output: {
+          artifacts: [
+            {
+              format: 'comic',
+              title: 'Fox',
+              summary: 'A fox in a forest.',
+              sections: [{ heading: 'Page 1 · Panel 1', body: 'Draw a fox.' }],
+              assumptions: [],
+              factChecks: [],
+            },
+          ],
+        },
+      };
+    },
+  }));
+  for (const topic of ['A fox in the forest', 'A fox in the city']) {
+    const request = await studio.start(actor, newProject.id, randomUUID(), {
+      topic,
+      formats: ['comic'],
+    });
+    await studio.execute(actor, newProject.id, request.id);
+    assert.equal((await studio.get(actor, newProject.id, request.id)).state, 'completed');
+  }
+  const info = await studio.info(actor, newProject.id);
+  assert.equal(info.dailyLimitEnabled, false);
+  assert.equal(info.quota.remaining, 0);
 });
 
 test('AI story plan empty partial seed optional review', async () => {
@@ -2466,6 +2597,16 @@ test('131: versioned production profiles missing mandatory print parameters UI a
   ));
 
 import { verifyReleases } from '../integration/releases/lifecycle.js';
+import { verifyPublications } from '../integration/releases/publications.js';
+test('190-193: approved book, coloring, comic and image publications', async () =>
+  verifyPublications(
+    pool,
+    identity,
+    await identity.authenticate(admin.cookie.split('=')[1]!),
+    storage,
+    base,
+    admin.cookie,
+  ));
 test('133-135: release preflight immutable candidate exact preview idempotent approval and revoke', async () => {
   await verifyReleases(
     pool,

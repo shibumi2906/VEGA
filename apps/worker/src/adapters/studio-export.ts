@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { DockerScanner, type StudioRenderer, type StudioExportDocument } from '@vega/application';
 import { fontCodepoints } from './studios/fonts.js';
 import { storyboardRows, mediaSubtitles, mediaExportProfile } from '@vega/application';
+import { rasterVariant, renderPublication, type ComicPages } from './studios/publication.js';
 export class ChromeStudioRenderer implements StudioRenderer {
   async education(
     format: string,
@@ -78,7 +79,15 @@ export class ChromeStudioRenderer implements StudioRenderer {
     tmpfs: '/tmp:rw,noexec,nosuid,size=1048576',
     pids: '32',
   });
-  async render(format: string, document: StudioExportDocument) {
+  async render(
+    format: string,
+    document: StudioExportDocument,
+    comicPages?: ComicPages,
+  ): Promise<{ bytes: Buffer; toolchain: Record<string, unknown> }> {
+    if (document.kind === 'publication')
+      return renderPublication(document, this.runner, (f, part, pages) =>
+        this.render(f, part, pages),
+      );
     if (document.kind === 'layout') {
       if (format === 'json')
         return {
@@ -291,16 +300,25 @@ export class ChromeStudioRenderer implements StudioRenderer {
               .map((e) => e.getAttribute('data-object')),
           );
         if (overflow.length) throw new Error('STUDIO_TEXT_OVERFLOW ' + overflow.join(','));
-        if (format === 'png')
-          files['pages/' + p.id + '.png'] = (
-            await page.locator('.page').screenshot({ timeout: 20000 })
-          ).toString('base64');
+        if (format === 'png') {
+          const png = await page.locator('.page').screenshot({ timeout: 20000 });
+          if (comicPages) {
+            comicPages.files.push({
+              name: 'page-' + String(comicPages.files.length + 1).padStart(3, '0') + '.png',
+              bytes: await rasterVariant(png, comicPages.size, 'png', undefined, true, page),
+            });
+          } else {
+            files['pages/' + p.id + '.png'] = png.toString('base64');
+          }
+        }
         if (format === 'web')
           files['chunks/' + p.id + '.html'] = Buffer.from(html).toString('base64');
         htmls.push(p.body);
       }
       let bytes: Buffer;
-      if (format === 'pdf') {
+      if (comicPages) {
+        bytes = Buffer.alloc(0);
+      } else if (format === 'pdf') {
         if (
           pages.some(
             (p) =>

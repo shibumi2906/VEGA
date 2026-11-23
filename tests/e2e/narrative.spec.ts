@@ -75,7 +75,7 @@ export async function verifyNarrativeEditor(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=interactive');
     const section = page.getByRole('region', { name: 'Редактор веток', exact: true });
     await section
       .getByLabel('Версия ветвящегося сценария', { exact: true })

@@ -3,6 +3,8 @@ import base64,struct,zlib
 from ..__main__ import inspect
 
 def decode(data):
+    if len(data)>=24 and int.from_bytes(data[16:20],'big')*int.from_bytes(data[20:24],'big')>4000000:
+        raise ValueError('image_size')
     inspect(data,'image/png');offset=8;compressed=b''
     while offset<len(data):
         size=struct.unpack('>I',data[offset:offset+4])[0];tag=data[offset+4:offset+8];chunk=data[offset+8:offset+8+size];offset+=12+size

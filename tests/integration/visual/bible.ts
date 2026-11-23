@@ -148,7 +148,7 @@ export async function verifyVisualBible(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=visual');
     const section = page.getByRole('region', { name: 'Визуальная библия' });
     await section.getByLabel('Версия визуальной библии', { exact: true }).selectOption(approved.id);
     await expect(section.getByLabel('Описание стиля', { exact: true })).toHaveValue(

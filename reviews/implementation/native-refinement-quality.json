@@ -1,0 +1,140 @@
+{
+  "local_only": true,
+  "results": [
+    {
+      "label": "toolchain:check",
+      "exit_code": 0,
+      "elapsed_ms": 414
+    },
+    {
+      "label": "docs:check",
+      "exit_code": 0,
+      "elapsed_ms": 693
+    },
+    {
+      "label": "docs:test",
+      "exit_code": 0,
+      "elapsed_ms": 522
+    },
+    {
+      "label": "trace:check",
+      "exit_code": 0,
+      "elapsed_ms": 517
+    },
+    {
+      "label": "fixtures:check",
+      "exit_code": 0,
+      "elapsed_ms": 410
+    },
+    {
+      "label": "contracts:check",
+      "exit_code": 0,
+      "elapsed_ms": 378
+    },
+    {
+      "label": "lint",
+      "exit_code": 0,
+      "elapsed_ms": 5667
+    },
+    {
+      "label": "format:check",
+      "exit_code": 0,
+      "elapsed_ms": 7054
+    },
+    {
+      "label": "build",
+      "exit_code": 0,
+      "elapsed_ms": 43473
+    },
+    {
+      "label": "typecheck",
+      "exit_code": 0,
+      "elapsed_ms": 43978
+    },
+    {
+      "label": "fixtures:test",
+      "exit_code": 0,
+      "elapsed_ms": 4993
+    },
+    {
+      "label": "test:collaboration",
+      "exit_code": 0,
+      "elapsed_ms": 1639
+    },
+    {
+      "label": "test:http",
+      "exit_code": 0,
+      "elapsed_ms": 16872
+    },
+    {
+      "label": "test:ai",
+      "exit_code": 0,
+      "elapsed_ms": 4296
+    },
+    {
+      "label": "test:creative",
+      "exit_code": 0,
+      "elapsed_ms": 3832
+    },
+    {
+      "label": "test:creative-ui",
+      "exit_code": 0,
+      "elapsed_ms": 12048
+    },
+    {
+      "label": "test:creative-evolution",
+      "exit_code": 0,
+      "elapsed_ms": 10320
+    },
+    {
+      "label": "test:admin-openai",
+      "exit_code": 0,
+      "elapsed_ms": 6644
+    },
+    {
+      "label": "test:local-login",
+      "exit_code": 0,
+      "elapsed_ms": 2377
+    },
+    {
+      "label": "test:narrative",
+      "exit_code": 0,
+      "elapsed_ms": 2018
+    },
+    {
+      "label": "test:i18n",
+      "exit_code": 0,
+      "elapsed_ms": 1032
+    },
+    {
+      "label": "test:education-outputs",
+      "exit_code": 0,
+      "elapsed_ms": 1269
+    },
+    {
+      "label": "test:package-policy",
+      "exit_code": 0,
+      "elapsed_ms": 770
+    },
+    {
+      "label": "test:webhooks",
+      "exit_code": 0,
+      "elapsed_ms": 1163
+    },
+    {
+      "label": "test:production-placeholders",
+      "exit_code": 0,
+      "elapsed_ms": 1113
+    },
+    {
+      "label": "test:production-preparation",
+      "exit_code": 0,
+      "elapsed_ms": 1895
+    },
+    {
+      "label": "test:quality-runner",
+      "exit_code": 0,
+      "elapsed_ms": 1197
+    }
+  ]
+}

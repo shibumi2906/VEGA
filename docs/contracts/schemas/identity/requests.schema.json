@@ -198,6 +198,9 @@
         },
         "csrfToken": {
           "type": "string"
+        },
+        "localWorkspace": {
+          "type": "boolean"
         }
       },
       "required": [

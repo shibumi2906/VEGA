@@ -50,7 +50,7 @@ export async function verifyDirectorUI(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=director');
     const section = page.getByRole('region', { name: 'Режиссёрская таблица', exact: true });
     await section.getByLabel('Исходный сценарий').selectOption(f.scope.branchId);
     await expect(section.getByLabel('Локация', { exact: true }).first()).toHaveValue('Лаборатория');

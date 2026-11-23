@@ -69,7 +69,19 @@ test('document extraction passes bounded bytes to isolated runner and reports OC
   const runner = {
     run: async (request: Record<string, unknown>) => {
       calls.push(request);
-      return { text: 'Распознанный герой', ocr: true, warnings: ['ocr-not-exact-text-import'] };
+      return {
+        text: 'Распознанный герой',
+        rawText: '><\nРаспознанный герой',
+        normalization: {
+          version: 1,
+          removedLines: 1,
+          joinedLines: 0,
+          uncertainLines: 0,
+          rawFallback: false,
+        },
+        ocr: true,
+        warnings: ['ocr-not-exact-text-import'],
+      };
     },
   } as unknown as DockerScanner;
   const service = new CreativeSources(projects, runner);
@@ -81,6 +93,8 @@ test('document extraction passes bounded bytes to isolated runner and reports OC
   );
   assert.equal(result.ocr, true);
   assert.equal(result.text, 'Распознанный герой');
+  assert.equal(result.rawText, '><\nРаспознанный герой');
+  assert.equal(result.normalization?.removedLines, 1);
   assert.equal(calls[0]!.operation, 'creative_source');
   const rejected = new CreativeSources(projects, {
     run: async () => ({ state: 'rejected', code: 'SOURCE_PAGE_LIMIT' }),

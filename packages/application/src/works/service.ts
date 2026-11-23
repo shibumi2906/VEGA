@@ -9,6 +9,7 @@ import {
 } from '@vega/domain';
 import { Projects } from '../projects/service.js';
 import { IdentityError, type Actor, type IdentityService } from '../identity/service.js';
+import { CreativeMemory } from '../ai/creative/memory.js';
 export class Works {
   readonly projects: Projects;
   readonly repository = new WorksRepository();
@@ -118,6 +119,23 @@ export class Works {
         throw new IdentityError(412, 'REVISION_HEAD_CONFLICT');
       const source = await this.read(client, scope, input.revisionId);
       if (source.hash !== input.hash) throw new IdentityError(412, 'REVISION_HASH_CONFLICT');
+      if (transition.approval) {
+        // Origin is authoritative server data, not editable document metadata.
+        const creative = (
+          await client.query<{ id: string }>(
+            'SELECT id FROM creative_requests WHERE organization_id=$1 AND project_id=$2 AND artifact_refs @> $3::jsonb LIMIT 1',
+            [actor.organizationId, scope.projectId, JSON.stringify([{ workId: scope.workId }])],
+          )
+        ).rows[0];
+        if (creative)
+          await new CreativeMemory(this).assertContext(
+            client,
+            actor,
+            scope,
+            creative.id,
+            source.id,
+          );
+      }
       if (
         ['release_preparation', 'released'].includes(input.to) &&
         (work.approved_revision_id !== source.id || work.approved_hash !== source.hash)

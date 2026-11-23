@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { textRequest } from '../collaboration/TextWorkspace';
 
 const sourceErrors: Record<string, string> = {
+  SESSION_REQUIRED: 'Сессия завершилась. Войдите в VEGA снова и повторите загрузку файла.',
+  ACCESS_DENIED: 'Недостаточно прав для добавления материалов в этот проект.',
+  CSRF_INVALID: 'Обновите страницу VEGA и повторите выбор файла.',
   SOURCE_PAGE_LIMIT: 'PDF содержит больше 30 страниц. Разделите его на части.',
   SOURCE_SIZE_LIMIT: 'Размер файла превышает 16 МБ.',
   SOURCE_TEXT_LIMIT: 'Извлечённый текст превышает 200 000 символов. Разделите документ.',
@@ -15,6 +18,13 @@ interface Preview {
   text: string;
   ocr: boolean;
   warnings: string[];
+  rawText?: string;
+  normalization?: {
+    removedLines: number;
+    joinedLines: number;
+    uncertainLines: number;
+    rawFallback: boolean;
+  };
 }
 export function CreativeSourceUpload({
   projectId,
@@ -23,6 +33,7 @@ export function CreativeSourceUpload({
   onApply,
   onBusyChange,
   onPreviewChange,
+  fileInputRef,
 }: {
   projectId: string;
   csrf: string;
@@ -30,12 +41,30 @@ export function CreativeSourceUpload({
   onApply: (text: string) => void;
   onBusyChange: (busy: boolean) => void;
   onPreviewChange: (pending: boolean) => void;
+  fileInputRef?: RefObject<HTMLInputElement | null>;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [encoding, setEncoding] = useState('utf-8');
+  const [processingFile, setProcessingFile] = useState('');
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const hasPreview = preview !== null;
+  useEffect(() => {
+    if (busy || hasPreview || error) section.current?.scrollIntoView({ block: 'start' });
+  }, [busy, hasPreview, error]);
+  useEffect(() => {
+    if (!busy) return;
+    const started = Date.now();
+    setElapsedSeconds(0);
+    const timer = setInterval(
+      () => setElapsedSeconds(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, [busy]);
   async function extract(file: File) {
     setError('');
     setMessage('');
@@ -49,6 +78,7 @@ export function CreativeSourceUpload({
       setError('Выберите непустой файл размером до 16 МБ.');
       return;
     }
+    setProcessingFile(file.name);
     setBusy(true);
     onBusyChange(true);
     try {
@@ -82,7 +112,11 @@ export function CreativeSourceUpload({
         .join('\n\n')
     : sourceText;
   return (
-    <section className="creative-source-upload" aria-label="Прикрепление исходных материалов">
+    <section
+      ref={section}
+      className="creative-source-upload"
+      aria-label="Прикрепление исходных материалов"
+    >
       <div className="creative-step">
         <span>＋</span>
         <h2>Добавить файл</h2>
@@ -94,6 +128,7 @@ export function CreativeSourceUpload({
       <label>
         Файл с материалами
         <input
+          ref={fileInputRef}
           type="file"
           accept=".docx,.txt,.md,.pdf"
           disabled={busy}
@@ -116,10 +151,17 @@ export function CreativeSourceUpload({
         </label>
       </details>
       {busy && (
-        <p role="status">
-          Извлекаем текст. Распознавание сканов может занять несколько минут. Генерация пока не
-          запускается.
-        </p>
+        <div role="status">
+          <strong>Обрабатываем файл «{processingFile}»</strong>
+          <progress aria-label="Извлечение текста из файла" />
+          <p>
+            Извлекаем текст. Распознавание PDF-сканов может занять несколько минут. Генерация пока
+            не запускается.
+          </p>
+          <span aria-live="off">
+            Прошло {Math.floor(elapsedSeconds / 60)} мин {elapsedSeconds % 60} с
+          </span>
+        </div>
       )}
       {error && (
         <p role="alert" className="vega-notice vega-notice-error">
@@ -134,12 +176,42 @@ export function CreativeSourceUpload({
       {preview && (
         <div className="creative-source-preview">
           <strong>{preview.filename}</strong>
-          <p>
+          <p role="status">
             {preview.ocr
               ? 'Текст распознан с помощью OCR. Проверьте имена, числа и порядок чтения.'
               : 'Текст извлечён. Проверьте полноту и порядок чтения.'}{' '}
             Иллюстрации и оформление не анализировались.
           </p>
+          {preview.normalization && (
+            <div className="vega-notice">
+              <p>
+                Подготовлен очищенный текст: исключено {preview.normalization.removedLines} строк,
+                похожих на OCR-мусор, объединено {preview.normalization.joinedLines} переносов
+                внутри абзацев. Слова и имена автоматически не исправляются.
+              </p>
+              {!!preview.normalization.uncertainLines && (
+                <p>
+                  Неуверенно распознано строк: {preview.normalization.uncertainLines}. Проверьте их
+                  по PDF, особенно имена и числа.
+                </p>
+              )}
+              {preview.normalization.rawFallback && (
+                <p>
+                  Надёжно отделить текст от рисунков не удалось. Показан исходный OCR — требуется
+                  ручная проверка.
+                </p>
+              )}
+              <details>
+                <summary>Исходный OCR до очистки</summary>
+                <textarea
+                  aria-label="Исходный OCR до очистки"
+                  rows={8}
+                  readOnly
+                  value={preview.rawText ?? ''}
+                />
+              </details>
+            </div>
+          )}
           {!!preview.warnings.length && (
             <p>
               Документ содержит элементы, которые могут быть переданы неточно: например, таблицы,
@@ -149,6 +221,7 @@ export function CreativeSourceUpload({
           <label>
             Текст из файла
             <textarea
+              aria-label="Текст из файла"
               rows={10}
               maxLength={200000}
               value={preview.text}

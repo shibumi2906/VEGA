@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useEffect, useState } from 'react';
@@ -36,6 +37,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
   const [dirty, setDirty] = useState(false);
   const [exportId, setExportId] = useState('');
   const [download, setDownload] = useState<{ url: string; name: string } | null>(null);
+  const [resources, setResources] = useState<
+    { versionId: string; name: string; state: string; mime: string }[]
+  >([]);
   const [items, setItems] = useState<{ workId: string; branchId: string; title: string }[]>([]),
     [selected, setSelected] = useState(''),
     [book, setBook] = useState<Book | null>(null),
@@ -48,6 +52,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
   }
   useEffect(() => {
     void refresh().catch((e) => setMessage(operatorError(e)));
+    void textRequest('/v1/resources?projectId=' + projectId, csrf)
+      .then((result) => setResources(result.items))
+      .catch((e) => setMessage(operatorError(e)));
   }, [projectId, csrf]);
   async function run(fn: () => Promise<void>) {
     try {
@@ -74,6 +81,7 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
       data: {
         type,
         ...(type === 'chapter' ? { title: 'Новая глава' } : {}),
+        ...(type === 'illustration' ? { alt: '', assetVersionId: '' } : {}),
         ...(type === 'table'
           ? {
               rows: [
@@ -304,6 +312,47 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                       />
                     </label>
                   )}
+                  {n.data.type === 'illustration' && (
+                    <>
+                      <label>
+                        Версия иллюстрации
+                        <select
+                          value={String(n.data.assetVersionId ?? '')}
+                          onChange={(e) =>
+                            edit(n.id, { data: { ...n.data, assetVersionId: e.target.value } })
+                          }
+                        >
+                          <option value="">Выберите файл</option>
+                          {typeof n.data.assetVersionId === 'string' &&
+                            n.data.assetVersionId &&
+                            !resources.some(
+                              (r) =>
+                                r.versionId === n.data.assetVersionId &&
+                                r.state === 'clean' &&
+                                r.mime === 'image/png',
+                            ) && (
+                              <option value={String(n.data.assetVersionId)}>
+                                Текущая версия · {String(n.data.assetVersionId)}
+                              </option>
+                            )}
+                          {resources
+                            .filter((r) => r.state === 'clean' && r.mime === 'image/png')
+                            .map((r) => (
+                              <option key={r.versionId} value={r.versionId}>
+                                {r.name} · {r.versionId}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <label>
+                        Описание иллюстрации
+                        <input
+                          value={String(n.data.alt ?? '')}
+                          onChange={(e) => edit(n.id, { data: { ...n.data, alt: e.target.value } })}
+                        />
+                      </label>
+                    </>
+                  )}
                   {n.data.type === 'chapter' && (
                     <>
                       <button onClick={() => add('paragraph', n.id)}>
@@ -312,6 +361,9 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
                       <button onClick={() => add('table', n.id)}>{ui('ui.85ee533ac187')}</button>
                       <button onClick={() => add('footnote', n.id)}>{ui('ui.9a3f795589f5')}</button>
                       <button onClick={() => add('comment', n.id)}>{ui('ui.d8ab525c4bcc')}</button>
+                      <button onClick={() => add('illustration', n.id)}>
+                        Добавить иллюстрацию
+                      </button>
                     </>
                   )}
                 </div>
@@ -404,6 +456,21 @@ export function BookEditor({ projectId, csrf }: { projectId: string; csrf: strin
         </>
       )}
       <p role="status">{message}</p>
+      {scope && book && (
+        <NativeRefinementPanel
+          key={scope.branchId}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'book', id: book.id, workId: scope.workId, branchId: scope.branchId }}
+          dirty={dirty}
+          currentDocument={book.nodes}
+          onSaved={async () => {
+            setBook(await textRequest(base, csrf));
+            setDirty(false);
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

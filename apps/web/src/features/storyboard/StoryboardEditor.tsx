@@ -1,3 +1,4 @@
+import { NativeRefinementPanel } from '../projects/NativeRefinementPanel';
 import { operatorError } from '@vega/i18n';
 import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
@@ -245,6 +246,23 @@ export function StoryboardEditor({ projectId, csrf }: { projectId: string; csrf:
       </button>
       <pre aria-label={ui('ui.27d33c875f78')}>{report}</pre>
       <p role="status">{message}</p>
+      {row && (
+        <NativeRefinementPanel
+          key={row.document_id}
+          projectId={projectId}
+          csrf={csrf}
+          sourceRef={{ kind: 'storyboard', id: row.id }}
+          currentDocument={document}
+          onSaved={async (ref) => {
+            const r = await textRequest(base + '/' + ref.id, csrf);
+            setRow(r);
+            setDocument(r.document);
+            setImages(r.images);
+            setReport(JSON.stringify({ stale: r.stale, coverage: r.coverage }, null, 2));
+            await refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

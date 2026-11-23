@@ -115,7 +115,7 @@ export async function verifyEducation(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=education');
     const section = page.getByRole('region', { name: 'Учебный редактор', exact: true });
     await section.getByLabel('Версия учебного документа', { exact: true }).selectOption(second.id);
     await section

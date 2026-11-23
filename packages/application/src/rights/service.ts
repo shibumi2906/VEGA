@@ -118,7 +118,7 @@ export class Rights {
       return {
         items: (
           await c.query(
-            `SELECT a.id,a.name,v.id AS "versionId",v.version,v.provenance,v.upload_id AS "uploadId",u.state,u.filename,(SELECT coalesce(jsonb_agg(l ORDER BY l.version),'[]'::jsonb) FROM license_versions l WHERE l.asset_version_id=v.id) AS licenses FROM assets a JOIN asset_versions v ON v.asset_id=a.id JOIN asset_uploads u ON u.id=v.upload_id WHERE a.organization_id=$1 AND a.project_id=$2 AND a.name ILIKE $3 ORDER BY a.name,v.version DESC LIMIT 200`,
+            `SELECT a.id,a.name,v.id AS "versionId",v.version,v.provenance,v.upload_id AS "uploadId",u.state,u.filename,u.mime,(SELECT coalesce(jsonb_agg(l ORDER BY l.version),'[]'::jsonb) FROM license_versions l WHERE l.asset_version_id=v.id) AS licenses FROM assets a JOIN asset_versions v ON v.asset_id=a.id JOIN asset_uploads u ON u.id=v.upload_id WHERE a.organization_id=$1 AND a.project_id=$2 AND a.name ILIKE $3 ORDER BY a.name,v.version DESC LIMIT 200`,
             [actor.organizationId, projectId, '%' + search.slice(0, 100) + '%'],
           )
         ).rows,

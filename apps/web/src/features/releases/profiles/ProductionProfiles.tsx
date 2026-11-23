@@ -3,6 +3,8 @@ import { ui } from '@vega/i18n';
 import { useState, useEffect } from 'react';
 import {
   profileTemplate,
+  paperSizesMm,
+  testPrintProfile,
   productionProfileIssues,
   type ProductionProfile,
 } from '@vega/domain/releases/profiles';
@@ -107,6 +109,133 @@ export function ProductionProfiles({ projectId, csrf }: { projectId: string; csr
         >
           {ui('ui.f6d21013d718')}
         </button>
+        {(['A4', 'A5'] as const).map((format) => (
+          <button
+            key={format}
+            onClick={() => {
+              setRow(null);
+              setD(testPrintProfile(format));
+            }}
+          >
+            Тестовый профиль VEGA · {format}
+          </button>
+        ))}
+        <button
+          onClick={() => {
+            setRow(null);
+            setD({
+              ...profileTemplate(),
+              label: 'Цифровое изображение',
+              digitalImage: { format: 'png', widthPx: 1600, heightPx: 2000 },
+            });
+          }}
+        >
+          Профиль цифрового изображения
+        </button>
+        {d.digitalImage && (
+          <fieldset>
+            <legend>Цифровое изображение</legend>
+            <label>
+              Формат файла
+              <select
+                value={d.digitalImage.format}
+                onChange={(e) => {
+                  const format = e.target.value as NonNullable<
+                    ProductionProfile['digitalImage']
+                  >['format'];
+                  change((n) => {
+                    n.digitalImage!.format = format;
+                  });
+                }}
+              >
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+                <option value="webp">WebP</option>
+              </select>
+            </label>
+            {(['widthPx', 'heightPx'] as const).map((key) => (
+              <label key={key}>
+                {key === 'widthPx' ? 'Ширина, пиксели' : 'Высота, пиксели'}
+                <input
+                  type="number"
+                  min={1}
+                  max={16000}
+                  value={d.digitalImage![key]}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    change((n) => {
+                      n.digitalImage![key] = value;
+                    });
+                  }}
+                />
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {d.testPrint && (
+          <fieldset>
+            <legend>Параметры тестовой печати</legend>
+            <label>
+              Формат печатной страницы
+              <select
+                value={
+                  Object.entries(paperSizesMm).find(
+                    ([, size]) =>
+                      size.width === d.size.trimWidthMm && size.height === d.size.trimHeightMm,
+                  )?.[0] ?? ''
+                }
+                onChange={(e) => {
+                  const format = e.target.value as keyof typeof paperSizesMm;
+                  if (!format) return;
+                  change((n) => {
+                    const { width, height } = paperSizesMm[format];
+                    const bleed = n.size.bleedMm ?? 0;
+                    n.size = {
+                      ...n.size,
+                      trimWidthMm: width,
+                      trimHeightMm: height,
+                      widthMm: width + 2 * bleed,
+                      heightMm: height + 2 * bleed,
+                    };
+                    n.label = n.label.replace(/ · A[45]$/, ' · ' + format);
+                  });
+                }}
+              >
+                <option value="">Другой формат</option>
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+              </select>
+            </label>
+            <label>
+              Корешок, мм
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={d.testPrint.coverSpineMm}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  change((n) => {
+                    n.testPrint!.coverSpineMm = value;
+                  });
+                }}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={d.testPrint.blankBacks}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  change((n) => {
+                    n.testPrint!.blankBacks = checked;
+                  });
+                }}
+              />
+              Пустые обороты
+            </label>
+          </fieldset>
+        )}
         <label>
           {ui('ui.c69cc8fffa25')}
           <input
@@ -127,6 +256,8 @@ export function ProductionProfiles({ projectId, csrf }: { projectId: string; csr
             onChange={(e) =>
               change((n) => {
                 n.kind = e.target.value as ProductionProfile['kind'];
+                if (n.kind !== 'print') delete n.testPrint;
+                if (n.kind !== 'digital') delete n.digitalImage;
               })
             }
           >

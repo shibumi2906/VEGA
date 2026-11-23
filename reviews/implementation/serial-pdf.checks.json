@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-26",
+  "paid_model_calls": 0,
+  "checks": [
+    {
+      "name": "Web build + eslint + tools TypeScript",
+      "result": "PASS"
+    },
+    {
+      "name": "source extraction guards + creative workspace + serial PDF picker/progress/error browser tests",
+      "result": "PASS",
+      "tests": 5
+    },
+    {
+      "name": "real isolated converter: ordinary PDF and OCR fixture",
+      "result": "PASS"
+    },
+    {
+      "name": "user-provided PDF through full API route with real isolated converter; synthetic authorization in separate test app",
+      "result": "PASS",
+      "bytes": 11477375,
+      "pages": 25,
+      "textLayer": false,
+      "status": 200,
+      "ocr": true,
+      "characters": 14865,
+      "elapsedSeconds": 99
+    }
+  ],
+  "ui": [
+    "serial attachment button opens existing file picker",
+    "processing auto-scrolls into view",
+    "filename, indeterminate progress and elapsed time",
+    "generation disabled during processing and unconfirmed preview",
+    "text preview after success",
+    "visible errors and session-expired explanation"
+  ],
+  "scope": "Extracted text is added to the current episode brief after confirmation; original PDF is not added to the asset library"
+}

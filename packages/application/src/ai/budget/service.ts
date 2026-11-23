@@ -78,7 +78,7 @@ export class AiBudget {
         chunks,
         maxAttempts: route.maxRetries + 1,
         route,
-        fake: true,
+        fake: route.model.fake,
       };
     });
   }
@@ -98,6 +98,12 @@ export class AiBudget {
       )
     ).rows[0];
     if (!quote) throw new IdentityError(409, 'AI_QUOTE_EXPIRED');
+    if (this.projects.identity.config.localWorkspace && quote.route.model.provider === 'gemini') {
+      await c.query(
+        "INSERT INTO ai_budgets(organization_id,project_id,currency,limit_micros) VALUES($1,$2,'USD',1250000) ON CONFLICT(organization_id,project_id) DO NOTHING",
+        [actor.organizationId, projectId],
+      );
+    }
     const account = (
       await c.query(
         'SELECT * FROM ai_budgets WHERE organization_id=$1 AND project_id=$2 FOR UPDATE',

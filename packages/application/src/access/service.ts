@@ -73,28 +73,34 @@ export class AccessService {
     action: string,
     target: Scope,
   ): Promise<void> {
-    if (
-      !allowed(
-        principal,
-        action,
-        target,
-        await this.grants(client, principal, target, action),
-        this.now(),
-      )
-    )
+    if (!(await this.permits(client, principal, action, target)))
       throw new IdentityError(403, 'ACCESS_DENIED');
+  }
+  async permits(client: PoolClient, principal: Principal, action: string, target: Scope) {
+    if (
+      this.identity.config.localWorkspace &&
+      principal.kind === 'user' &&
+      principal.organizationId === target.organizationId &&
+      (actions as readonly string[]).includes(action)
+    ) {
+      const membership = await client.query(
+        "SELECT 1 FROM memberships m JOIN users u ON u.id=m.user_id AND u.organization_id=m.organization_id WHERE m.organization_id=$1 AND m.user_id=$2 AND m.state='active' AND u.state='active'",
+        [principal.organizationId, principal.id],
+      );
+      return !!membership.rowCount;
+    }
+    return allowed(
+      principal,
+      action,
+      target,
+      await this.grants(client, principal, target, action),
+      this.now(),
+    );
   }
   async check(principal: Principal, action: string, target: Scope): Promise<boolean> {
     return await this.uow.run(
       { organizationId: principal.organizationId, actorId: principal.id },
-      async (client) =>
-        allowed(
-          principal,
-          action,
-          target,
-          await this.grants(client, principal, target, action),
-          this.now(),
-        ),
+      (client) => this.permits(client, principal, action, target),
     );
   }
   async create(

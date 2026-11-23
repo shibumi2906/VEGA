@@ -214,7 +214,7 @@ export async function verifyComics(
       },
     ]);
     const page = await context.newPage();
-    await page.goto(base + '/?project=' + f.project.id);
+    await page.goto(base + '/?project=' + f.project.id + '&section=comics');
     const section = page.getByRole('region', { name: 'Страницы комикса' });
     await section.getByLabel('Версия компоновки', { exact: true }).selectOption(current.id);
     await section.getByRole('button', { name: 'Панель ' + first, exact: true }).click();

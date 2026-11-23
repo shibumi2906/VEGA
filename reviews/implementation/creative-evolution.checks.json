@@ -1,0 +1,214 @@
+{
+  "date": "2026-10-25",
+  "baseline_commit": "801f318",
+  "paid_model_calls": 0,
+  "checks": [
+    {
+      "command": "pnpm build",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm lint",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm format:check",
+      "result": "PASS"
+    },
+    {
+      "command": "package typechecks + tsc -p tools/tsconfig.json --noEmit",
+      "result": "PASS"
+    },
+    {
+      "command": "tsx --test creative-memory, creative, creative-sources, creative-evolution UI, creative-studio UI",
+      "result": "PASS",
+      "tests": 13
+    },
+    {
+      "command": "tsx --test --test-name-pattern 177-185|creative studio durable tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 2,
+      "database": "vega_test",
+      "provider": "synthetic"
+    },
+    {
+      "command": "tsx --test --test-name-pattern 32/33/45/47 tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 4
+    },
+    {
+      "command": "pnpm db:migrate (vega_dev)",
+      "result": "PASS",
+      "migrations": [
+        "0098_creative_memory_refinement.sql",
+        "0099_creative_context_reviews.sql"
+      ]
+    },
+    {
+      "command": "curl local HTTPS root",
+      "result": "PASS",
+      "http_status": 200
+    },
+    {
+      "command": "tsx --test --test-name-pattern 32/33/45/47/177-185/creative-studio tests/security/identity.test.ts",
+      "result": "PASS",
+      "tests": 6,
+      "database": "vega_test",
+      "notes": [
+        "Точный контекст и задание восстанавливаются вместе с текстом",
+        "Редактирование метаданных не обходит проверку канона",
+        "Кириллическая релевантность уроков проверена за пределами top-12",
+        "Неприменимая доработка отклоняется до платной отправки"
+      ]
+    },
+    {
+      "command": "targeted application build + ESLint + web build after final hardening",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Real model quality evaluation NOT_RUN",
+    "Native studio document integration and actual media refinement not complete"
+  ],
+  "static_profile": {
+    "result": "PASS",
+    "steps": [
+      {
+        "label": "toolchain:check",
+        "exit_code": 0,
+        "elapsed_ms": 615
+      },
+      {
+        "label": "docs:check",
+        "exit_code": 0,
+        "elapsed_ms": 872
+      },
+      {
+        "label": "docs:test",
+        "exit_code": 0,
+        "elapsed_ms": 668
+      },
+      {
+        "label": "trace:check",
+        "exit_code": 0,
+        "elapsed_ms": 630
+      },
+      {
+        "label": "fixtures:check",
+        "exit_code": 0,
+        "elapsed_ms": 569
+      },
+      {
+        "label": "contracts:check",
+        "exit_code": 0,
+        "elapsed_ms": 572
+      },
+      {
+        "label": "lint",
+        "exit_code": 0,
+        "elapsed_ms": 18030
+      },
+      {
+        "label": "format:check",
+        "exit_code": 0,
+        "elapsed_ms": 23905
+      },
+      {
+        "label": "build",
+        "exit_code": 0,
+        "elapsed_ms": 100685
+      },
+      {
+        "label": "typecheck",
+        "exit_code": 0,
+        "elapsed_ms": 103637
+      },
+      {
+        "label": "fixtures:test",
+        "exit_code": 0,
+        "elapsed_ms": 3860
+      },
+      {
+        "label": "test:collaboration",
+        "exit_code": 0,
+        "elapsed_ms": 968
+      },
+      {
+        "label": "test:http",
+        "exit_code": 0,
+        "elapsed_ms": 16697
+      },
+      {
+        "label": "test:ai",
+        "exit_code": 0,
+        "elapsed_ms": 2830
+      },
+      {
+        "label": "test:creative",
+        "exit_code": 0,
+        "elapsed_ms": 2923
+      },
+      {
+        "label": "test:creative-ui",
+        "exit_code": 0,
+        "elapsed_ms": 12991
+      },
+      {
+        "label": "test:creative-evolution",
+        "exit_code": 0,
+        "elapsed_ms": 8469
+      },
+      {
+        "label": "test:admin-openai",
+        "exit_code": 0,
+        "elapsed_ms": 7872
+      },
+      {
+        "label": "test:local-login",
+        "exit_code": 0,
+        "elapsed_ms": 1732
+      },
+      {
+        "label": "test:narrative",
+        "exit_code": 0,
+        "elapsed_ms": 1644
+      },
+      {
+        "label": "test:i18n",
+        "exit_code": 0,
+        "elapsed_ms": 796
+      },
+      {
+        "label": "test:education-outputs",
+        "exit_code": 0,
+        "elapsed_ms": 920
+      },
+      {
+        "label": "test:package-policy",
+        "exit_code": 0,
+        "elapsed_ms": 976
+      },
+      {
+        "label": "test:webhooks",
+        "exit_code": 0,
+        "elapsed_ms": 895
+      },
+      {
+        "label": "test:production-placeholders",
+        "exit_code": 0,
+        "elapsed_ms": 990
+      },
+      {
+        "label": "test:production-preparation",
+        "exit_code": 0,
+        "elapsed_ms": 1731
+      },
+      {
+        "label": "test:quality-runner",
+        "exit_code": 0,
+        "elapsed_ms": 1250
+      }
+    ],
+    "note": "Первый запуск в sandbox остановился на локальном HTTP (EACCES). Полный повтор вне этого сетевого ограничения прошёл. Последующие точечные исправления проверены отдельно."
+  }
+}

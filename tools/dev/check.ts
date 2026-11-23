@@ -60,6 +60,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'test:ai',
     'test:creative',
     'test:creative-ui',
+    'test:creative-evolution',
     'test:admin-openai',
     'test:local-login',
     'test:narrative',

@@ -27,7 +27,7 @@ def inspect(data,mime):
             if kind==b'IHDR':
                 if offset!=8 or length!=13: raise ValueError('png_ihdr')
                 width,height,depth,color,compression,filtering,interlace=struct.unpack('>IIBBBBB',chunk)
-                if width<1 or height<1 or width*height>4000000 or depth!=8 or color not in (0,2,6) or compression or filtering or interlace: raise ValueError('png_profile')
+                if not 1<=width<=8192 or not 1<=height<=8192 or width*height>10000000 or depth!=8 or color not in (0,2,6) or compression or filtering or interlace: raise ValueError('png_profile')
             elif kind==b'IDAT': compressed.extend(chunk)
             elif kind==b'IEND':
                 if length or end+4!=len(data): raise ValueError('png_end')
@@ -35,9 +35,16 @@ def inspect(data,mime):
             elif kind[0]&32==0: raise ValueError('png_chunk')
             offset=end+4
         if not ended or not width: raise ValueError('png_incomplete')
-        decoder=zlib.decompressobj();raw=decoder.decompress(compressed,LIMIT+1)
         channels={0:1,2:3,6:4}[color]
-        if len(raw)>LIMIT or not decoder.eof or decoder.unused_data or len(raw)!=height*(1+width*channels): raise ValueError('png_pixels')
+        expected=height*(1+width*channels)
+        decoder=zlib.decompressobj();count=0
+        for start in range(0,len(compressed),65536):
+            block=compressed[start:start+65536]
+            while block:
+                count+=len(decoder.decompress(block,min(65536,expected-count+1)))
+                if count>expected or decoder.unused_data: raise ValueError('png_pixels')
+                block=decoder.unconsumed_tail
+        if not decoder.eof or count!=expected: raise ValueError('png_pixels')
     elif mime in ('video/mp4','audio/wav'):
         from .media import transcode
         transcode({'operation':'media_import','bytes':base64.b64encode(data).decode('ascii'),'mime':mime})
@@ -61,6 +68,18 @@ def main():
         elif request.get('operation')=='inspect':
             if set(request)!={'operation','mime','bytes'}: raise ValueError('protocol_fields')
             inspect(base64.b64decode(request['bytes'],validate=True),request['mime']);result={'state':'clean','scanner':'vega-format-policy-v1'}
+        elif request.get('operation')=='normalize_jpeg':
+            if set(request)!={'operation','bytes'}: raise ValueError('protocol_fields')
+            from .media import run
+            import tempfile,pathlib
+            data=base64.b64decode(request['bytes'],validate=True)
+            if not data.startswith(b'\xff\xd8\xff') or len(data)>LIMIT: raise ValueError('jpeg_header')
+            with tempfile.TemporaryDirectory(prefix='vega-image-') as directory:
+                source=pathlib.Path(directory)/'source.jpg'
+                source.write_bytes(data)
+                png=run(['ffmpeg','-v','error','-nostdin','-threads','1','-f','mjpeg','-max_pixels','10000000','-i',str(source),'-frames:v','1','-pix_fmt','rgb24','-c:v','png','-threads','1','-f','image2pipe','pipe:1'])
+                inspect(png,'image/png')
+                result={'bytes':base64.b64encode(png).decode('ascii')}
         elif request.get('operation')=='creative_source':
             if set(request)!={'operation','format','bytes','encoding'}: raise ValueError('protocol_fields')
             from .imports.creative_source import extract
@@ -93,6 +112,9 @@ def main():
         elif request.get('operation')=='image_fingerprint':
             from .renders.products import fingerprint
             result=fingerprint(base64.b64decode(request['bytes'],validate=True))
+        elif request.get('operation')=='publication_pdf':
+            from .preflight.publication import assemble
+            result=assemble(request['inputs'],request['width'],request['height'],request['bleed'],request['blankBacks'])
         elif request.get('operation')=='product_pdf_boxes':
             from .renders.products import pdf_boxes
             result={'bytes':pdf_boxes(base64.b64decode(request['bytes'],validate=True),request['profile'])}

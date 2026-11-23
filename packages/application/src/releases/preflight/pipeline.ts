@@ -71,10 +71,10 @@ export class ReleasePipeline {
       );
     let bytes: Buffer = Buffer.from(input);
     let printValidated = false;
-    if (profile.kind === 'media')
+    if (profile.kind === 'media' || profile.digitalImage)
       issues.push(
         releaseIssue(
-          'MEDIA_PDF_UNSUPPORTED',
+          profile.digitalImage ? 'DIGITAL_IMAGE_PROFILE_REQUIRES_IMAGE' : 'MEDIA_PDF_UNSUPPORTED',
           'profile.kind',
           'digital или print',
           'media',

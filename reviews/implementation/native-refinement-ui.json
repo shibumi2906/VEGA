@@ -1,0 +1,111 @@
+{
+  "provider": "synthetic",
+  "browser": "Chrome",
+  "database": "vega_test",
+  "results": [
+    {
+      "kind": "screenplay",
+      "source": "18bfc8e3-68d4-4790-9a2a-6f865fb4c74d",
+      "accepted": "130f4c36-e1e2-473c-8438-477ec2226de7",
+      "restored": "cd313cf5-4658-4a3a-87c1-6066169b5de2",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "book",
+      "source": "f87064a6-9b35-47c4-b929-e58dd0aedb09",
+      "accepted": "593230ce-6a0a-467b-90ff-fece5a8a1952",
+      "restored": "42ff427a-75f8-4b77-8cd5-92027f749a84",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "director",
+      "source": "47d6b271-fc9e-449d-9d2e-0dd4500636c4",
+      "accepted": "cc6d158c-35b9-46f6-bfac-dcfcf1546831",
+      "restored": "f3111ebc-df5e-4f12-9db5-02c8dadd636d",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "comic",
+      "source": "ce8644f6-50d4-4c61-9d9d-170ad227cee7",
+      "accepted": "b6125738-2348-4781-9c46-171eae317123",
+      "restored": "709cfc27-61fa-48b0-ae4d-96d61b8389ba",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "education",
+      "source": "7b1af42f-e9ef-45af-9394-90934bcc3b22",
+      "accepted": "52c7dcdd-4c28-416e-b17b-c0ffd38bc861",
+      "restored": "10d88aa4-4114-4422-b9a4-ffa4a5d138a2",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "teacher",
+      "source": "d22bc368-7240-4a07-ae38-e777f6924f2e",
+      "accepted": "6231e27e-2f91-455f-b65f-8e8ae36c12f4",
+      "restored": "70626cb5-0ae8-4924-8282-8ba8cff7a9e7",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "narrative",
+      "source": "3fbaaaaf-2683-453b-943b-7b8bced90a7e",
+      "accepted": "fdfed6d9-1582-408a-b4ae-a42fc64d19b8",
+      "restored": "5fa5bfe3-90d5-43f1-8df6-db7d93206498",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "product",
+      "source": "8334635f-0c29-4669-95e7-f2cc67b40850",
+      "accepted": "a979287a-b72e-4299-a7fe-4034e4c57420",
+      "restored": "c1e8bb06-53a9-43bc-af7a-c6c5e66b852f",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "coloring",
+      "source": "0320450a-0b6f-4b60-8c96-3dfcdff2b808",
+      "accepted": "4ddec4d7-8375-457e-ae6f-e5e060226ab8",
+      "restored": "8cae6848-d916-4d45-9198-6300d8e3e3fc",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "bible",
+      "source": "caf29a89-60a3-42c1-a7ac-cbd36a84b2b2",
+      "accepted": "a1ed66d3-a1e7-434d-872c-48e4eeb243f5",
+      "restored": "ec8ddffe-75c6-41a9-b5c0-c02a512f2bfd",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "storyboard",
+      "source": "36294894-0da7-4837-abf1-f4c03565e3c1",
+      "accepted": "4f59a0cb-2399-4595-928a-b069189919b8",
+      "restored": "a71bc434-a7c3-4ba2-90f9-7efea57ae22c",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "timeline",
+      "source": "8c2947b3-c4e2-4880-8d34-6e1c5d89583e",
+      "accepted": "cdd4fd45-1b6b-4ebd-87ee-d957cfe081b5",
+      "restored": "db3d91ce-b5ce-4aed-9393-cdebfe75fc86",
+      "compare": true,
+      "roundtrip": true
+    },
+    {
+      "kind": "layout",
+      "source": "fc0c07f8-6b74-4dea-b53f-6819fc316f66",
+      "accepted": "630e428b-1ca4-431d-b67a-256ceb82b4d1",
+      "restored": "e3ce9e3b-cf9a-4c14-a487-8f53ce38797f",
+      "compare": true,
+      "roundtrip": true
+    }
+  ]
+}
