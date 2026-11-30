@@ -75,6 +75,16 @@ Useful code entry points: [generation service](packages/application/src/ai/creat
 
 ## Installation
 
+### Handoff to the server operator
+
+For an installation handoff, record the server OS/architecture, checkout path, service account, SSH address, chosen access profile, backup location and person responsible for AI billing. Supply credentials through a private channel. This repository contains source code and migrations; existing documents, assets, users and saved provider keys require the separate backup set described below.
+
+The current layout runs **Node.js and the built web application directly on the host**. Compose runs **PostgreSQL, MinIO and Mailpit**. Conversion/media tools run in additional Docker containers on demand. `docker compose up` alone does not start the VEGA application.
+
+Commands in the installation sections run **on the server**, inside the checkout, except the SSH tunnel command, which runs **on the operator’s computer**. Use a second server terminal for account bootstrap and diagnostics while the application occupies the first terminal. The browser opens on the operator’s computer through the tunnel.
+
+An installation is accepted when the operator can restart services, log in, reopen saved work, download an asset and restore a backup on a separate host. AI generation and queued exports have additional acceptance checks below. Agree on responsibility for supervised startup and public-domain implementation before handing over an unattended/shared service.
+
 ### Choose a deployment profile
 
 | Profile                        | Current support                                                                                                                                                                                                                 |
@@ -99,6 +109,8 @@ The server needs outbound HTTPS to package/image registries during installation 
 
 Run commands from the repository root. Stop on a nonzero exit code and resolve the error before continuing. Keep the same checkout path and service account for subsequent starts. The application reads relative files from this working directory.
 
+Before installation, run `node --version`, `python --version`, `docker version` and `docker compose version`. Node/Python must match the pins above, Docker must report a reachable server, and Compose must be v2. The repository enforces exact Node.js versions, so a newer globally installed Node may also fail. On Windows, if PowerShell blocks `.ps1` execution, use `node .tools/pnpm/node_modules/pnpm/bin/pnpm.cjs` instead of `.\tools\dev\pnpm.ps1` until dependencies are installed; afterwards use `node node_modules/pnpm/bin/pnpm.cjs`. These execute the same pinned CLI without changing machine-wide execution policy.
+
 ### First installation — Windows / PowerShell
 
 ```powershell
@@ -109,6 +121,8 @@ npm.cmd install --prefix .tools/pnpm --no-package-lock --ignore-scripts --no-aud
 .\tools\dev\pnpm.ps1 toolchain:check
 .\tools\dev\pnpm.ps1 build
 ```
+
+The project is also available at [Path-animation/VEGA](https://github.com/Path-animation/VEGA). To deploy that copy, substitute `https://github.com/Path-animation/VEGA.git` in the clone command. Keep one source remote for updates and record the deployed commit with `git rev-parse HEAD`.
 
 Pull the exact images used by [the dependency stack](infra/compose/compose.dev.yaml). Its `pull_policy: never` means a fresh host needs this explicit step.
 
@@ -178,6 +192,8 @@ With the services and application running, use a second terminal in the reposito
 ```
 
 Open Mailpit at **http://127.0.0.1:18025**, find the invitation, follow its link and set your password. Mailpit captures mail locally; no external email is sent. There is no default login/password. `admin:bootstrap` is the internal name of the one-time account setup command. The personal UI automatically grants project access and does not require assigning an administrator or project permissions.
+
+Replace `you@example.com` with the email address you intend to use as the login. On an existing installation, keep the existing account. `BOOTSTRAP_ALREADY_COMPLETED` means the initial invitation/account already exists; check Mailpit or use the password-reset flow rather than deleting database data.
 
 In **Настройки ИИ** (AI settings), save the provider keys separately:
 
@@ -274,6 +290,15 @@ Applied migrations have recorded checksums; editing old SQL files breaks verific
 ## Installation checks and troubleshooting
 
 After startup, check `dev:status`, open the UI, sign in, create a project, edit and reopen a document, attach a PDF and inspect extracted text. Confirm saved-key status after reload. A small text request and a comic image request are separate **paid provider checks**; inspect both results and provider usage. Check the required studio’s export and queued worker path separately.
+
+For a concrete process/database check, run from a second Windows terminal on the server, or locally with the SSH tunnel open:
+
+```powershell
+curl.exe --fail --silent --show-error --insecure https://127.0.0.1:3443/health
+curl.exe --fail --silent --show-error --insecure https://127.0.0.1:3443/ready
+```
+
+On Linux use `curl` in place of `curl.exe`. Expect HTTP 200 with `{"status":"ok","service":"vega-api"}` and `{"status":"ready","service":"vega-api"}` respectively. `--insecure` is limited here to the known loopback pilot with its self-signed certificate. Public HTTPS checks must validate the trusted domain certificate. If the readiness endpoint returns 503, inspect PostgreSQL status, migration results and the matching service secrets.
 
 `GET /health` indicates the API process is responding. `GET /ready` in the full launcher checks its identity database connection. Neither proves working MinIO, converters, workers, provider billing or print output. The standalone `dev:api` / `apps/api/dist/main.js` entry only starts the API foundation without wiring identity, storage and the full web workspace. Use `dev:identity` for this pilot.
 
