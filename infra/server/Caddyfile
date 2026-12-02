@@ -1,4 +1,11 @@
-# Replace with your real DNS name. Caddy must run on the same host as VEGA.
-vega.example.org {
-    reverse_proxy 127.0.0.1:3000
+# Direct DNS to this host (no CDN/extra proxy). See the internal server runbook.
+vega.vcpath.us {
+    route {
+        # Required file: deny by source IP, then require basic auth for every route and WebSocket.
+        import /etc/caddy/vega-access.caddy
+        reverse_proxy 127.0.0.1:3000 {
+            # The gateway credential must not be forwarded to the application.
+            header_up -Authorization
+        }
+    }
 }

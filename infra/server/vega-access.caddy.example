@@ -1,0 +1,10 @@
+# Copy to /etc/caddy/vega-access.caddy (root:caddy, 640).
+# Replace loopback-only access with the team's actual public IPv4/IPv6 addresses or CIDRs.
+# Default denies all external clients. Do not add private_ranges or 0.0.0.0/0.
+@outside not remote_ip 127.0.0.1/32 ::1/128
+respond @outside "Access denied" 403
+basic_auth {
+    # Generate interactively with: caddy hash-password
+    # Replace the placeholder below with the resulting bcrypt hash, never a plain password.
+    vega REPLACE_WITH_CADDY_PASSWORD_HASH
+}

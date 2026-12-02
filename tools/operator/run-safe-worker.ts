@@ -1,3 +1,4 @@
+import { serverMail } from '../server/mail.js';
 import {
   Webhooks,
   Distribution,
@@ -98,7 +99,7 @@ export async function runSafeWorker(values: WorkerOptions) {
     const identity = new IdentityService(
       authPool,
       new Argon2PasswordHasher(),
-      new LocalSmtpMail(),
+      serverMode ? serverMail() : new LocalSmtpMail(),
       {
         ...identityDefaults,
         mfaEncryptionKey: readFileSync('var/dev/mfa-key', 'utf8'),

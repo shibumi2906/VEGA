@@ -66,7 +66,8 @@
     "server:init": "node --env-file=var/server/server.env --import tsx tools/server/init.ts",
     "server:start": "node --env-file=var/server/server.env --import tsx tools/server/start.ts",
     "server:worker": "node --env-file=var/server/server.env --import tsx tools/server/worker.ts",
-    "test:server": "tsx --test tools/server/server.test.ts"
+    "test:server": "tsx --test tools/server/server.test.ts",
+    "test:server-proxy": "tsx --test tools/server/proxy.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

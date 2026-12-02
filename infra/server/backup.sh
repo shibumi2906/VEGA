@@ -15,6 +15,9 @@ image='postgres@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b7
 for volume in postgres-data object-data mail-data; do
   docker volume inspect "vega-dev_$volume" >/dev/null
 done
+for config in /etc/caddy/Caddyfile /etc/caddy/vega-access.caddy; do
+  test -r "$config" || { echo "Missing proxy configuration: $config" >&2; exit 1; }
+done
 restart_units=()
 for unit in vega.service vega-worker.service; do
   if systemctl is-active --quiet "$unit"; then restart_units+=("$unit"); fi
@@ -37,7 +40,9 @@ for secret in services.env csrf-secret mfa-key ai-credential-key; do
   cp "var/dev/$secret" "$archive/secrets/$secret"
 done
 cp var/server/server.env "$archive/server.env"
+mkdir "$archive/proxy"
+cp /etc/caddy/Caddyfile /etc/caddy/vega-access.caddy "$archive/proxy/"
 git rev-parse HEAD > "$archive/commit.txt"
-(cd "$archive" && sha256sum ./*.tar.gz ./secrets/* ./server.env ./commit.txt > SHA256SUMS)
+(cd "$archive" && sha256sum ./*.tar.gz ./secrets/* ./proxy/* ./server.env ./commit.txt > SHA256SUMS)
 touch "$archive/COMPLETE"
 echo "Backup completed: $archive"

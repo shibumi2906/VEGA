@@ -3,10 +3,12 @@ import { Pool } from '../../packages/persistence/src/index.js';
 import { configuration } from '../database/config.js';
 import { runSafeWorker } from '../operator/run-safe-worker.js';
 import { serverConfig, serverSecrets } from './config.js';
+import { serverMail } from './mail.js';
 
 if (process.env.VEGA_SERVER !== '1') throw new Error('Worker requires VEGA_SERVER=1');
 serverConfig();
 serverSecrets();
+serverMail(); // Validate the selected transport before starting the polling loop.
 const pool = new Pool(configuration('vega_dev', 'identity'));
 const stop = new AbortController();
 for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => stop.abort());

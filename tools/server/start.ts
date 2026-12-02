@@ -1,5 +1,6 @@
 import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
-import { IdentityService, LocalSmtpMail } from '../../packages/application/dist/index.js';
+import { IdentityService } from '../../packages/application/dist/index.js';
+import { serverMail } from './mail.js';
 import { createApplication } from '../../apps/api/dist/http/application.js';
 import { GeminiImages } from '../../apps/worker/src/adapters/gemini-image.js';
 import { configuration } from '../database/config.js';
@@ -7,6 +8,7 @@ import { serverConfig, serverIdentityConfig, serverSecrets, serverStorage } from
 
 const config = serverConfig();
 const secrets = serverSecrets();
+const mail = serverMail();
 const pool = new Pool(configuration('vega_dev', 'identity'));
 const contentPool = new Pool(configuration('vega_dev', 'app'));
 try {
@@ -15,7 +17,7 @@ try {
   const identity = new IdentityService(
     pool,
     new Argon2PasswordHasher(),
-    new LocalSmtpMail(),
+    mail,
     serverIdentityConfig(),
   );
   const app = await createApplication({

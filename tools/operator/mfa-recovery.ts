@@ -1,3 +1,4 @@
+import { serverMail } from '../server/mail.js';
 import { parseArgs } from 'node:util';
 import { randomBytes } from 'node:crypto';
 import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
@@ -21,12 +22,17 @@ if (
   throw new Error('Use --user UUID --case VERIFIED_CASE_REFERENCE; do not pass secrets');
 const pool = new Pool(configuration('vega_dev', 'migrator'));
 try {
-  const identity = new IdentityService(pool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
-    ...identityDefaults,
-    publicOrigin: 'https://127.0.0.1:3443',
-    csrfSecret: randomBytes(32).toString('hex'),
-    ...(process.env.VEGA_SERVER === '1' ? serverIdentityConfig() : {}),
-  });
+  const identity = new IdentityService(
+    pool,
+    new Argon2PasswordHasher(),
+    process.env.VEGA_SERVER === '1' ? serverMail() : new LocalSmtpMail(),
+    {
+      ...identityDefaults,
+      publicOrigin: 'https://127.0.0.1:3443',
+      csrfSecret: randomBytes(32).toString('hex'),
+      ...(process.env.VEGA_SERVER === '1' ? serverIdentityConfig() : {}),
+    },
+  );
   await identity.recoverMfa(values.user, values.case);
   console.log('MFA recovery audited; sessions revoked; new enrollment required');
 } finally {

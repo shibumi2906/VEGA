@@ -77,6 +77,8 @@ Useful code entry points: [generation service](packages/application/src/ai/creat
 
 For a **single Linux server with HTTPS and 1–2 invited users**, use the [internal server runbook (Russian)](docs/runbooks/internal-server.md). The server launcher, worker and systemd templates are included; qualify the installation on the target host before inviting users. The local/tunnel instructions below remain available.
 
+The server profile targets `https://vega.vcpath.us` with basic auth, an IP allowlist and Brevo mail. Configure the team's actual IPs, password hashes and Brevo API key on the host; users can access the service in a browser without an SSH tunnel.
+
 ### Handoff to the server operator
 
 For an installation handoff, record the server OS/architecture, checkout path, service account, SSH address, chosen access profile, backup location and person responsible for AI billing. Supply credentials through a private channel. This repository contains source code and migrations; existing documents, assets, users and saved provider keys require the separate backup set described below.
