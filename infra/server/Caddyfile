@@ -1,0 +1,4 @@
+# Replace with your real DNS name. Caddy must run on the same host as VEGA.
+vega.example.org {
+    reverse_proxy 127.0.0.1:3000
+}

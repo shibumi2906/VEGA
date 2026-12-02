@@ -1,0 +1,9 @@
+[Unit]
+Description=VEGA cold backup (brief maintenance window)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/vega/infra/server/backup.sh /var/backups/vega
+UMask=0077

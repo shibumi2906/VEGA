@@ -6,12 +6,14 @@ import {
   LocalSmtpMail,
 } from '../../packages/application/dist/index.js';
 import { configuration } from '../database/config.js';
+import { serverIdentityConfig } from '../server/config.js';
 const pool = new Pool(configuration('vega_dev', 'identity'));
 try {
   const service = new IdentityService(pool, new Argon2PasswordHasher(), new LocalSmtpMail(), {
     ...identityDefaults,
     publicOrigin: 'https://127.0.0.1:3443',
     csrfSecret: randomBytes(32).toString('hex'),
+    ...(process.env.VEGA_SERVER === '1' ? serverIdentityConfig() : {}),
   });
   await service.retryNotifications();
   console.log('Non-secret notification retry finished');

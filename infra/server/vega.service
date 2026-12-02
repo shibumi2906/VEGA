@@ -1,0 +1,24 @@
+[Unit]
+Description=VEGA internal application
+Requires=docker.service
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=vega
+Group=vega
+SupplementaryGroups=docker
+WorkingDirectory=/opt/vega
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/vega/var/server/server.env
+ExecStart=/usr/bin/node --import tsx tools/server/start.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=180
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -75,6 +75,8 @@ Useful code entry points: [generation service](packages/application/src/ai/creat
 
 ## Installation
 
+For a **single Linux server with HTTPS and 1–2 invited users**, use the [internal server runbook (Russian)](docs/runbooks/internal-server.md). The server launcher, worker and systemd templates are included; qualify the installation on the target host before inviting users. The local/tunnel instructions below remain available.
+
 ### Handoff to the server operator
 
 For an installation handoff, record the server OS/architecture, checkout path, service account, SSH address, chosen access profile, backup location and person responsible for AI billing. Supply credentials through a private channel. This repository contains source code and migrations; existing documents, assets, users and saved provider keys require the separate backup set described below.
@@ -87,11 +89,12 @@ An installation is accepted when the operator can restart services, log in, reop
 
 ### Choose a deployment profile
 
-| Profile                        | Current support                                                                                                                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local computer                 | The documented Windows/PowerShell path below starts the complete personal workspace.                                                                                                                                            |
-| Private server pilot           | Run the same workspace on the server and connect through an SSH tunnel. All services remain on loopback. Windows is the documented host; Linux commands are provided below but have not been qualified on a fresh Linux server. |
-| Public domain / multiple users | Requires a production launcher, deployment configuration and operational acceptance. See [the remaining work](#public-domain-deployment). There is no turnkey production Compose stack in this repository.                      |
+| Profile                          | Current support                                                                                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local computer                   | The documented Windows/PowerShell path below starts the complete personal workspace.                                                                                                                                            |
+| Private server pilot             | Run the same workspace on the server and connect through an SSH tunnel. All services remain on loopback. Windows is the documented host; Linux commands are provided below but have not been qualified on a fresh Linux server. |
+| Internal Linux server, 1–2 users | Server launcher, worker, HTTPS proxy, systemd and cold backup are provided. See the [runbook](docs/runbooks/internal-server.md); target-host acceptance is still required.                                                      |
+| Public domain / multiple users   | Requires a production launcher, deployment configuration and operational acceptance. See [the remaining work](#public-domain-deployment). There is no turnkey production Compose stack in this repository.                      |
 
 The server needs outbound HTTPS to package/image registries during installation and to the configured AI providers during generation. Local model weights and a GPU are not required. A useful **initial pilot estimate** is 4 CPU cores, 8 GB RAM and 40 GB free SSD space, with additional capacity for assets, Docker images and backups. This is a planning estimate, not a measured capacity guarantee. Measure OCR/export workloads and growth before sizing production.
 

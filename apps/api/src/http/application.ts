@@ -61,6 +61,8 @@ export async function createApplication(
     contentPool?: IdentityService['pool'];
     webDirectory?: string;
     https?: { key: Buffer; cert: Buffer };
+    /** Only for a proxy on the same host; the HTTP listener must remain on loopback. */
+    trustedLoopbackProxy?: boolean;
     importParser?: ImportParser;
     aiCredentialEncryptionKey?: string;
     geminiProviderFactory?: (key: string) => GeminiImageProvider;
@@ -73,6 +75,7 @@ export async function createApplication(
     new FoundationAdapter({
       ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
       ...(options.https ? { https: options.https } : {}),
+      ...(options.trustedLoopbackProxy ? { trustProxy: '127.0.0.1' } : {}),
     }),
     { logger: false, ...(options.https ? { httpsOptions: options.https } : {}) },
   );

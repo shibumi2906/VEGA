@@ -14,7 +14,7 @@
     "lint": "eslint apps packages tools prototype tests *.mjs",
     "typecheck": "pnpm --recursive typecheck && tsc -p tools/tsconfig.json --noEmit",
     "build": "pnpm --recursive build",
-    "format:check": "prettier --check apps packages tools/dev tools/database tools/operator tools/testing tests prototype/screens prototype/collaboration prototype/rendering package.json pnpm-workspace.yaml tsconfig.base.json tools/tsconfig.json *.mjs infra/compose/*.yaml .github/workflows/*.yml",
+    "format:check": "prettier --check apps packages tools/dev tools/server tools/database tools/operator tools/testing tests prototype/screens prototype/collaboration prototype/rendering package.json pnpm-workspace.yaml tsconfig.base.json tools/tsconfig.json *.mjs infra/compose/*.yaml .github/workflows/*.yml",
     "toolchain:check": "node tools/dev/check-toolchain.mjs",
     "smoke": "node tools/dev/smoke.mjs",
     "docs:check": "python -X utf8 tools/docs/check_implementation_plan.py",
@@ -62,7 +62,11 @@
     "test:production-placeholders": "tsx --test tests/security/deletion/placeholders.test.ts",
     "capacity:calculate": "node tools/operator/calculate-capacity.mjs",
     "test:production-preparation": "tsx --test tests/security/deletion/readiness.test.ts tests/integration/providers/media-sample.test.ts",
-    "test:media-acceptance-technical": "tsx --test tests/integration/providers/media-decoder.test.ts"
+    "test:media-acceptance-technical": "tsx --test tests/integration/providers/media-decoder.test.ts",
+    "server:init": "node --env-file=var/server/server.env --import tsx tools/server/init.ts",
+    "server:start": "node --env-file=var/server/server.env --import tsx tools/server/start.ts",
+    "server:worker": "node --env-file=var/server/server.env --import tsx tools/server/worker.ts",
+    "test:server": "tsx --test tools/server/server.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { randomBytes } from 'node:crypto';
 import { Pool, Argon2PasswordHasher } from '../../packages/persistence/src/index.js';
 import { configuration } from '../database/config.js';
+import { serverIdentityConfig } from '../server/config.js';
 import {
   IdentityService,
   identityDefaults,
@@ -24,6 +25,7 @@ try {
     ...identityDefaults,
     publicOrigin: 'https://127.0.0.1:3443',
     csrfSecret: randomBytes(32).toString('hex'),
+    ...(process.env.VEGA_SERVER === '1' ? serverIdentityConfig() : {}),
   });
   await identity.recoverMfa(values.user, values.case);
   console.log('MFA recovery audited; sessions revoked; new enrollment required');
